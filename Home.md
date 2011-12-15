@@ -1,3 +1,14 @@
 Welcome to the quda wiki!
 
 [CodeFest 3](https://github.com/lattice/quda/wiki/CodeFest-3-Agenda)
+
+
+TODO List in staggered (Guochun/Justin)
+
+* MILC interface for gauge force 
+* MILC interface for hisq fermion force
+* Multi GPU for gauge force 
+* Multi GPU for hisq fermion force 
+* Merge extended volume fatlink code into master  (Guochun)
+* Fix the current fatlink code in master 
+  
