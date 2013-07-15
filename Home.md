@@ -4,7 +4,7 @@ Welcome to the QUDA wiki!
 
 [New Interface Planning](https://github.com/lattice/quda/wiki/New-Interface-Planning)
 
-[[QUDA Release Procedure|release-procedure]]
+[[QUDA Release Procedure]]
 
 TODO List with MILC-related (Guochun/Justin)
 
