@@ -11,7 +11,7 @@ To release a new version of QUDA, perform the following steps in order:
         * "Added new 'goFaster' member to InvertParam"
         * "Fixed a bug that might induce the GPU fan to hum 'Daisy Bell'"
     * but not:
-        * "Refactored the internal class hierarchy, affecting 10,000 lines of code"
+        * "Refactored the internal 'WidgetCuda' class hierarchy, affecting 10,000 lines of code"
 
 * Update README file with new version number and date.  Also check that the list of "known issues" is up to date.
 
