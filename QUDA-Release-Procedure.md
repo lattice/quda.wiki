@@ -1,5 +1,3 @@
-# QUDA Release Procedure
-
 Perform the following steps in order when releasing a new version of QUDA:
 
 * Update `QUDA_VERSION_*` at the top of include/quda.h.
