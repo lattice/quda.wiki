@@ -1,4 +1,4 @@
-Perform the following steps in order when releasing a new version of QUDA:
+To release a new version of QUDA, perform the following steps in order:
 
 * Update `QUDA_VERSION_*` at the top of include/quda.h.
 
