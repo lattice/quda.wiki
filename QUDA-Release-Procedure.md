@@ -1,10 +1,19 @@
 To release a new version of QUDA, perform the following steps in order:
 
 * Update `QUDA_VERSION_*` at the top of include/quda.h.
+    * We generally update the subminor version number (e.g., 0.3.0 &rarr; 0.3.1) for bugfix releases and other minor releases without interface changes.
+    * We update the minor version (e.g., 0.3.2 &rarr; 0.4.0) for more significant releases, especially those with interface changes that require users to modify their code.
+    * Someday we'll release 1.0.0, once QUDA is deemed sufficiently mature or we roll past 0.9.x, whichever comes first.
 
 * Update NEWS file with any relevant changes, new version number, and date.
+    * It's only necessary to call out changes that a user might notice, e.g.,
+        * "Improved domain wall performance by 10%"
+        * "Added new 'goFaster' member to InvertParam"
+        * "Fixed a bug that might induce the GPU fan to hum 'Daisy Bell'"
+    * but not:
+        * "Refactored the internal class hierarchy, affecting 10,000 lines of code"
 
-* Update README file with new version number and date.
+* Update README file with new version number and date.  Also check that the list of "known issues" is up to date.
 
 * Check that the parameters and volumes in the test programs are set to
 reasonable values that should work on most devices (e.g., set cuda_prec
