@@ -4,3 +4,4 @@ There is an environment variable called CUDA_DEVICE_MAX_CONNECTIONS, this contro
 
 QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.  The below figure demonstrates this behaviour, taken from running a multi-gpu dslash one GPU with loopback communication.
 
+![](https://github.com/lattice/lattice.github.com/blob/master/results/channels.png)
