@@ -1,6 +1,6 @@
 To release a new version of QUDA, perform the following steps in order:
 
-* Update `QUDA_VERSION_*` at the top of include/quda.h.
+* Update `QUDA_VERSION_*` at the top of include/quda_constants.h.
     * We generally increment the subminor version number (e.g., 0.3.0 &rarr; 0.3.1) for bugfix releases and other minor releases without interface changes.
     * We increment the minor version (e.g., 0.3.2 &rarr; 0.4.0) for more significant releases, especially those with interface changes that require users to modify their code.
     * Someday we'll release 1.0.0, once QUDA is deemed sufficiently mature or we roll past 0.9.x, whichever comes first.
