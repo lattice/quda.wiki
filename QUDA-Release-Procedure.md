@@ -37,8 +37,7 @@ up as quda-\<version\>.tar.gz.
 
 * Within the "gh-pages" branch of the "downloads" repo, copy the tarball
 to the "quda" subdirectory, and update index.html with a link.  The
-updates should be visible at http://lattice.github.com/downloads/quda
-after you push.
+updates should be visible at http://lattice.github.io/downloads after you push.
 
 * Update the QUDA webpage by editing index.html in the gh-pages branch
 of the main "quda" repo.  At a minimum, change the version number,
