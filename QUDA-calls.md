@@ -3,6 +3,8 @@
 
 ## next call
 
-* 03/05/2015 2pm EST [[Agenda|agenda_2015030505]] 
+* 26th March, 2015 14:00 EDT 
 
 ## previous calls
+
+* 5th March, 2015 [[minutes|Minutes-from-5th-March-2015-developer-call]]
