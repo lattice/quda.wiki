@@ -14,7 +14,7 @@
 
 ### QUDA calls
 
-* [[QUDA calls overview]]
+* [[QUDA calls]]
 
 ## Some old stuff
 [CodeFest 3](https://github.com/lattice/quda/wiki/CodeFest-3-Agenda)
