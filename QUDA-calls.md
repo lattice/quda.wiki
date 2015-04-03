@@ -1,5 +1,5 @@
 # QUDA calls
-https://github.com/lattice/quda/pulls?utf8=✓&q=is%3Apr+closed%3A%3E2015-03-01
+
 
 ## next call
 
