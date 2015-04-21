@@ -2,7 +2,7 @@
 
 
 ## next call
-* 23rd April, 2015
+* 23rd April, 2015 [[agenda|agenda-call-2015-04-23]]
 
 ## previous calls
 
