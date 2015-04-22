@@ -7,9 +7,8 @@
    * pull requests
         * open pull requests: https://github.com/lattice/quda/pulls
         * merged since last call: https://github.com/lattice/quda/pulls?utf8=✓&q=is%3Apr+closed%3A%3E%3D2015-04-08+
-   
-2. Automated Testing 
-
-3. Development updates - part II (_if time permits_)
     * features which are being worked on
     * features which people want / plan to work on
+
+   
+2. Automated Testing (_move to next call_)
