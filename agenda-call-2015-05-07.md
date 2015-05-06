@@ -16,8 +16,7 @@
      - uncrustify, http://uncrustify.sourceforge.net/
        + probably the most highly configurable code beautifier
        + all the configuration options are defined in a .cfg file
-       + example:
-         uncrustify -c mystyle.cfg -f test.cpp 
+       + example: uncrustify -c mystyle.cfg -f test.cpp 
      - Artistic Style, http://astyle.sourceforge.net/
      - GC greatcode, http://sourceforge.net/projects/gcgreatcode/
      - BCPP, http://invisible-island.net/bcpp/
