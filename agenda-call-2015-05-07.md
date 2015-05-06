@@ -40,8 +40,8 @@
              + SublimeLinter, highlight code with incorrect format
              +  SublimeAStyleFormatter, uses astyle code beautifier
      -  Eclipse/Nsight:
-         » supports K&R, BSD/Allman, GNU, Whitesmiths
-         » allow to load and save configuration style files, xml files
+           » supports K&R, BSD/Allman, GNU, Whitesmiths
+           » allow to load and save configuration style files, only xml files?
      - other tools?
  
 3. Automated Testing (_move to next call_)
