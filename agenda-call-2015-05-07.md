@@ -43,7 +43,5 @@
          » supports K&R, BSD/Allman, GNU, Whitesmiths
          » allow to load and save configuration style files, xml files
      - other tools?
-   - Therefore we can create a configurable file and a simple script to apply the style
-     before uploading code to git.
  
 3. Automated Testing (_move to next call_)
