@@ -11,6 +11,7 @@
     * features which people want / plan to work on
 
 2. Code style (Nuno)
+
    Purpose: Have the same style without loosing time learning/applying it.
    * Automatic code formatter:
       - uncrustify, http://uncrustify.sourceforge.net/
