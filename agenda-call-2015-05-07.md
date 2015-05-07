@@ -1,5 +1,11 @@
 # Developer call 2015-05-07
 
+0. Follow up from previous call (April 23rd)
+  * clover issues
+  * eigcg mixed precision with HISQ (Alexei reported and will create an issue to track this)
+  * numa issue status
+  * regression tests
+
 1. Development updates - part I
    * issues
        *  all open: https://github.com/lattice/quda/issues?q=is%3Aopen+is%3Aissue
@@ -43,5 +49,5 @@
            » supports K&R, BSD/Allman, GNU, Whitesmiths
            » allow to load and save configuration style files, only xml files?
      - other tools?
- 
-3. Automated Testing (_move to next call_)
+
+2. Automated Testing (_move to next call_)
