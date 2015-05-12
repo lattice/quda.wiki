@@ -2,9 +2,8 @@
 
 ## Using QUDA
 
-[[QUDA Quick Start Guide]]
-
-[[QUDA Running Tips]]
+* [[QUDA Quick Start Guide]]
+* [[QUDA Running Tips]]
 
 ## QUDA Development
 
