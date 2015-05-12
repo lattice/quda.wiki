@@ -1,3 +1,7 @@
+## Kernel Autotuning
+
+QUDA uses runtime autotuning to maximize performance of each kernel on a given GPU.  This bring better performance portability across both GPU architectures and different lattice volumes, parameters, etc.  The `tunecache.tsv` file is dumped at the end of run in the location specified by the `QUDA_RESOURCE_PATH` environment.  If this is not specified then autotuning will be cached only within the scope of the run, but lost when the job ends.
+
 ##  Multi-GPU emulation
 
 To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
