@@ -1,3 +1,20 @@
+## Internal Tests
+
+QUDA includes a number of internal tests, whose primary goal are correctness and performance testing.  As of QUDA, the list of tests stands at
+* `dslash_test`: wilson, clover, twisted mass, twisted clover, domain wall, mobius 
+* `staggered_dslash_test`: staggered and improved staggered
+* `invert_test`: solver test for Wilson-like fermions
+* `staggered_invert_test`: solver test for staggered-like fermions
+* `blas_test`:  test all blas functions for performance and correctness 
+* `deflation_test`: test for eigCG solver
+* `fermion_force_test`: test for asqtad fermion force computation (deprecated)
+* `gauge_force_test`: test for gauge force computation
+* `hisq_force_paths_test`: HISQ force derivative computation test
+* `hisq_unitarize_force_test`: HISQ force unitarize test
+* `llfat_test`: Gauge link fattening for HISQ / asqtad fermions
+* `su3_test`: Test of SU(3) reconstruction used in dslash_test
+* `unitarize_link_test`: Test of unitarization used when constructing improved links
+
 ## Kernel Autotuning
 
 QUDA uses runtime autotuning to maximize performance of each kernel on a given GPU.  This bring better performance portability across both GPU architectures and different lattice volumes, parameters, etc.  The `tunecache.tsv` file is dumped at the end of run in the location specified by the `QUDA_RESOURCE_PATH` environment.  If this is not specified then autotuning will be cached only within the scope of the run, but lost when the job ends.
