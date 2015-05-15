@@ -1,3 +1,26 @@
+## Installation
+
+Installing the library involves running `configure` followed by `make`.  See `./configure --help` for a list of configure options.  At a minimum, you'll probably want to set the GPU architecture.
+
+Enabling multi-GPU support requires passing the `--enable-multi-gpu` flag to configure, as well as `--with-mpi=<PATH>` and optionally `--with-qmp=<PATH>`.  If the latter is given, QUDA will use QMP for communications; otherwise, MPI will be called directly.  By default,  it is assumed that the MPI compiler wrappers are `<MPI_PATH>/bin/mpicc` and `<MPI_PATH>/bin/mpicxx` for C and C++, respectively.  These choices may be overriden by setting the CC and CXX variables on the command line as follows:
+```
+./configure --enable-multi-gpu --with-mpi=<MPI_PATH> [--with-qmp=<QMP_PATH>] [OTHER_OPTIONS] CC=my_mpicc CXX=my_mpicxx
+```
+Finally, with some MPI implementations, executables compiled against MPI will not run without "mpirun".  This has the side effect of causing the configure script to believe that the compiler is failing to produce a valid executable.  To skip these checks, one can trick configure into thinking that it's cross-compiling by setting the
+`--build=none` and `--host=<HOST>` flags.  For the latter, `--host=x86_64-linux-gnu` should work on a 64-bit linux system.
+
+By default only the QDP and MILC interfaces are enabled.  For interfacing support with QDPJIT, BQCD or CPS; this should be enabled at configure time with the appropriate flag, e.g., `--enable-bqcd-interface`.  To keep compilation time to a minimum it is recommended to only enable those interfaces that are used by a given application.  The QDP and MILC interfaces can be disabled with the, e.g., `--disable-milc-interface` flag.
+
+The eigen-vector solvers (eigCG and incremental eigCG) require the installation of the MAGMA dense linear algebra package.  Supported versions are MAGMA 1.5.x and 1.6.x, available from http://icl.cs.utk.edu/magma/index.html.  MAGMA is enabled using the configure option `--with-magma=MAGMA_PATH`.
+
+If Fortran interface support is desired, the F90 environment variable should be set when configure is invoked, and "make fortran" must be run explicitly, since the Fortran interface modules are not built by default.
+
+As examples, the scripts "configure.milc.titan" and "configure.chroma.titan" are provided.  These configure QUDA for
+expected use with MILC and Chroma, respectively, on Titan (the Tesla K20X-powered Cray XK7 supercomputer at the Oak Ridge Leadership Computing Facility).
+
+Throughout the library, auto-tuning is used to select optimal launch parameters for most performance-critical kernels.  This tuning process takes some time and will generally slow things down the first time a given kernel is called during a run.  To avoid this one-time overhead in subsequent runs (using the same action, solver, lattice
+volume, etc.), the optimal parameters are cached to disk.  For this to work, the QUDA_RESOURCE_PATH environment variable must be set, pointing to a writeable directory.  Note that since the tuned parameters are hardware-specific, this "resource directory" should not be shared between jobs running on different systems (e.g., two clusters with different GPUs installed).  Attempting to use parameters tuned for one card on a different card may lead to unexpected errors.
+
 ## Internal Tests
 
 QUDA includes a number of internal tests, whose primary goal are correctness and performance testing.  As of QUDA, the list of tests stands at
@@ -15,18 +38,14 @@ QUDA includes a number of internal tests, whose primary goal are correctness and
 * `su3_test`: Test of SU(3) reconstruction used in dslash_test
 * `unitarize_link_test`: Test of unitarization used when constructing improved links
 
+## Using the Library
+
+Include the header file `include/quda.h` in your application, link against `lib/libquda.a`, and study `tests/invert_test.cpp` (for Wilson, clover, twisted-mass, or domain wall fermions) or `tests/staggered_invert_test.cpp` (for asqtad/HISQ fermions) for examples of the solver interface.  The various solver options are enumerated in `include/enum_quda.h`.
+
 ## Kernel Autotuning
 
 QUDA uses runtime autotuning to maximize performance of each kernel on a given GPU.  This bring better performance portability across both GPU architectures and different lattice volumes, parameters, etc.  The `tunecache.tsv` file is dumped at the end of run in the location specified by the `QUDA_RESOURCE_PATH` environment.  If this is not specified then autotuning will be cached only within the scope of the run, but lost when the job ends.
 
-##  Multi-GPU emulation
-
-To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
-```
-dslash_test --partition 1     ## enable x dimension communication
-dslash_test --partition 6     ## enable y and z dimension communication
-dslash_test --partition 15    ## enable full communication
-```
 
 ## Debugging
 
