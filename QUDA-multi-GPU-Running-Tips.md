@@ -1,4 +1,13 @@
-**Performance dependence on CUDA_DEVICE_MAX_CONNECTIONS**
+##  Multi-GPU emulation
+
+To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
+```
+dslash_test --partition 1     ## enable x dimension communication
+dslash_test --partition 6     ## enable y and z dimension communication
+dslash_test --partition 15    ## enable full communication
+```
+
+## Performance dependence on CUDA_DEVICE_MAX_CONNECTIONS
 
 There is an environment variable called CUDA_DEVICE_MAX_CONNECTIONS, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  GK110, which is what is in BlueWaters, has 32 such channels, so this variable can be changed from 1 to 32 (default is 8).  Naively you would think that you would want the same number of channels as you have streams (e.g. for 4-d partitioning you have 9 streams, 8 for communication and 1 for kernel launching), however, adding channels actually adds more latency to the launch since the GPU cycles through each channel in round-robin fashion looking to see which channel has work to submit.  In the worst case, this could mean a cycle through CUDA_DEVICE_MAX_CONNECTIONS-1 channels.  On Kepler this additional latency can be significant (the overhead is significantly reduced on Maxwell and subsequent GPUs).
 
