@@ -1,3 +1,9 @@
+## GPU-aware MPI and GPU Direct RDMA support
+
+QUDA can be optionally configured to support GPU-aware MPI and GPU Direct RDMA, i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  To enable this support the `--enable-gpu-comms` flag should be passed to configure when configuring QUDA.
+
+By default, multi-GPU communication over the T dimension (the slowest running dimension) in the dslash stencil is done through a strided-memory copy from the GPU memory to a contiguous CPU buffer.  Since this initial memory copy is removed with `GPU_COMMS=yes`, MPI must use a MPI_Vector type to handle this strided data buffer directly.  This may or may not work efficiently, since internally the MPI library will likely deploy a CUDA kernel to pack this data into a contiguous GPU buffer prior to commencing the send operation, which could be inefficient for the stride QUDA uses, and it will add to the synchronization latency.  Thus QUDA has an option to do this packing operation prior to handing over to MPI, this can be enabled in the unit tests with the `--kernel-pack-t` flag.
+
 ##  Multi-GPU emulation
 
 To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
