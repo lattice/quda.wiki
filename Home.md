@@ -3,7 +3,7 @@
 ## Using QUDA
 
 * [[QUDA Quick Start Guide]]
-* [[QUDA Running Tips]]
+* [[QUDA Multi-GPU Running Tips]]
 
 ## QUDA Development
 
