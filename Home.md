@@ -7,6 +7,9 @@
 
 ## QUDA Development
 
+### Hacking QUDA
+* [[Updating the QUDA Interface]]
+
 ### Resources
 
 * [[QUDA Development model]] (Proposal for) Some Rules and Best Practices for writing code and use of git
