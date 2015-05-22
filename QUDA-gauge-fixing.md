@@ -1,6 +1,9 @@
 QUDA gauge fixing currently supports gauge fixing with:
+
     * Overrelaxation method: supports single and multi GPU
+
     * Steepest descent method with FFTs: only single GPU for now
+
 
 ### Internal gauge fixing calls:
 
