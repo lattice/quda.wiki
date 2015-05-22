@@ -9,6 +9,7 @@
 
 ### Hacking QUDA
 * [[Updating the QUDA Interface]]
+* [[Updating make / configure]]
 
 ### Resources
 
