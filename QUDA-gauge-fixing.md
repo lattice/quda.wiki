@@ -7,7 +7,7 @@ QUDA gauge fixing currently supports gauge fixing with:
 
 
 ### QUDA interface call:
-    + Gauge fixing with overrelaxation:
+* Gauge fixing with overrelaxation:
 ```c++
 int computeGaugeFixingOVRQuda(
       void* gauge, /* Quda gauge cointainer */
@@ -22,7 +22,7 @@ int computeGaugeFixingOVRQuda(
       double* timeinfo
 );
 ```
-    + Gauge fixing with Steepest descent method with FFTs:
+* Gauge fixing with Steepest descent method with FFTs:
 ```c++
 int computeGaugeFixingFFTQuda(
       void* gauge, 
