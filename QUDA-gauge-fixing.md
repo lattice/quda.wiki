@@ -2,10 +2,10 @@ QUDA gauge fixing currently supports gauge fixing with:
     + Overrelaxation method: supports single and multi GPU
     + Steepest descent method with FFTs: only single GPU for now
 
-#Internal gauge fixing calls:
+### Internal gauge fixing calls:
 
 
-#QUDA interface call:
+### QUDA interface call:
     + Gauge fixing with overrelaxation:
 ```c++
 int computeGaugeFixingOVRQuda(
@@ -37,4 +37,4 @@ int computeGaugeFixingFFTQuda(
 );
 ```
 
-#QUDA MILC interface:
+### QUDA MILC interface:
