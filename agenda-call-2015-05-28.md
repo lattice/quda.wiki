@@ -11,7 +11,14 @@
         * open pull requests: https://github.com/lattice/quda/pulls
         * merged since last call: https://github.com/lattice/quda/pulls?utf8=✓&q=is%3Apr+closed%3A%3E%3D2015-05-07+
     * features which are being worked on
+        * feature/contractions branch (AlexVaq)
+            + performance issues, bilinear contraction code and tuning
+            + interfaces for contractions, adding structures to quda.h
+        * feature/dynamic_clover_invert branch (AlexVaq)
+            + sense of dynamic inversion for clover fermions?
     * features which people want / plan to work on
+        + interfaces for developing strictly on device, guidelines? (AlexVaq)
+        + topological charge measure and reuse of Fmunu tensor from clover (AlexVaq)
 
 2. quda 0.7.1 release plans
 
