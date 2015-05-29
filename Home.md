@@ -14,7 +14,7 @@
 
 ### Resources
 
-* [[QUDA Development model]] (Proposal for) Some Rules and Best Practices for writing code and use of git
+* [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
 * [[QUDA Release Procedure]]
 
 
