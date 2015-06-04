@@ -15,4 +15,4 @@
             + Test compiler optimized vs my optimized code
     * features which people want / plan to work on
 
-
+2. 0.7.1 release status
