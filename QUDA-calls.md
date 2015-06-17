@@ -3,10 +3,11 @@
 
 ## next call
 
-* 4th June, 2015 2pm EDT [[agenda|agenda-call-2015-06-04]] 
+* 18th June, 2015 2pm EDT [[agenda|agenda-call-2015-06-18]] 
 
 ## previous calls
 
+* 4th June, 2015 2pm EDT [[agenda|agenda-call-2015-06-04]] 
 * 28th May, 2015 2pm EST [[agenda|agenda-call-2015-05-28]] 
 * 7th May, 2015 2pm EST [[agenda|agenda-call-2015-05-07]] [[minutes|Minutes=2015-05-07]]
 * 23rd April, 2015 [[agenda|agenda-call-2015-04-23]] [[minutes|Minutes-2015-04-23]]
