@@ -16,5 +16,5 @@
     * features which people want / plan to work on
 
 2. 0.7.1 released
-* development branch is now ready for feature being merged in again 
-* hotfixes should ber targeted for merge in release/0.7.x and should branch off there 
+    * development branch is now ready for feature being merged in again 
+    * hotfixes should ber targeted for merge in release/0.7.x and should branch off there 
