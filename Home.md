@@ -23,7 +23,9 @@
 
 * [[QUDA calls]]
 
-## Some old stuff
-[CodeFest 3](https://github.com/lattice/quda/wiki/CodeFest-3-Agenda)
+## CodeFests
+*[CodeFest 3](https://github.com/lattice/quda/wiki/CodeFest-3-Agenda)
+
+*[[CodeFest 5]]
 
 [New Interface Planning](https://github.com/lattice/quda/wiki/New-Interface-Planning)
