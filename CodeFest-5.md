@@ -5,6 +5,10 @@ Date: June 27th-29th
 
 ### Possible Topics ###
 
+QUDA 0.8 branch merging
+ * There are a number of outstanding branches that need to be merged into develop for the 0.8 release.  Ensuring these are done should be a high-priority task for the meeting.
+ * Once this is done, we should target getting 0.8 out the door, and merge the multigrid branch into develop.
+
 Multi-src solvers
  * Between use, we could hammer out a multi-src solver interface, associated dslash operators and hook this into the deflation algorithms.
 
