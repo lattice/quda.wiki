@@ -29,7 +29,7 @@ Date: June 27th-29th
 * add a build dir option
 * use auto-generated dependencies
 * other ways to improve build time
-* device-linking ?
+* <del>device-linking ?</del>
 * hierarchical directories
 * more separation of files for faster builds (reduce_quda.cu)
 
