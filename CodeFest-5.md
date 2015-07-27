@@ -3,7 +3,7 @@
 Location: FermiLab
 Date: June 27th-29th
 
-## Possible Topics ##
+## Possible Topics
 
 ### QUDA 0.8 branch merging
  * There are a number of outstanding branches that need to be merged into develop for the 0.8 release.  Ensuring these are done should be a high-priority task for the meeting.
@@ -43,7 +43,7 @@ Date: June 27th-29th
  * Merge of plaquette codes
  * Google Test for gauge fixing and evolution test
 
-## Future Topics ## 
+## Future Topics
 
 ### S-step solvers ###
  * With Justin gone, this is suffering from code rot
