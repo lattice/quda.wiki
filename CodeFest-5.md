@@ -11,9 +11,14 @@ Date: June 27th-29th
 
 ### Multi-src solvers ###
  * Between use, we could hammer out a multi-src solver interface, associated dslash operators and hook this into the deflation algorithms.
+ * Define an interface for this.  This is easy to prototype with a serial loop over calls to invertQuda
+ * What might we want to support in the future (deflation / mg / simple 5-d solver / block solver)?
 
 ### MILC ###
  * There is huge scope for large speed ups in MILC HMC.  A factor of 2 over the current implementation is likely achievable by removing unnecessary PCIe traffic and using gauge field compression in the solver.
+ * Merge in the MILC profiling branch intro develop
+ * Enabled automated build testing for MILC - setting Makefile variables through environment variables
+ * Test the feature/clover-force branch with MILC RHMC
 
 ### Automated testing ###
 * using google test for all tests
@@ -25,7 +30,28 @@ Date: June 27th-29th
 * use auto-generated dependencies
 * other ways to improve build time
 * device-linking ?
+* hierarchical directories
+* more separation of files for faster builds (reduce_quda.cu)
 
 ### QUDA development model ###
 * feedback on the current model
 * QUDA calls
+
+## Gauge Fixing branch ##
+ * Top priority to get this merged into develop
+ * Does ARM-32 build problem arise with QUDA in 32-bit mode on x86?
+ * Merge of plaquette codes
+ * Google Test for gauge fixing and evolution test
+
+## Future Topics ## 
+
+### S-step solvers ###
+ * With Justin gone, this is suffering from code rot
+
+### Clover Optimization ###
+ * Optimization of clover term reading in the asym_dslash
+
+### Clean up ##
+ * gauge force, fat link, HISQ force etc. need to be rewritten using gauge::accessors
+ * QUDA matrix class should use quda::complex<real>
+ * remove invertMDQuda
