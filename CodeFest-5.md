@@ -40,8 +40,8 @@ Date: June 27th-29th
 ## Gauge Fixing branch ##
  * Top priority to get this merged into develop
  * Does ARM-32 build problem arise with QUDA in 32-bit mode on x86?
- * Merge of plaquette codes
- * Google Test for gauge fixing and evolution test
+ * <del>Merge of plaquette codes</del>
+ * <del>Google Test for gauge fixing and evolution test</del>
 
 ## Future Topics
 
