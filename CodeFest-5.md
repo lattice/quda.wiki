@@ -21,6 +21,7 @@ Date: June 27th-29th
  * Test the feature/clover-force branch with MILC RHMC
  * Interface cleanup and expose feature
  * use reconstruction by default or tune ?
+ * cleanup HISQ force (number of kernels)
 
 ### Automated testing ###
 * using google test for all tests
