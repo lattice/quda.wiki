@@ -19,6 +19,8 @@ Date: June 27th-29th
  * Merge in the MILC profiling branch intro develop
  * Enabled automated build testing for MILC - setting Makefile variables through environment variables
  * Test the feature/clover-force branch with MILC RHMC
+ * Interface cleanup and expose feature
+ * use reconstruction by default or tune ?
 
 ### Automated testing ###
 * using google test for all tests
