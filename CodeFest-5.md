@@ -28,11 +28,10 @@ Date: June 27th-29th
 * setting up a build server (Jenkins ?)
 
 ### Build system ###
-* switch to cmake
-* add a build dir option
-* use auto-generated dependencies
+* <del>switch to cmake</del> (y)
+* <del>add a build dir option</del>
+* <del>use auto-generated dependencies</del>
 * other ways to improve build time
-* <del>device-linking ?</del>
 * hierarchical directories
 * more separation of files for faster builds (reduce_quda.cu)
 
