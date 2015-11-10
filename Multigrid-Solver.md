@@ -1,6 +1,6 @@
 The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should configure QUDA with the `--enable-multigrid` option to ensure that it is compiled properly.
 
-The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it, loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the --help options:
+The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it, loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
 kate@nvsocal2:~/github/quda-mg$ tests/multigrid_invert_test --help
 Usage: tests/multigrid_invert_test [options]
@@ -73,7 +73,13 @@ The following is an incomplete list of what needs to be done:
 
 * Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
 * Optimize CPU BLAS kernels
-* Optimize halo packing for improved strong scaling
+* Optimize halo packing for improved strong scaling #393
 * Implement even-odd preconditioning for the coarse operator (need to compute inverse of the clover matrices)
+* In single precision, the restriction operator has uncoalesced memory transactions #391
+* Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
+* Improve how precision is exposed in the interface
+* Separate null-space vector generation and multigrid operator construction from resulting solver
+* Add support for calling multigrid solver using standard `invertQuda` interface.
+
 
 
