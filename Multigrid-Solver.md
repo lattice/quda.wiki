@@ -82,5 +82,6 @@ The following is an incomplete list of what needs to be done:
 * Add support for calling multigrid solver using standard `invertQuda` interface.
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
 * Work out if we can autotune the thread coarseness: is there an easy way to do this?
+* The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster.
 
 
