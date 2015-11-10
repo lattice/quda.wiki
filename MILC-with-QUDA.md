@@ -67,7 +67,7 @@ In summary though:
 
 Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  If QMP is used when building QUDA and MILC, then the process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning  step, without it you will get most of the performance.
 
-To do this you need, you need to install before compiling QUDA or MILC [QMP](http://usqcd-software.github.io/qmp).  Then the `--with-qmp=PATH_TO_QMP` flag should be added when compiling QUDA.  The following flags then have to be enabled in the MILC Makefile
+To do this you need [QMP](http://usqcd-software.github.io/qmp), (which you need to install before compiling QUDA or MILC).  Then the `--with-qmp=PATH_TO_QMP` flag should be added when compiling QUDA.  The following flags then have to be enabled in the MILC Makefile
 ```
 WANTQMP = true # (line 160)
 QIOPAR = $(SCIDAC)/qio # (line 168 set the location where QMP is installed)
