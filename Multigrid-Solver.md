@@ -59,7 +59,7 @@ For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p3
 ```
 mpirun -np 2 tests/multigrid_invert_test --mg-levels 2 --sdim 16 --tdim 32 --partition 0 --mass -0.42 --precon_type mr --prec double --prec_sloppy single --mg-nu-pre 6 --mg-nu-post 6 --mg-block-size 4 4 4 4 --tol 1e-8 --mg-generate-nullspace true --mg-nvec 16 --load-gauge ~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime --anisotropy 2.38 --mg-save-vec /tmp/null --tgridsize 2
 ```
-This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The coarse grid will have 4^3x16 geometry.  The parameters to the different multigrid levels are set to be uniformly the same, e.g., number of null-space vectors per level, pre/post smoothing steps, etc.  To change these on a per-level basis requires manually editing the test file (`tests/multigrid_invert_test.cpp`).  
+This will run a 2-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The coarse grid will have 4^3x8 geometry per GPU.  The parameters to the different multigrid levels are set to be uniformly the same, e.g., number of null-space vectors per level, pre/post smoothing steps, etc.  To change these on a per-level basis requires manually editing the test file (`tests/multigrid_invert_test.cpp`).  
 
 If we want to reuse these same null-space vectors in a subsequent run, and not rerun the null-space generation, we would use
 ```
