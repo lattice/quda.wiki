@@ -6,6 +6,7 @@
 * [[QUDA Multi-GPU Running Tips]]
 * [[Building QUDA with cmake]] _(currently only in the development version for QUDA 0.8)_
 * [[Deflated Solvers]]
+* [[Multigrid Solver]]
 
 ## QUDA Development
 
