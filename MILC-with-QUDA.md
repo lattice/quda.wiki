@@ -31,7 +31,7 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 ```
 Compiling MILC to enable QUDA support requires some manual makefile editing.  Assuming that the desired target is the `su3_rhmc_hisq` application, you should copy the Makefile in the root directory into the ks_impr_rhmc directory
 ```
-cd milc-qcd
+cd milc_qcd
 cp Makefile ks_impr_rhmc
 ```
 Open up your favourite editor and set the following options (line numbers may change if MILC changes the Makefile):
