@@ -80,5 +80,6 @@ The following is an incomplete list of what needs to be done:
 * Improve how precision is exposed in the interface
 * Separate null-space vector generation and multigrid operator construction from resulting solver
 * Add support for calling multigrid solver using standard `invertQuda` interface.
+* Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
 
 
