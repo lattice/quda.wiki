@@ -33,6 +33,7 @@ Compiling MILC to enable QUDA support requires some manual makefile editing.  As
 ```
 cd milc_qcd
 cp Makefile ks_imp_rhmc
+cd ks_imp_rhmc
 ```
 Open up your favourite editor and set the following options (line numbers may change if MILC changes the Makefile):
 ```
