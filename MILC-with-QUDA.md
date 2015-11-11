@@ -32,7 +32,7 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 Compiling MILC to enable QUDA support requires some manual makefile editing.  Assuming that the desired target is the `su3_rhmc_hisq` application, you should copy the Makefile in the root directory into the ks_impr_rhmc directory
 ```
 cd milc_qcd
-cp Makefile ks_impr_rhmc
+cp Makefile ks_imp_rhmc
 ```
 Open up your favourite editor and set the following options (line numbers may change if MILC changes the Makefile):
 ```
@@ -65,15 +65,16 @@ In summary though:
 * Set the following environment variable: `export CUDA_DEVICE_MAX_CONNECTIONS=1`
 * Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.
 
-Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  If QMP is used when building QUDA and MILC, then the process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning  step, without it you will get most of the performance.
+Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning step.  Without it you will get most of the performance.
 
-To do this you need [QMP](http://usqcd-software.github.io/qmp), (which you need to install before compiling QUDA or MILC).  Then the `--with-qmp=PATH_TO_QMP` flag should be added when compiling QUDA.  The following flags then have to be enabled in the MILC Makefile
-```
-WANTQMP = true # (line 160)
-QIOPAR = $(SCIDAC)/qio # (line 168 set the location where QMP is installed)
-```
-Once compiled, the process topology can be controlled when executing with the `-qmp-geom` flag.  For example, if the problem size set in the input file is `32x32x32x64`, running with command
-```
-mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 ...(other options)
-```
-would run the executable on 8 processes, partitioning the problem into local volumes of size `32x32x16x16` running on virtual processors grid of size `1x1x2x4`.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
+To do this, use the command-line option
+
+   -geom MX MY MZ MT
+
+to specify a partitioning of the X axis in MX equal segments, the Y axis into MY segments, etc.  So, for example, with a lattice size 32x32x32x64 and 8 MPI ranks the command
+
+   mpirun -np 8 ./su3_rhmc_hisq -geom 1 1 2 4 ...(other options)
+
+would result in local volumes of 32x32x16x16 on a 1x1x2x4 grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
+
+If you have compiled your code with the SciDAC QMP package, use -qmp-geom instead of -geom.
