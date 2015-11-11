@@ -42,7 +42,7 @@ CC = mpicc # (line 37) if not using mpicc set to your favourite C99-compliant co
 WANTQUDA    = true (line 232 enables QUDA acceleration)
 WANT_CL_BCG_GPU = #true (line 233 leave this commented out)
 WANT_FN_CG_GPU = true # (line 234 enables offload of linear solver to QUDA) 
-WANT_FL_GPU = true # (line 235 enables offload of fat-link computation to QUDA)
+WANT_FL_GPU = true # (line 235 enables offload of fat-link computation to QUDA ** see note at bottom of this page **)
 WANT_FF_GPU = true # (line 236 enables offload of fermion force to QUDA)
 WANT_GF_GPU = true # (line 237 enables offload of gauge force to QUDA)
 QUDA_HOME = ${HOME}/quda # (line 241 set to location of QUDA library)
@@ -82,3 +82,7 @@ mpirun -np 8 ./su3_rhmc_hisq -geom 1 1 2 4 ...(other options)
 would result in local volumes of 32x32x16x16 on a 1x1x2x4 grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
 
 If you have compiled your code with the SciDAC QMP package, use `-qmp-geom` instead of `-geom`.
+
+### Debugging
+
+It has been noticed that on certain machines, the fat-link computation can give incorrect results when running on QUDA (`WANT_FL_GPU = true`).  If incorrect results are found, then it is recommended that this option be disabled and rerun.  If this is indeed found to be the case, then please file an issue on github, as this problem has been very hard to reproduce and track down.  Your assistance is appreciated.
