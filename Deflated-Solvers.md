@@ -1,34 +1,26 @@
-(The following will be edited and turned into real instructions on how to use the deflated solvers in QUDA)
-
 First of all, currently we don't have command line args to launch deflation algorithms, that is you need to modify parameters in the source code.
 
-Let's start with eigCG/incremental eigCG (see also Paper1: http://arxiv.org/abs/0707.0131 for notations):
-there are 5 parameters in these solvers.
+### EigCG ###
+
+Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 5 parameters in these solvers.
  
-1. inv_param.nev specifies how many eigenvectors you want to compute during one eigCG call.
-This parameter corresponds to parameter "nev" in Paper1
-Remark: eigCG algorithm can compute only a small number of low-eigenvectors, typically not more then 10-16. This means that there is no much freedom here to play with. My choice is to use nev = 8 always. (Bysides, I always prefer power of 2 if possible, but the mixed precision implentation requires currently that 2*nev  % 16 = 0, due to a custom matrix-vector product)
+* `QudaInvertParam:::nev` specifies how many eigenvectors you want to compute during one eigCG call.
+This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always.  Note the mixed-precision implementation requires currently that `2*nev % 16 = 0`, due to a custom matrix-vector product (see issue [399](https://github.com/lattice/quda/issues/399)).
 
-2. inv_param.max_search_dim specifies eigenvector search space. 
-This parameter corresponds to parameter "m" in Paper1
-Remark: in theory, the bigger the better, e.g. if m = "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, and I usially use 128 or 144. 
-Here is the main quot: "Although it is advisable for computational reasons to keep m large, nev should not be too large because it increases the eigCG cost without providing more than a few
-good eigenpair approximations from one linear system."
+* `QudaInvertParam::max_search_dim` specifies the eigenvector search space, this corresponds to parameter `m` in [\[1\]](http://arxiv.org/abs/0707.0131).  In theory, the bigger the better, e.g., if `m =` "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, typical values include 128 or 144.  Although it is advisable for computational reasons to keep `m` large, `nev` should not be too large because it increases the eigCG cost without providing more than a few good eigenpair approximations from one linear system.
 
-3. inv_param.deflation_grid specify implicitly  how many eigenvectors one wants to compute using incremntal eigCG. This parameter is used by incremental eigCG, but could be usefull for the mixed precision stand-alone eigCG solver. (see my remark below).
-More precicely, the total number of eigenvectors computed during the incremental stage will be inv_param.nev*inv_param.deflation_grid.
-Remark: the solver will automatically decide how many physical RHS needed to fill up the deflation grid. In the case of solo precision incrmental eigCG, inv_param.deflation_grid coincides with the number of physical RHS. In the case of mixed precison incremental eigCG, 
-the deflation grid gets also contribution from "logical" RHS, which in fact correspond to iterative 
-refinement cycles within a given linear system. This is a really nice feature, because number of physical RHS can be significantly smaller (e.g. I observed for cetian HISQ and TM ensembles that mixed precision incremental eigCG used just half of the total number of physical RHS needed for the solo-precision version in the incremental stage). Note here that an end-user may request an arbitrary big number of RHS in the incremental stage, the solver will detect when the deflation grid will be complete and switch to the deflation (initCG) stage.
+* `QudaInvertParam::deflation_grid` specify implicitly how many eigenvectors one wants to compute using incremental eigCG: the total number of eigenvectors computed during the incremental stage will be `nev*deflation_grid`.  The solver will automatically decide how many physical RHS are needed to fill up the deflation grid.
+  * In the case of solo-precision incremental eigCG, `deflation_grid` coincides with the number of physical RHS.
+  * In the case of mixed-precision incremental eigCG, the deflation grid gets also contribution from "logical" RHS, which in fact corresponds to iterative refinement cycles within a given linear system.  This can reduce the  number of physical RHS to fill the eigenvector space significantly, e.g., a factor of two.
 
-4. inv_param.tol_restart : this parameter is used in the deflation stage by deflated CG. It specifies at what tolerance to perform the first restart of the CG solver. Now right question is how many restarts to perform, and what is criterio of those restarts. Accoding to Andreas, one should not allow more then three restarts (mostly due to overhead of the restarts). Currently the end-user cannot explicitely control all initCG restarts, but you can do it from the source code. 
+  Note here that an end-user may request an arbitrary big number of RHS in the incremental stage, the solver will detect when the deflation grid will be complete and switch to the deflation (initCG) stage.
+
+* `QudaInvertParam::tol_restart` is used in the deflation stage by deflated CG.  It specifies at what tolerance to perform the first restart of the CG solver.  Typically more than than three restarts are not advised (mostly due to overhead of the restarts). Currently the end-user cannot explicitly control all initCG restarts, but you can do it from the source code.
 Namely, in the file https://github.com/lattice/quda/blob/feature/deflation/lib/inv_eigcg_quda.cpp
 line 1445 (const int max_restart_num) specifies how many restarts to perform (set to 3)
 line 1449 (const double inc_tol = 1e-2) specifies how much relative residual vector should decrease for the next restart. E.g.: if inv_param.tol = 1e-10 and inv_param.tol_restart = 1e-7, and inc_tol = 1e-2, then the first restart will be when the relative residual drops to 1e-7 during the initial iterations, the second will happen when the relative residual drops to 1e-2 after the first restart and so on.
 
-5. inv_param.cuda_prec_ritz specifies precision of eigenvectors. it was set to cuda_prec_sloppy,
-but you may try full precision Ritz vectors as well (even if you choose mixed precision solver).
-This is usefull in some rare cases, to see how this effect the algorimth.  
+* `QudaInvertParam::cuda_prec_ritz` specifies the precision of eigenvectors, it defaults to `QudaInvertParam::cuda_prec_sloppy`, but you may try full precision Ritz vectors as well (even if you choose mixed-precision solver).
 
 Finally line 421 (const int projection_runs) in the deflation_test.cpp indicates how many RHS one wants to solve in the projection/deflation stage. 
 
@@ -41,26 +33,16 @@ Note that this parameter is general, and also used by solo precision eigCG.
 Line 1218 (eigcg_min_restarts) specifies maximum number refinement cycles  that must be done with low precision eigCG calls (I call them "eigcg_updates"). This is also maximum number of logical RHS within a single linear system. If the  solution requires more refinement cycles the remaining will be using with (projected) low-precison CG calls (I call them "cg_updates"). If you
 want just one eigCG call, you may set line 1216 (use_cg_updates) to true, in this case the first iterative refinement cycle will be done with low-precision eigCG, and all remaining cycles with deflated CG. 
 
-Ok, hopefully you reach this point:))
+### GMRES-DR ###
 
-Alexei
+The important advantage of the GMRES-DR is that it can be used for non-symmetric systems, and only for one system. In practice, GMRES-DR performs (almost) the same as a full GMRES  but with much less memory restrictions (for the cost of extra projection operations between restarts).  What is really interesting is that information extracted from one GMRES-DR call can be used further for other RHS. This version is called GMRES-Proj, indicating that one uses computed (harmonic) Ritz vectors to perform projections between restarts in the regular GMRES solver.  [Morgan and Wilcox](http://arxiv.org/abs/math-ph/0405053) observed that this significantly improves performance of GMRES in terms of iterations, but this has not yet been observed here and so it requires additional investigation. 
 
-P.S.: Part 2 coming very soon..
+In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. 
 
-Hi Kate,
-next portion of info, this time it's about GMRESDR solver (and its extension to the system with many  RHS: GMRESDR/GMRESProj)
-Important advantage of the GMRESDR is that it can be used for non-symmetric systems , and only for one system. In practice, GMRESDR performs (almost) the same as a full GMRES  but with much less memory restrictions (for the cost of extra projection operations between restarts).  What is really interesting is that information extracted from one GMRESDR call can be used further for other RHS. This version is called GMRES-Proj, indicating that one uses computed (harmonic) Ritz vectors to perform projections between restarts in the regular GMRES solver. As I noted in our Skype call, Wilcox and Morgan observed that this significantly improves performance of GMRES in terms of iterations. Unfortunately I did see the same behavior , So it requires additional investigation. 
+* `QudaInvertParam::max_search_dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan\ [2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-In order to run it, you need to adjust the following parameters, however there is one warning message. Namely, here I decided to reuse the same parameter set as for the eigCG, therefore it might be not so obvious for some parameters what they are responsible for. 
+* `QudaInvertParam::nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-1) inv_param.max_search_dim specifies Arnoldi basis dimension. It corresponds to parameter m in the paper by Morgan , "GMRES
- with deflated restarting", SIAM J. Sci. Comput. 24 (2002) p. 20-37
+We have two implementations here solo and mixed precision.  For solo precision `nev` and `max_search_dim` can be arbitrary (provided `nev + 1 < max_search_dim`),  but for the mixed precision one has to choose `nev` such that `(nev+1) % 16 = 0` and `(max_search_dim + 1) % 16  = 0` (see issue [399](https://github.com/lattice/quda/issues/399)).
 
-2) inv_param.nev specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter k of the paper by Morgan
-
-Remarks: we have two implementations here solo- and mix precision. For solo precision nev and max_search_dim can be arbitrary (provided nev + 1 < max_search_dim),  but for the mixed precision one has to choose nev such that (nev+1) % 16 = 0 and (max_search_dim + 1) % 16  = 0. The reason for that is a custom matrix vector product, tuned for specific block size (same issue for the eigCG). This restriction will be removed later.
-
-3) inv_param.deflation_grid is the most obscure thing. Originally , I used it in the prototype code to restrict number of restarts, that is, technically that was the maximum number of restarts performed by GMRESDR solver.I believe  I can re-use max_iter parameter that will serve , in fact, for the same purpose. However, currently you should use deflation_grid. If you open source code 
-https://github.com/lattice/quda/blob/feature/deflation/lib/inv_gmresdr_quda.cpp
-
-see line 807,  and a while-loop stopping criteria in line 819. I think that it's better to allow GMRESDR to complete a cycle, even when the relative residual drops below desired tolerance. 
+3) `QudaInvertParam::deflation_grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.  See [here](https://github.com/lattice/quda/blob/feature/deflation/lib/inv_gmresdr_quda.cpp#L800), line 807 sets `max_cycles` which is used in a while-loop stopping criteria in line 819.  The thought here is that it's better to allow GMRES-DR to complete a cycle, even when the relative residual drops below desired tolerance. 
