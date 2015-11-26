@@ -39,7 +39,7 @@ The important advantage of the GMRES-DR is that it can be used for non-symmetric
 
 In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. 
 
-* `QudaInvertParam::max_search_dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan\ [2\]](http://dl.acm.org/citation.cfm?id=587371).
+* `QudaInvertParam::max_search_dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
 * `QudaInvertParam::nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
