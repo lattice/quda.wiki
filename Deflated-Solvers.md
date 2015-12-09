@@ -24,14 +24,7 @@ line 1449 (const double inc_tol = 1e-2) specifies how much relative residual vec
 
 * `QudaInvertParam::use_reduced_vector_set` must be set to true if we don't want to use all eigenvectors for the projection in the initCG stage. There are two criteria: 1) based on the number of eigenvectors, say, one can set just 100 eigenvectors to be used instead of nev*deflation_grid ("weak" criterion, e.g., useful when memory does not allow for more eigenvectors) 2) based on the maximum allowed eigenvalue residual norm, e.g., if we want to use for projection only eigenvectors with eigenvalue residual norm less than, say, 1e-1 ("strong" criterion, because it allows to get rid of all those eigenvectors that don't improve deflation).  Note that this parameter is general, and also used by solo precision eigCG.
 
-Finally line 421 (const int projection_runs) in the deflation_test.cpp indicates how many RHS one wants to solve in the projection/deflation stage. 
-
-Additional remark: the mixed precision eigCG is based on iterative refinement scheme which can be also tuned. Here the concise description, from file
-https://github.com/lattice/quda/blob/feature/deflation/lib/inv_eigcg_quda.cpp
-
-
-Line 1218 (eigcg_min_restarts) specifies maximum number refinement cycles  that must be done with low precision eigCG calls (I call them "eigcg_updates"). This is also maximum number of logical RHS within a single linear system. If the  solution requires more refinement cycles the remaining will be using with (projected) low-precison CG calls (I call them "cg_updates"). If you
-want just one eigCG call, you may set line 1216 (use_cg_updates) to true, in this case the first iterative refinement cycle will be done with low-precision eigCG, and all remaining cycles with deflated CG. 
+* `QudaInvertParam::eigcg_min_restarts` specifies the maximum number of refinement cycles that must be done with low-precision eigCG calls. This is also the maximum number of logical RHS within a single linear system.  If the solution requires more refinement cycles the remaining will be using with (projected) low-precision CG calls. If you want just one eigCG call, you may set `QudaInvertParam::use_cg_updates` to be nonzero, in this case the first iterative refinement cycle will be done with low-precision eigCG, and all remaining cycles with deflated CG. 
 
 ### GMRES-DR ###
 
