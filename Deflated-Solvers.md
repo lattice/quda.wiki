@@ -36,6 +36,6 @@ In order to run it, you need to adjust the following parameters, noting that we'
 
 * `QudaInvertParam::nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-We have two implementations here solo and mixed precision.  For solo precision `nev` and `max_search_dim` can be arbitrary (provided `nev + 1 < max_search_dim`),  but for the mixed precision one has to choose `nev` such that `(nev+1) % 16 = 0` and `(max_search_dim + 1) % 16  = 0` (see issue [399](https://github.com/lattice/quda/issues/399)).
+There are two implementations here solo and mixed precision.  For solo precision `nev` and `max_search_dim` can be arbitrary (provided `nev + 1 < max_search_dim`),  but for the mixed precision one has to choose `nev` such that `(nev+1) % 16 = 0` and `(max_search_dim + 1) % 16  = 0` (see issue [399](https://github.com/lattice/quda/issues/399)).
 
-3) `QudaInvertParam::deflation_grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.  See [here](https://github.com/lattice/quda/blob/feature/deflation/lib/inv_gmresdr_quda.cpp#L800), line 807 sets `max_cycles` which is used in a while-loop stopping criteria in line 819.  The thought here is that it's better to allow GMRES-DR to complete a cycle, even when the relative residual drops below desired tolerance. 
+* `QudaInvertParam::deflation_grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.
