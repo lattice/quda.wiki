@@ -16,11 +16,11 @@ If you don't have cmake or your version is too old:
 * Ask your admin to install cmake on your preferred machine (**prefered**)
 * Get cmake from <https://cmake.org/download/>. The site offers precompiled binaries or you can build cmake from the source.
 
-## Steps to build QUDA with cmake
+## Steps to build QUDA with cmake using the default configuration
 
 It is recommend to build QUDA in a separate folder (_out-of_source_). This has the advantage that you don't need to have different copies of QUDA on your disk to build separate configurations (e.g. for different GPU architectures) or need to trigger a full rebuild in your local QUDA copy to build it for a different GPU.
 
-After downloading QUDA from github create a build directory (name is arbitrary - here we use build):
+After downloading QUDA from github create a build directory (name is arbitrary - here we use `build`):
 ```
 mkdir build
 ```
@@ -36,5 +36,31 @@ That will configure QUDA with the default options. In the (unlikely) case that y
 make # use the -j option to build in parallel
 ```
 
-_to be continued_
+## Specifying your desired configuration
 
+cmake provides various ways to change your configuration. None of them is preferred and you may choose your preferred way. 
+
+1. Define the value of variables when calling cmake, e.g.:
+    ``` cmake ../quda -DBUILD_MPI=ON```
+    This is way is useful if you are scripting your build as you only need to call a single command.
+
+2.    Change the options using the text mode interface by calling `ccmake` in your build directory. This will bring up an text mode interface that allows you to explore the build options and change them. After changing option press `c` to configure. As this will force cmake to find further tools / libraries (like locate mpi if you build using mpi) new variables may pop up here and may require you to run multiple times. As soon as the 'Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will create your configuration. 
+
+3. In the unlikely case that you are on a local machine you may also have a GUI for cmake. This behaves similar to `ccmake`
+
+4. cmake creates a file called `CMakeCache.txt` in your build directory and you can edit it using your preferred editor. 
+
+After you configured QUDA just call make to build it in your build directory. In case cmake needs to figure out additional tools / libraries for you configuration it will rerun automatically when you call make, configure everything and then continue with the build.
+The source directory remains unchanged. This allows you to build different configurations using only once checkout and if you want to start fresh just delete your build directory. 
+
+
+## Notes for specific systems
+
+### Titan
+
+
+### Blue Waters
+
+### JLab
+
+### FNAL
