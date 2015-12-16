@@ -1,5 +1,13 @@
 ## Installation
 
+
+
+> As of QUDA 0.8 the preferred build is using cmake. See [[Building QUDA with cmake]] for details. The description of the options below might still be useful as the names used for the cmake configuration are similar or identical. Note that the explicit multi-gpu option is gone and a multi GPU build is automatically created if you build QUDA using MPI or QMP.
+
+
+
+**Installation using configure (autoconf) for QUDA 0.7.x (Use as fallback only for 0.8.x)**
+
 Installing the library involves running `configure` followed by `make`.  See `./configure --help` for a list of configure options.  At a minimum, you'll probably want to set the GPU architecture.
 
 Enabling multi-GPU support requires passing the `--enable-multi-gpu` flag to configure, as well as `--with-mpi=<PATH>` and optionally `--with-qmp=<PATH>`.  If the latter is given, QUDA will use QMP for communications; otherwise, MPI will be called directly.  By default,  it is assumed that the MPI compiler wrappers are `<MPI_PATH>/bin/mpicc` and `<MPI_PATH>/bin/mpicxx` for C and C++, respectively.  These choices may be overriden by setting the CC and CXX variables on the command line as follows:
