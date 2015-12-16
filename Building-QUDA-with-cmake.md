@@ -58,6 +58,15 @@ The source directory remains unchanged. This allows you to build different confi
 
 ### Titan
 
+```
+# Example cmake script for building QUDA for MILC running on Titan
+# required modules: PrgEnv-gnu, cmake, cudatoolkit 
+CMAKE=cmake
+QUDASRC=..
+mkdir build
+cd build
+${CMAKE} ${QUDASRC} -DGPU_ARCH=sm_35 -DBUILD_WILSON_DIRAC=OFF -DBUILD_TWISTED_MASS_DIRAC=OFF -DBUILD_DOMAIN_WALL_DIRAC=OFF -DBUILD_HISQLINK=ON -DBUILD_GAUGE_FORCE=ON -DBUILD_HISQ_FORCE=ON -DBUILD_MPI=ON
+```
 
 ### Blue Waters
 
