@@ -38,15 +38,17 @@ make # use the -j option to build in parallel
 
 ## Specifying your desired configuration
 
-cmake provides various ways to change your configuration. None of them is preferred and you may choose your preferred way. 
 
-1. Define the value of variables when calling cmake, e.g.:
-    ``` cmake ../quda -DBUILD_MPI=ON```
-    This is way is useful if you are scripting your build as you only need to call a single command.
+cmake provides various ways to change your configuration. None of them is preferred and you may choose your preferred way. 
+However the first two methods allow a convenient way to explore options. All options specific to QUDA are prefixed with 'QUDA_'. 
 
 2.    Change the options using the text mode interface by calling `ccmake` in your build directory. This will bring up an text mode interface that allows you to explore the build options and change them. After changing option press `c` to configure. As this will force cmake to find further tools / libraries (like locate mpi if you build using mpi) new variables may pop up here and may require you to run multiple times. As soon as the 'Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will create your configuration. 
 
 3. In the unlikely case that you are on a local machine you may also have a GUI for cmake. This behaves similar to `ccmake`
+
+1. Define the value of variables when calling cmake, e.g.:
+    ``` cmake ../quda -DQUDA_MPI=ON```
+    This is way is useful if you are scripting your build as you only need to call a single command.
 
 4. cmake creates a file called `CMakeCache.txt` in your build directory and you can edit it using your preferred editor. 
 
@@ -65,7 +67,7 @@ CMAKE=cmake
 QUDASRC=..
 mkdir build
 cd build
-${CMAKE} ${QUDASRC} -DGPU_ARCH=sm_35 -DBUILD_WILSON_DIRAC=OFF -DBUILD_TWISTED_MASS_DIRAC=OFF -DBUILD_DOMAIN_WALL_DIRAC=OFF -DBUILD_HISQLINK=ON -DBUILD_GAUGE_FORCE=ON -DBUILD_HISQ_FORCE=ON -DBUILD_MPI=ON
+${CMAKE} ${QUDASRC} -DQUDA_GPU_ARCH=sm_35 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRACR_DOMAIN_WALL=OFF -DQUDA_HISQ_LINK=ON -DQUDA_GAUGE_FORCE=ON -DQUDA_HISQ_FORCE=ON -DQUDA_MPI=ON
 ```
 
 ### Blue Waters
