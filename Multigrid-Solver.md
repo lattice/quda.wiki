@@ -74,14 +74,17 @@ The following is an incomplete list of what needs to be done:
 * Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
 * Optimize CPU BLAS kernels
 * Optimize halo packing for improved strong scaling [#393](https://github.com/lattice/quda/issues/393)
-* Implement even-odd preconditioning for the coarse operator (need to compute inverse of the clover matrices)
 * In single precision, the restriction operator has uncoalesced memory transactions [#391](https://github.com/lattice/quda/issues/391)
 * Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
+* Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
 * Improve how precision is exposed in the interface
-* Separate null-space vector generation and multigrid operator construction from resulting solver
-* Add support for calling multigrid solver using standard `invertQuda` interface.
+* Add support for DD smoother
+* understand james Osborn's set up process
+* block solvers as smothers
+* multi rhs interface
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
 * Work out if we can autotune the thread coarseness: is there an easy way to do this?
-* The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster.
+* The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster
+
 
 
