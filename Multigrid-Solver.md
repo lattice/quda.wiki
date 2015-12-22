@@ -85,6 +85,10 @@ The following is an incomplete list of what needs to be done:
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
 * Work out if we can autotune the thread coarseness: is there an easy way to do this?
 * The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster
+* add support for f and w cycles
+* work out to relate the preconditioned resisudal to actual residual to reduce overhead 
+* add support to overlap halo exchange with interior compute
+
 
 
 
