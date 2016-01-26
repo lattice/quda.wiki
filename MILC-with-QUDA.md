@@ -11,6 +11,13 @@ The current master branch of QUDA is known to work with QUDA, however, at the mo
 cd quda
 git checkout develop 
 ```
+
+In case you run into any issues with the current `develop` branch try
+```
+git checkout master
+```
+to use the latest released version.
+
 QUDA uses configure to set makefile options.  For running the `su3_rhmc_hisq` test that is commonly used in MILC, you should use the following options
 ```
 ./configure --with-cuda=PATH_TO_CUDA --enable-gpu-arch=sm_35 --enable-multi-gpu --with-mpi=PATH_TO_MPI CC=mpicc CXX=mpicxx --disable-wilson-dirac --disable-clover-dirac --disable-domain-wall-dirac --disable-twisted-mass-dirac --enable-hisq-fatlink --enable-gauge-force --enable-hisq-force
