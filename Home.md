@@ -8,6 +8,7 @@
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
+* [[Clover]]
 
 ## QUDA Development
 
