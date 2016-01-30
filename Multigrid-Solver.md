@@ -73,13 +73,19 @@ The following is an incomplete list of what needs to be done:
 
 * Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
 * Optimize CPU BLAS kernels
-* Optimize halo packing for improved strong scaling [#393](https://github.com/lattice/quda/issues/393)
 * In single precision, the restriction operator has uncoalesced memory transactions [#391](https://github.com/lattice/quda/issues/391)
 * Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
+  * The answer here is to only use half precision on the link fields
 * Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
 * Improve how precision is exposed in the interface
 * Add support for DD smoother
 * understand james Osborn's set up process
+  * "For the setup I ran several passes of ~100 bicgstab iterations on a
+random vector until I determined that the rayleigh quotient wasn't being
+reduced much, then used that vector.  I then started with the vector I
+had before the previous bicgstab pass and orthogonalized it against the
+current set of null vectors, then ran another set of bicgstab passes on
+that, and so on until I have enough vectors."
 * block solvers as smothers
 * multi rhs interface
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
