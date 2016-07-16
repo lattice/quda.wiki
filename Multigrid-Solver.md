@@ -89,12 +89,15 @@ that, and so on until I have enough vectors."
 * block solvers as smothers
 * multi rhs interface
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
-* Work out if we can autotune the thread coarseness: is there an easy way to do this?
 * The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster
 * add support for f and w cycles
-* work out to relate the preconditioned resisudal to actual residual to reduce overhead 
+* work out to relate the preconditioned residudal to actual residual to reduce overhead 
 * add support to overlap halo exchange with interior compute
-
+* fix the profiling to correctly report the GCR wrapper solver
+* merge the multi-grid/generic ghost zone with the dslash ghost zones - this will enable peer-to-peer for MG
+* improve residual propagation to the coarse grid when using half precision as a smoother
+* add support for asynchronous profile for coarse dslash operators
+* look at how BiCGstab works as an outer solver and coarse-grid solver
 
 
 
