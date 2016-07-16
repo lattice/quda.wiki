@@ -34,3 +34,7 @@
 *[[CodeFest 5]]
 
 [New Interface Planning](https://github.com/lattice/quda/wiki/New-Interface-Planning)
+
+## Miscellaneous
+
+[Algorithm Ideas](https://github.com/lattice/quda/wiki/Algorithm-Ideas)
