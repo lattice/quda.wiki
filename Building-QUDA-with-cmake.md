@@ -4,7 +4,7 @@ Starting with version 0.8 QUDA can also be build using [cmake](https://cmake.org
 
 ## Obtaining cmake
 
-To build quda with cmake you need to have cmake 2.8.0 or later.
+To build quda with cmake you need to have cmake 3.1 or later.
 Try
 ```
 cmake --version
