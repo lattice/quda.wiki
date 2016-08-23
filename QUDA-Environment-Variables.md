@@ -1,0 +1,2 @@
+* `QUDA_RESOURCE_PATH` - path where tune cache and profile files will be output.
+* `QUDA_PROFILE_OUTPUT_BASE` - filename prefix for profile output.  Setting this will result in the files `$(QUDA_PROFILE_OUTPUT_BASE).tsv` and `$(QUDA_PROFILE_OUTPUT_BASE_async).tsv` and being written out. 
