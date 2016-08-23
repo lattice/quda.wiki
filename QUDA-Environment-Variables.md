@@ -1,2 +1,3 @@
 * `QUDA_RESOURCE_PATH` - path where tune cache and profile files will be output.
-* `QUDA_PROFILE_OUTPUT_BASE` - filename prefix for profile output.  Setting this will result in the files `$(QUDA_PROFILE_OUTPUT_BASE).tsv` and `$(QUDA_PROFILE_OUTPUT_BASE_async).tsv` and being written out. 
+* `QUDA_PROFILE_OUTPUT_BASE` - filename prefix for profile output.  Setting this will result in the files `$(QUDA_PROFILE_OUTPUT_BASE).tsv` and `$(QUDA_PROFILE_OUTPUT_BASE_async).tsv` and being written out (default is simply `prfile.tsv` and `profile_async.tsv`).
+* `QUDA_ENABLE_P2P` - enable / disable peer-to-peer communication.  Default is enabled, disabled with `QUDA_ENABLE_P2P=0`.
