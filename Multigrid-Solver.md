@@ -73,7 +73,6 @@ The following is an incomplete list of what needs to be done:
 
 * Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
 * Optimize CPU BLAS kernels
-* In single precision, the restriction operator has uncoalesced memory transactions [#391](https://github.com/lattice/quda/issues/391)
 * Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
   * The answer here is to only use half precision on the link fields
 * Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
@@ -90,13 +89,11 @@ that, and so on until I have enough vectors."
 * multi rhs interface
 * Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
 * The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster
-* add support for f and w cycles
-* work out to relate the preconditioned residudal to actual residual to reduce overhead 
+* work out to relate the preconditioned residual to actual residual to reduce overhead 
 * add support to overlap halo exchange with interior compute
 * fix the profiling to correctly report the GCR wrapper solver
 * merge the multi-grid/generic ghost zone with the dslash ghost zones - this will enable peer-to-peer for MG
 * improve residual propagation to the coarse grid when using half precision as a smoother
-* add support for asynchronous profile for coarse dslash operators
 * look at how BiCGstab works as an outer solver and coarse-grid solver
 
 
