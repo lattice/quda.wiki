@@ -5,7 +5,7 @@
 | `QUDA_ENABLE_P2P` | Enable / disable peer-to-peer communication.  Default is enabled, disable with `QUDA_ENABLE_P2P=0` |
 | `QUDA_ENABLE_TUNING` | Enable / disable kernel autotuning.  Default is enabled, disable with `QUDA_ENABLE_TUNING=0` |
 | `QUDA_REORDER_LOCATION` | Set where data should be reordered when transferring CPU<->GPU (default is GPU) |
-| `QUDA_ENABLE_DEVICE_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_DEVICE_MEMORY_POOL=1`|
-| `QUDA_ENABLE_PINNED_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_PINNED_MEMORY_POOL=1`|
+| `QUDA_ENABLE_DEVICE_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_DEVICE_MEMORY_POOL=0`|
+| `QUDA_ENABLE_PINNED_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_PINNED_MEMORY_POOL=0`|
 | `QUDA_ENABLE_NUMA` | Enabled NUMA placement.  Default is enabled, if NUMA has been enabled in cmake, disabled with `QUDA_ENABLE_NUMA=0`|
 | `QUDA_MILC_HISQ_RECONSTRUCT` | Set the reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default.
