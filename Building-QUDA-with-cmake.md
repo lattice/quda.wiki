@@ -75,3 +75,7 @@ ${CMAKE} ${QUDASRC} -DQUDA_GPU_ARCH=sm_35 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_T
 ### JLab
 
 ### FNAL
+
+## Building with Intel compilers
+
+When using icc or icpc (or some Intel cross compiler such as cray's cc, CC) builds will fail due to recursive includes of some of QUDA's header files. To sidestep this, simply set the CMake variable `CUDA_HOST_COMPILER` to some `g++`. This will eventually get baked into the `CMakeLists.txt` file so it's done automatically, with a warning issued at configuration time.
