@@ -10,5 +10,6 @@
 | `QUDA_ENABLE_NUMA` | Enabled NUMA placement.  Default is enabled, if NUMA has been enabled in cmake, disabled with `QUDA_ENABLE_NUMA=0`|
 | `QUDA_MILC_HISQ_RECONSTRUCT` | Set the reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
 |  | The below entries are experimental, and not yet in the main develop branch
-| `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA (feature/rdma).  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`.
-| `QUDA_DEVICE_RESET` | Call `cudaDeviceReset` in `endQuda` - this legacy behavior can be useful for profiling, but destroys the CUDA context of other CUDA libraries outside of QUDA (e.g., GPU-aware MPI) (feature/rdma).  Default is disabled, enable with `QUDA_DEVICE_RESET=1`.
+| `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA (feature/rdma).  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`
+| `QUDA_DEVICE_RESET` | Call `cudaDeviceReset` in `endQuda` - this legacy behavior can be useful for profiling, but destroys the CUDA context of other CUDA libraries outside of QUDA (e.g., GPU-aware MPI) (feature/rdma).  Default is disabled, enable with `QUDA_DEVICE_RESET=1`
+| `QUDA_TUNE_VERSION_CHECK` | Set `QUDA_TUNE_VERSION_CHECK=0` to disable the check that prevents using a tunecache.tsv file from a different QUDA version (feature/blocksolver)
