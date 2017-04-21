@@ -6,11 +6,160 @@ To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=o
 
 QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.
 
-## GPU-aware MPI and GPU Direct RDMA support
+## GPU Direct RDMA and CUDA-aware MPI
 
-QUDA can be optionally configured to support GPU-aware MPI and GPU Direct RDMA, i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  To enable this support the `--enable-gpu-comms` flag should be passed to configure when configuring QUDA.
+QUDA can be optionally support GPU-aware MPI and GPU Direct RDMA (GDR), i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  By default this option is disabled since passing a GPU pointer to an MPI library that is unaware of GPUs will lead to undefined behaviour (most likely a segmentation fault).  This can be enabled by setting the environment variable `QUDA_ENABLE_GDR=1`.  When doing so, you should ensure that the MPI library you are using is also GPU enabled.  
 
-By default, multi-GPU communication over the T dimension (the slowest running dimension) in the dslash stencil is done through a strided-memory copy from the GPU memory to a contiguous CPU buffer.  Since this initial memory copy is removed with `GPU_COMMS=yes`, MPI must use a MPI_Vector type to handle this strided data buffer directly.  This may or may not work efficiently, since internally the MPI library will likely deploy a CUDA kernel to pack this data into a contiguous GPU buffer prior to commencing the send operation, which could be inefficient for the stride QUDA uses, and it will add to the synchronization latency.  Thus QUDA has an option to do this packing operation prior to handing over to MPI, this can be enabled in the unit tests with the `--kernel-pack-t` flag.
+On systems that do not support GDR, but are running a CUDA-aware MPI library, e.g., OpenMPI, MVAPICH2, then the MPI library can automatically stage the MPI buffers in CPU memory if provided with a GPU pointer.  Typically letting the MPI library take care of this staging is slower than having QUDA do it since it introduces unnecessary synchronization.  However, we note that on systems that do not have a NIC available, enabling GDR support and using this in combination with GPU-aware MPI can be beneficial for debugging, if not performance.
+
+It should be noted that enabling GDR will never make the performance worse, since the dslash policy autotuner will automatically test all enabled policies, e.g., basic, GDR-enabled, etc., and pick the best one for each given precision, volume, etc.  Details on the dslash policy tuning are given below.
+
+### OpenMPI
+
+Instructions for building CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=buildcuda).
+Instructions for running CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=runcuda).
+
+Below we give an example run script of how to use OpenMPI with GDR support and instructions for optimal process placement.
+
+### MVAPICH2
+
+Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
+
+To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).
+
+## Maximizing GDR performance
+
+On systems with multiple GPUs and multiple NIC, to ensure maximum GPU-NIC throughput, care must be taken to ensure that GPUs communicate with the closest NIC.  This can be done by querying the topology of the machine you are running on, and then instrumenting your MPI and / or run script to ensure correct placement.
+
+For example, when running on DGX-1, which is a system with 4x EDR NICs and 8x P100 GPUs.  Each pair of GPUs shares a NIC, so we need to ensure that the local NIC to each pair is used for all non-peer-to-peer communication.
+
+First of all, we query the node topology with `nvidia-smi topo -m`
+```
+	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	GPU6	GPU7	mlx5_0	mlx5_2	mlx5_1	mlx5_3	CPU Affinity
+GPU0	 X 	NV1	NV1	NV1	NV1	SOC	SOC	SOC	PIX	SOC	PHB	SOC	0-19
+GPU1	NV1	 X 	NV1	NV1	SOC	NV1	SOC	SOC	PIX	SOC	PHB	SOC	0-19
+GPU2	NV1	NV1	 X 	NV1	SOC	SOC	NV1	SOC	PHB	SOC	PIX	SOC	0-19
+GPU3	NV1	NV1	NV1	 X 	SOC	SOC	SOC	NV1	PHB	SOC	PIX	SOC	0-19
+GPU4	NV1	SOC	SOC	SOC	 X 	NV1	NV1	NV1	SOC	PIX	SOC	PHB	20-39
+GPU5	SOC	NV1	SOC	SOC	NV1	 X 	NV1	NV1	SOC	PIX	SOC	PHB	20-39
+GPU6	SOC	SOC	NV1	SOC	NV1	NV1	 X 	NV1	SOC	PHB	SOC	PIX	20-39
+GPU7	SOC	SOC	SOC	NV1	NV1	NV1	NV1	 X 	SOC	PHB	SOC	PIX	20-39
+mlx5_0	PIX	PIX	PHB	PHB	SOC	SOC	SOC	SOC	 X 	SOC	PHB	SOC	
+mlx5_2	SOC	SOC	SOC	SOC	PIX	PIX	PHB	PHB	SOC	 X 	SOC	PHB	
+mlx5_1	PHB	PHB	PIX	PIX	SOC	SOC	SOC	SOC	PHB	SOC	 X 	SOC	
+mlx5_3	SOC	SOC	SOC	SOC	PHB	PHB	PIX	PIX	SOC	PHB	SOC	 X 	
+
+Legend:
+
+  X   = Self
+  SOC  = Connection traversing PCIe as well as the SMP link between CPU sockets(e.g. QPI)
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe switches (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing a single PCIe switch
+  NV#  = Connection traversing a bonded set of # NVLinks
+```
+We see that there are eight GPUs and four NICs as expected.  The critical point is that GPU0 and GPU1 are both connected directly to mlx5_0 on the same PCIe switch, with GPU2 and GPU3 on mlx5_1, etc.  So when launching our job on multiple nodes we need to ensure that processes mapped to the these GPUs are instructed to use these NICs.
+
+The script below (for OpenMPI) achieves that.  To use this script with QUDA's dslash_test, running on 16 nodes of DGX-1, it would be launched with something like
+```
+mpirun 
+ -np 128                                                                    # total number of processes
+ -npernode 8                                                                # number of processes per node
+ --bind-to none                                                             # lets the user overrule binding using numactl
+ -hostfile ./hostfile                                                       # list of hosts we want to run on
+ --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
+ --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
+ --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
+ -x EXE="./dslash_test"                                                     # executable
+ -x ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
+ ./run.sh                                                                   # name of the below script
+```
+In the script we set the order of CUDA devices as how they will be mapped to the local MPI ranks.  This ordering can be important if need to take into the local node topology, e.g., NVLink connections, to ensure we have optimal intra-node communication.  Once this is set, we then ensure that each process will communicate directly to its closest NIC.
+```
+#!/bin/bash
+# Number of physical CPU cores per GPU
+export OMP_NUM_THREADS=$CPU_CORES_PER_RANK
+
+# processes 0,1,2,3,4,5,6,7 will map to GPUs 0,2,4,6,1,3,5,7
+export CUDA_VISIBLE_DEVICES="0,2,4,6,1,3,5,7"
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+
+APP="$EXE $ARGS"
+#APP=hostname
+# Determine the local rank on the current server for this MPI thread
+# - Layout so that GPU 0,1,2,3 are associated with CPU threads 0-19 and GPU 4,5,6,7 are with 20-39
+#     - Note this assumes 0-39 are the main threads on the CPUs (not the hyperthreads)
+# - Also associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3
+#      - Note that the order of the case is such that you could run less MPI ranks/GPUs per node and better utilized the IB interfaces
+#      - For instance, when only using 4 tasks per node, we will use all four MLX interfaces with GPUs 0, 2, 4, 6
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+case ${lrank} in
+[0])
+  export OMPI_MCA_btl_openib_if_include=mlx5_0
+  numactl --physcpubind=2-4 \
+  $APP
+  ;;
+[1])
+  export OMPI_MCA_btl_openib_if_include=mlx5_1
+  numactl --physcpubind=5-8 \
+  $APP
+  ;;
+[2])
+  export OMPI_MCA_btl_openib_if_include=mlx5_2
+  numactl --physcpubind=21-24 \
+  $APP
+  ;;
+[3])
+  export OMPI_MCA_btl_openib_if_include=mlx5_3
+  numactl --physcpubind=25-28 \
+  $APP
+  ;;
+[4])
+  export OMPI_MCA_btl_openib_if_include=mlx5_0
+  numactl --physcpubind=10-13 \
+  $APP
+  ;;
+[5])
+  export OMPI_MCA_btl_openib_if_include=mlx5_1
+  numactl --physcpubind=15-18 \
+  $APP
+  ;;
+[6])
+  export OMPI_MCA_btl_openib_if_include=mlx5_2
+  numactl --physcpubind=30-33 \
+  $APP
+  ;;
+[7])
+  export OMPI_MCA_btl_openib_if_include=mlx5_3
+  numactl --physcpubind=35-38 \
+  $APP
+  ;;
+esac
+```
+
+QUDA does not support GDR on systems where GPUs are on one side of the QPI bus and the NIC is on the other.  For example the following system has one GPU and one NIC on one side but on the other there are three GPUs and no NIC.  This system will only give GDR support for one of the GPUs, but the other three need to route their inter-node traffic through the QPI bus.  Some improvement is possible over the current implementation, e.g., enable QUDA to use a different inter-GPU comms strategy on each GPU, and have the autotuner work this out for itself, but this is not yet in place yet.
+```
+	GPU0	GPU1	GPU2	GPU3	mlx5_0	CPU Affinity
+GPU0	 X 	PIX	SOC	SOC	PHB	0-9
+GPU1	PIX	 X 	SOC	SOC	PHB	0-9
+GPU2	SOC	SOC	 X 	PHB	SOC	10-19
+GPU3	SOC	SOC	PHB	 X 	SOC	10-19
+mlx5_0	PHB	PHB	SOC	SOC	 X 	
+```
+
+## Dslash Policy Tuning
+
+TO DO
+
+## Low-level Dslash benchmarking
+
+TO DO
 
 ##  Multi-GPU emulation
 
@@ -25,6 +174,6 @@ dslash_test --partition 15    ## enable full communication
 
 There is an environment variable called CUDA_DEVICE_MAX_CONNECTIONS, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  GK110, which is what is in BlueWaters, has 32 such channels, so this variable can be changed from 1 to 32 (default is 8).  Naively you would think that you would want the same number of channels as you have streams (e.g. for 4-d partitioning you have 9 streams, 8 for communication and 1 for kernel launching), however, adding channels actually adds more latency to the launch since the GPU cycles through each channel in round-robin fashion looking to see which channel has work to submit.  In the worst case, this could mean a cycle through CUDA_DEVICE_MAX_CONNECTIONS-1 channels.  On Kepler this additional latency can be significant (the overhead is significantly reduced on Maxwell and subsequent GPUs).
 
-QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.  The below figure demonstrates this behaviour, taken from running a multi-gpu dslash one GPU with loopback communication.
+QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.  The below figure demonstrates this behaviour, taken from running a multi-gpu dslash one GPU with loop-back communication through the attached CPU .
 
 ![](https://github.com/lattice/lattice.github.com/blob/master/results/channels.png)
