@@ -2,6 +2,14 @@
 
 To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use QIO directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
 
+## Running QUDA's tests on multiple GPUs
+
+When running QUDA through a host application, typically the host application is responsible for setting the process topology and local problem size.  For QUDA's internal tests, these parameters are set using the following command-line parameters
+```
+--dim x y z t           # x y z t is the local (per process) problem size
+--gridsize X Y Z T      # X Y Z T is the process topology
+```
+
 ## Peer-to-peer communication
 
 QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.
@@ -26,6 +34,10 @@ Below we give an example run script of how to use OpenMPI with GDR support and i
 Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
 
 To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).
+
+### Cray MPI
+
+TO DO
 
 ## Maximizing GDR performance
 
