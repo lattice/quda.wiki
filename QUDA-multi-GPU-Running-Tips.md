@@ -1,3 +1,11 @@
+## Compiling Multi-GPU support
+
+To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use QIO directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
+
+## Peer-to-peer communication
+
+QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.
+
 ## GPU-aware MPI and GPU Direct RDMA support
 
 QUDA can be optionally configured to support GPU-aware MPI and GPU Direct RDMA, i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  To enable this support the `--enable-gpu-comms` flag should be passed to configure when configuring QUDA.
