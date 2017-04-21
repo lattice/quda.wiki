@@ -202,7 +202,26 @@ By default all policies will use peer-to-peer communication if available.  To di
 
 ## Low-level Dslash benchmarking
 
-TO DO
+In order to benchmark the components of the Dslash in isolation, QUDA can selectively disable portions of the Dslash computation.  This is useful for example to benchmarking NIC performance, or to test kernel performance in the absence of communication.  The dslash computation is broken down into multiple steps:
+* packing: prepare contiguous halo buffers to be handed off to MPI / P2P communication
+* comms: p2p cudaMemcpy within the node and MPI between nodes
+* interior: apply the dslash stencil on the interior while the halo regions are being communicated
+* exterior: once the comms have finished we finish the calculation with the application of the halo on the boundary elements
+(copy: when GDR / P2P is not available between a set of GPUs, then we have the additional D2H/H2D memcpys for staging the MPI buffers in CPU memory)
+ 
+The following set of environment variables can be used to disable the various parts of computation and/or the communication.  All of the below variables default to 1 (e.g., do the full calculation), but can be disabled by setting to 0 (obviously result will be wrong).
+ 
+* `QUDA_ENABLE_DSLASH_PACK` - enable / disable initial packing kernel
+* `QUDA_ENABLE_DSLASH_COMMS` - enable/disable P2P memcpys and / or MPI exchange
+* `QUDA_ENABLE_DSLASH_INTERIOR` - enable/disable interior kernel computation
+* `QUDA_ENABLE_DSLASH_EXTERIOR` - enable/disable exterior kernel computation
+* `QUDA_ENABLE_DSLASH_COPY` - enable/disable host staging copies for MPI if GDR/P2P not enabled
+ 
+By combining the explicit policy choice with the above variables, we can benchmark in isolation any computation or communication pattern.
+ 
+For communication benchmarking, the dslash_test and staggered_dslash_test programs will report the effective bi-directional bandwidth sustained by the algorithm (just grep the output for “bi”).  See the below results for an example taken between two GPUs connected using PCIe peer-to-peer.  With the full computation enabled we are unable to see what the actual achieved bi-directional bandwidth is, e.g., it plateaus once all the communications are hidden by the local computation, but when you only do the communications we see the expected behavior and the bi-directional bandwidth is saturating at 19 GB/s.
+
+![](https://github.com/lattice/lattice.github.com/blob/master/results/bidir.png)
 
 ##  Multi-GPU emulation
 
