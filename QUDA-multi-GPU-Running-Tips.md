@@ -1,8 +1,20 @@
-## Compiling Multi-GPU support
+## Contents
+
+* [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#compiling-for-multi-gpu)
+* [Running QUDA's Test](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#running-qudas-tests)
+* [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#peer-to-peer-communication)
+* [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#gpu-direct-rdma-and-cuda-aware-mpi)
+* [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#maximizing-gdr-performance)
+* [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#dslash-policy-tuning)
+* [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#low-level-dslash-benchmarking)
+* [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#multi-gpu-emulation)
+* [CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#cuda_device_max_connections)
+
+## Compiling for Multi-GPU
 
 To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use QIO directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
 
-## Running QUDA's tests on multiple GPUs
+## Running QUDA's tests
 
 When running QUDA through a host application, typically the host application is responsible for setting the process topology and local problem size.  For QUDA's internal tests, these parameters are set using the following command-line parameters
 ```
