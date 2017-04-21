@@ -8,7 +8,7 @@
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
 * [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support#low-level-dslash-benchmarking)
 * [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
-* [CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support#cuda_device_max_connections)
+* [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
 
 ## Compiling for Multi-GPU
 
@@ -196,7 +196,7 @@ dslash_test --partition 6     ## enable y and z dimension communication
 dslash_test --partition 15    ## enable full communication
 ```
 
-## Performance dependence on CUDA_DEVICE_MAX_CONNECTIONS
+## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
 
 There is an environment variable called CUDA_DEVICE_MAX_CONNECTIONS, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  GK110, which is what is in BlueWaters, has 32 such channels, so this variable can be changed from 1 to 32 (default is 8).  Naively you would think that you would want the same number of channels as you have streams (e.g. for 4-d partitioning you have 9 streams, 8 for communication and 1 for kernel launching), however, adding channels actually adds more latency to the launch since the GPU cycles through each channel in round-robin fashion looking to see which channel has work to submit.  In the worst case, this could mean a cycle through CUDA_DEVICE_MAX_CONNECTIONS-1 channels.  On Kepler this additional latency can be significant (the overhead is significantly reduced on Maxwell and subsequent GPUs).
 
