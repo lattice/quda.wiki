@@ -1,14 +1,14 @@
 ## Contents
 
 * [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#compiling-for-multi-gpu)
-* [Running QUDA's Test](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/#running-qudas-tests)
-* [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/#peer-to-peer-communication)
-* [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/#gpu-direct-rdma-and-cuda-aware-mpi)
-* [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#maximizing-gdr-performance)
-* [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#dslash-policy-tuning)
-* [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#low-level-dslash-benchmarking)
-* [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#multi-gpu-emulation)
-* [CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#cuda_device_max_connections)
+* [Running QUDA's Test](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running-qudas-tests)
+* [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
+* [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#gpu-direct-rdma-and-cuda-aware-mpi)
+* [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance)
+* [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
+* [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support#low-level-dslash-benchmarking)
+* [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
+* [CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support#cuda_device_max_connections)
 
 ## Compiling for Multi-GPU
 
