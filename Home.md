@@ -3,7 +3,7 @@
 ## Using QUDA
 
 * [[QUDA Quick Start Guide]]
-* [[Running QUDA on Multiple GPUs]]
+* [[Multi GPU Support]]
 * [[Building QUDA with cmake]] _(for QUDA >= 0.8)_
 * [[QUDA Environment Variables]]
 * [[Deflated Solvers]]
