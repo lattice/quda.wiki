@@ -33,11 +33,13 @@ Below we give an example run script of how to use OpenMPI with GDR support and i
 
 Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
 
-To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).
+To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.2).  One critical environment variable that should be set is `MV2_GPUDIRECT_LIMIT=1000000000` which will force enable RDMA for all message exchange.
 
 ### Cray MPI
 
-TO DO
+To GPU-awareness on Cray's MPI you need to set the environment variable `MPICH_RDMA_ENABLED_CUDA=1`.  At present Cray's implementation provides no user control over which messages will be exchanged using RDMA versus using host staging.  This means that MPI exchange can go through the CPU memory with no means to force enable RDMA.  The end result is that only very small volumes will utilize RDMA on Cray's XC platform, which most likely means only coarse grids with multigrid.
+
+We note that performance on Cray systems may be improved by enabling  `MPICH_NEMESIS_ASYNC_PROGRESS=1`, which enables results in the MPI library spawning threads to ensure the forward progress of asynchronous MPI calls (which QUDA utilizes).
 
 ## Maximizing GDR performance
 
