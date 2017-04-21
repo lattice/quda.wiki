@@ -2,13 +2,14 @@
 
 * [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#compiling-for-multi-gpu)
 * [Running QUDA's Test](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running-qudas-tests)
+* [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
 * [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
 * [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#gpu-direct-rdma-and-cuda-aware-mpi)
 * [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance)
+* [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
+* [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
 * [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support#low-level-dslash-benchmarking)
-* [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
-* [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
 
 ## Compiling for Multi-GPU
 
@@ -20,6 +21,15 @@ When running QUDA through a host application, typically the host application is 
 ```
 --dim x y z t           # x y z t is the local (per process) problem size
 --gridsize X Y Z T      # X Y Z T is the process topology
+```
+
+##  Multi-GPU emulation
+
+To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
+```
+dslash_test --partition 1     ## enable x dimension communication
+dslash_test --partition 6     ## enable y and z dimension communication
+dslash_test --partition 15    ## enable full communication
 ```
 
 ## Peer-to-peer communication
@@ -179,6 +189,12 @@ GPU3	SOC	SOC	PHB	 X 	SOC	10-19
 mlx5_0	PHB	PHB	SOC	SOC	 X 	
 ```
 
+## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
+
+There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  However, since it has the lowest latency, QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.
+
+# Low-level Details
+
 ## Dslash Policy Tuning
 
 Since the optimum Dslash overlapping computation and communication strategy varies depending the machine you running on, the size of the problem you running, the precision, etc., QUDA implements multiple dslash execution policies and utilizes the autotuner to identify the optimal strategy for a given parameter set and use that policy for all subsequent invocations ([dslash_policy.cuh](lib/dslash_policy.cuh)).  At present the following policies are enabled in QUDA:
@@ -200,7 +216,7 @@ Note the `QUDA_GDR_DSLASH` and `QUDA_FUSED_GDR_DSLASH` are only enabled if `QUDA
 
 By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.  Finally we note that if between a tuned run and a subsequent run, either the `QUDA_ENABLE_P2P` or `QUDA_ENABLE_GDR` environment variables change, then the autotuner will exit, forcing a retune.
 
-## Low-level Dslash benchmarking
+## Dslash component benchmarking
 
 In order to benchmark the components of the Dslash in isolation, QUDA can selectively disable portions of the Dslash computation.  This is useful for example to benchmarking NIC performance, or to test kernel performance in the absence of communication.  The dslash computation is broken down into multiple steps:
 * packing: prepare contiguous halo buffers to be handed off to MPI / P2P communication
@@ -222,20 +238,3 @@ By combining the explicit policy choice with the above variables, we can benchma
 For communication benchmarking, the dslash_test and staggered_dslash_test programs will report the effective bi-directional bandwidth sustained by the algorithm (just grep the output for “bi”).  See the below results for an example taken between two GPUs connected using PCIe peer-to-peer.  With the full computation enabled we are unable to see what the actual achieved bi-directional bandwidth is, e.g., it plateaus once all the communications are hidden by the local computation, but when you only do the communications we see the expected behavior and the bi-directional bandwidth is saturating at 19 GB/s.  What we can also see is the bandwidth doesn't saturate until a relatively large local volume: this is the motivation for future work using a SHMEM-style programming model where all peer-to-peer reads and write will be done by reading and writing directly to neighboring GPUs, which has significantly lower latency.
 
 ![](https://github.com/lattice/lattice.github.com/blob/master/results/bidir.png)
-
-##  Multi-GPU emulation
-
-To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
-```
-dslash_test --partition 1     ## enable x dimension communication
-dslash_test --partition 6     ## enable y and z dimension communication
-dslash_test --partition 15    ## enable full communication
-```
-
-## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
-
-There is an environment variable called CUDA_DEVICE_MAX_CONNECTIONS, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  GK110, which is what is in BlueWaters, has 32 such channels, so this variable can be changed from 1 to 32 (default is 8).  Naively you would think that you would want the same number of channels as you have streams (e.g. for 4-d partitioning you have 9 streams, 8 for communication and 1 for kernel launching), however, adding channels actually adds more latency to the launch since the GPU cycles through each channel in round-robin fashion looking to see which channel has work to submit.  In the worst case, this could mean a cycle through CUDA_DEVICE_MAX_CONNECTIONS-1 channels.  On Kepler this additional latency can be significant (the overhead is significantly reduced on Maxwell and subsequent GPUs).
-
-QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.  The below figure demonstrates this behaviour, taken from running a multi-gpu dslash one GPU with loop-back communication through the attached CPU .
-
-![](https://github.com/lattice/lattice.github.com/blob/master/results/channels.png)
