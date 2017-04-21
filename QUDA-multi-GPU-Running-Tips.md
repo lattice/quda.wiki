@@ -3,7 +3,7 @@
 * [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#compiling-for-multi-gpu)
 * [Running QUDA's Test](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#running-qudas-tests)
 * [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#peer-to-peer-communication)
-* [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#gpu-direct-rdma-and-cuda-aware-mpi)
+* [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips/_edit#gpu-direct-rdma-and-cuda-aware-mpi)
 * [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#maximizing-gdr-performance)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#dslash-policy-tuning)
 * [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips#low-level-dslash-benchmarking)
