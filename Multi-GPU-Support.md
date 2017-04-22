@@ -13,7 +13,13 @@
 
 ## Compiling for Multi-GPU
 
-To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use QIO directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
+To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
+
+## Compiling QMP and QIO
+
+QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp). QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency. After cloning the QIO library, navigate to `qio/other_libs` and clone `c-lime` into that directory. Navigate back to `qio/` and execute the command `autoreconf -f -i`.
+
+Before running configure for QIO, you must ensure that the file `qmp/bin/qmp-config` in your successfully compiled QMP directory is readable and executable in your environment. To do this, navigate to `qmp/bin` end execute the command `chmod +xr qmp-config`. Then navigate back to `qio/`, configure for your preferences, and make. 
 
 ## Running QUDA's tests
 
