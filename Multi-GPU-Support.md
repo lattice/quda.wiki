@@ -16,7 +16,9 @@ To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=o
 
 #### Compiling QMP and QIO
 
-QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp). QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency. After cloning the QIO library, navigate to `qio/other_libs` and clone `c-lime` into that directory. Navigate back to `qio/` and execute the command `autoreconf -f -i`. Before running configure for QIO, you must ensure that the file `qmp/bin/qmp-config` in your successfully compiled QMP directory is readable and executable in your environment. To do this, navigate to `qmp/bin` end execute the command `chmod +xr qmp-config`. Then navigate back to `qio/`, configure for your preferences, and make. 
+QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp).  Once built ensure that the file `qmp/bin/qmp-config` is readable and executable in your environment: `chmod +xr $PATH_TO_QMP_INSTALLATION/bin/qmp-config`. 
+
+QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency.  This is most easily obtained using recursive cloning `git clone —recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, then `make` and finally `make install`.
 
 ## Running QUDA's tests
 
