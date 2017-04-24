@@ -9,8 +9,7 @@
 * [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
 * [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
-* [Low-level Dslash Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support#low-level-dslash-benchmarking)
-
+* [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
 ## Compiling for Multi-GPU
 
 To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand).
@@ -220,7 +219,7 @@ Note the `QUDA_GDR_DSLASH` and `QUDA_FUSED_GDR_DSLASH` are only enabled if `QUDA
 
 By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.  Finally we note that if between a tuned run and a subsequent run, either the `QUDA_ENABLE_P2P` or `QUDA_ENABLE_GDR` environment variables change, then the autotuner will exit, forcing a retune.
 
-## Dslash component benchmarking
+## Dslash Component Benchmarking
 
 In order to benchmark the components of the Dslash in isolation, QUDA can selectively disable portions of the Dslash computation.  This is useful for example to benchmarking NIC performance, or to test kernel performance in the absence of communication.  The dslash computation is broken down into multiple steps:
 * packing: prepare contiguous halo buffers to be handed off to MPI / P2P communication
