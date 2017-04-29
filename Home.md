@@ -16,7 +16,7 @@
 ### Hacking QUDA
 * [[Updating the QUDA Interface]]
 * [[Adding new QUDA features]]
-* [[Writing CUDA Kernels]]
+* [[Writing QUDA Kernels]]
 
 ### Resources
 
