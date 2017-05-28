@@ -96,5 +96,26 @@ that, and so on until I have enough vectors."
 * improve residual propagation to the coarse grid when using half precision as a smoother
 * look at how BiCGstab works as an outer solver and coarse-grid solver
 
+## Tuning The Multigrid Solver
 
+The Multigrid Solver has many important elements that you need to consider for your problem. You may find that many of them have little to no effect if solving heavy quark or unphysical problems, but for large and physical lattices they must be given proper attention. The tuning is done in two stages.
 
+### Levels, Null Vectors, Smoother applications, and Blocking Schemes.
+
+Typical problems will not require more than a 3-level solve, but you may find that a 2-level solve is better. On each level you may choose to use either 24 or 32 null vectors to generate the null space that creates the coarse grid. On each level there is a blocking scheme that dictates the *coarseness* of the coarse grid solver. Say, for example, you wish to perform a 2-level solve on an L^3xT=16^3x32 lattice, with a blocking scheme of 4,4,4,8. I.e., 4 multigrid blocks in the spatial dimensions, and 8 in the temporal one. QUDA will then launch 4x4x4x4=256 x dim threads for this job, with parity handled in the y dim. Allowed block sizes are decided at compile time. If you receive an error `block size not instantiated` simply edit `lib/restrictor.cu` and `lib/prolongator.cu` accordingly. Hardware constraints mean that only 1024 threads can be launched per CUDA block, so the largest blocking scheme allowed on any MG level is 4x4x8x8.
+
+Once you have decided on the range of null vectors, levels, smoother applications, and blocking schemes to test, launch `tests/multigrid_invert_test` (or your own test code) for each combination. QUDA's internal hardware tuning routines will then profile these combinations so that further jobs are performed as quickly as possible. This will take some time, especially for large lattices, but need be done only once.
+
+### Algorithmic and Physical Parameters.
+
+Now that QUDA has profiled each MG combination, you can move on to numerical parameters. One of the most important parameters is the the tolerance of the inner GCR smoother. We have found that setting this to a value of `0.2` achieves good results, but you may wish to fine tune this number. Variations of up to 100% in outer solve times can be seen for smoother tolerance values of `0.1-0.3`.
+
+When using twisted-mass or twisted-clover fermions, changing the value of `mu` on the coarsest grid can have a significant effect on the outer solve time. Use the command line option `--mg-mu-factor <level> <mu-factor>` where `<mu-factor>` is the multiplicative factor by which mu is increased on the coarse levels. 
+
+### Generalities
+
+On the first level, it is best to use the CG solver to generate the null space `--mg-setup-inv 0 cg` and the default BiCGStab on coarse levels. GCR is also available to use on coarse levels. For precisions, make sure you pass `--prec-sloppy single` and `--prec-precondition single`. Half precision on the preconditioner will be implemented soon. Lastly, gauge field reconstruction 8 is not supported for MG, so use `--recon 12` `--recon-sloppy 12` `--recon-precondition 12` for optimal results.
+
+Note that all MG command line options refer to the Nth multigrid level with the integer N-1. For example, for a 2-level solve one would pass `--mg-block-size 0 4 4 4 8` to set the blocking scheme on the first level, and `--mg-mu-factor 1 16.0` to set the mu value of on the second level.
+
+Good luck!
