@@ -1,14 +1,16 @@
-The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should configure QUDA with the `--enable-multigrid` option to ensure that it is compiled properly.
+The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).
 
-The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it, loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
+The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
 kate@nvsocal2:~/github/quda-mg$ tests/multigrid_invert_test --help
 Usage: tests/multigrid_invert_test [options]
 Common options: 
     --prec <double/single/half>               # Precision in GPU
-    --prec_sloppy <double/single/half>        # Sloppy precision in GPU
+    --prec-sloppy <double/single/half>        # Sloppy precision in GPU
+    --prec-precondition <double/single/half>  # Preconditioner precision in GPU
     --recon <8/9/12/13/18>                    # Link reconstruction type
-    --recon_sloppy <8/9/12/13/18>             # Sloppy link reconstruction type
+    --recon-sloppy <8/9/12/13/18>             # Sloppy link reconstruction type
+    --recon-precondition <8/9/12/13/18>       # Preconditioner link reconstruction type
     --dagger                                  # Set the dagger to 1 (default 0)
     --dim <n>                                 # Set space-time dimension (X Y Z T)
     --sdim <n>                                # Set space dimension(X/Y/Z) size
@@ -24,77 +26,107 @@ Common options:
     --tgridsize <n>                           # Set grid size in T dimension (default 1)
     --partition <mask>                        # Set the communication topology (X=1, Y=2, Z=4, T=8, and combinations of these)
     --kernel-pack-t                           # Set T dimension kernel packing to be true (default false)
-    --dslash_type <type>                      # Set the dslash type, the following values are valid
-                                                  wilson/clover/twisted_mass/twisted_clover/staggered
-                                                  /asqtad/domain_wall/domain_wall_4d/mobius
-    --flavor <type>                           # Set the twisted mass flavor type (minus (default), plus, deg_doublet, nondeg_doublet)
+    --dslash-type <type>                      # Set the dslash type, the following values are valid
+                                                  wilson/clover/twisted-mass/twisted-clover/staggered
+                                                  /asqtad/domain-wall/domain-wall-4d/mobius
+    --flavor <type>                           # Set the twisted mass flavor type (singlet (default), deg-doublet, nondeg-doublet)
     --load-gauge file                         # Load gauge field "file" for the test (requires QIO)
     --niter <n>                               # The number of iterations to perform (default 10)
-    --inv_type <cg/bicgstab/gcr>              # The type of solver to use (default cg)
-    --precon_type <mr/ (unspecified)>         # The type of solver to use (default none (=unspecified)).
+    --ngcrkrylov <n>                          # The number of inner iterations to use for GCR, BiCGstab-l (default 10)
+    --pipeline <n>                            # The pipeline length for fused operations in GCR, BiCGstab-l (default 0, no pipelining)
+    --solution-pipeline <n>                   # The pipeline length for fused solution accumulation (default 0, no pipelining)
+    --inv-type <cg/bicgstab/gcr>              # The type of solver to use (default cg)
+    --precon-type <mr/ (unspecified)>         # The type of solver to use (default none (=unspecified)).
                                                   For multigrid this sets the smoother type.
     --multishift <true/false>                 # Whether to do a multi-shift solver test or not (default false)
     --mass                                    # Mass of Dirac operator (default 0.1)
+    --mu                                      # Twisted-Mass of Dirac operator (default 0.1)
+    --compute-clover                          # Compute the clover field or use random numbers (default false)
+    --clover-coeff                            # Clover coefficient (default 1.0)
     --anisotropy                              # Temporal anisotropy factor (default 1.0)
-    --mass-normalization                      # Mass normalization (kappa (default) / mass)
-    --matpc                                   # Matrix preconditioning type (even-even, odd_odd, even_even_asym, odd_odd_asym) 
+    --mass-normalization                      # Mass normalization (kappa (default) / mass / asym-mass)
+    --matpc                                   # Matrix preconditioning type (even-even, odd-odd, even-even-asym, odd-odd-asym) 
+    --solve-type                              # The type of solve to do (direct, direct-pc, normop, normop-pc, normerr, normerr-pc) 
     --tol  <resid_tol>                        # Set L2 residual tolerance
     --tolhq  <resid_hq_tol>                   # Set heavy-quark residual tolerance
-    --tune <true/false>                       # Whether to autotune or not (default true)
     --test                                    # Test method (different for each test)
     --verify <true/false>                     # Verify the GPU results using CPU results (default true)
-    --mg-nvec                                 # Number of null-space vectors to define the multigrid transfer operator at each level
+    --mg-nvec <level nvec>                    # Number of null-space vectors to define the multigrid transfer operator on a given level
     --mg-gpu-prolongate <true/false>          # Whether to do the multigrid transfer operators on the GPU (default false)
     --mg-levels <2+>                          # The number of multigrid levels to do (default 2)
     --mg-nu-pre  <1-20>                       # The number of pre-smoother applications to do at each multigrid level (default 2)
     --mg-nu-post <1-20>                       # The number of post-smoother applications to do at each multigrid level (default 2)
-    --mg-block-size <x y z t>                 # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
+    --mg-setup-inv <level inv>                # The inverter to use for the setup of multigrid (default bicgstab)
+    --mg-setup-iters <level iter>             # The number of setup iterations to use for the multigrid (default 1)
+    --mg-setup-tol                            # The tolerance to use for the setup of multigrid (default 5e-6)
+    --mg-setup-type <null/test>               # The type of setup to use for the multigrid (default null)
+    --mg-pre-orth <true/false>                # If orthonormalize the vector before inverting in the setup of multigrid (default false)
+    --mg-post-orth <true/false>               # If orthonormalize the vector after inverting in the setup of multigrid (default true)
+    --mg-omega                                # The over/under relaxation factor for the smoother of multigrid (default 0.85)
+    --mg-smoother                             # The smoother to use for multigrid (default mr)
+    --mg-coarsest-solver                      # The solver to use in the coarsest level of multigrid (default gcr)
+    --mg-schwarz-type <level false/add/mul>   # Whether to use Schwarz preconditioning (requires MR smoother and GCR setup solver) (default false)
+    --mg-schwarz-cycle <level cycle>          # The number of Schwarz cycles to apply per smoother application (default=1)
+    --mg-coarsest-tol                         # The solver tolerance to use in the coarsest level of multigrid (default tolhq)
+    --mg-coarsest-maxiter                     # The solver maxiter to use in the coarsest level of multigrid (default 1000)
+    --mg-block-size <level x y z t>           # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
+    --mg-mu-factor <level factor>             # Set the multiplicative factor for the twisted mass mu parameter on each level (default 1)
     --mg-generate-nullspace <true/false>      # Generate the null-space vector dynamically (default true)
+    --mg-generate-all-levels <true/talse>     # true=generate nul space on all levels, false=generate on level 0 and create other levels from that (default true)
     --mg-load-vec file                        # Load the vectors "file" for the multigrid_test (requires QIO)
     --mg-save-vec file                        # Save the generated null-space vectors "file" from the multigrid_test (requires QIO)
+    --mg-vebosity <level verb>                # The verbosity to use on each level of the multigrid (default silent)
+    --nsrc <n>                                # How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
+    --msrc <n>                                # Used for testing non-square block blas routines where nsrc defines the other dimension
     --help                                    # Print out this message
+Note: this program is multi GPU build
 ```
 
 For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime` of size 16^3x64, that we wish to use, and we want to run the multigrid setup to generate the null space vectors, dump them to disk, and then solve a linear system with mass parameter mass=-0.42.  To run this is on two GPUs (two processes) we might do something like this:
 ```
-mpirun -np 2 tests/multigrid_invert_test --mg-levels 2 --sdim 16 --tdim 32 --partition 0 --mass -0.42 --precon_type mr --prec double --prec_sloppy single --mg-nu-pre 6 --mg-nu-post 6 --mg-block-size 4 4 4 4 --tol 1e-8 --mg-generate-nullspace true --mg-nvec 16 --load-gauge ~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime --anisotropy 2.38 --mg-save-vec /tmp/null --tgridsize 2
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-smoother mr --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg"
+mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
 ```
-This will run a 2-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The coarse grid will have 4^3x8 geometry per GPU.  The parameters to the different multigrid levels are set to be uniformly the same, e.g., number of null-space vectors per level, pre/post smoothing steps, etc.  To change these on a per-level basis requires manually editing the test file (`tests/multigrid_invert_test.cpp`).  
+This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The first coarse grid will have 4^3x8 geometry per GPU, and the second will have 2^3x4.  The parameters to the different multigrid levels are set in the `LEVEL0_PARAM` and `LEVEL1_PARAM` variables, e.g., number of null-space vectors per level, block size, solver to use in the dynamic setup etc.
 
 If we want to reuse these same null-space vectors in a subsequent run, and not rerun the null-space generation, we would use
 ```
-mpirun -np 2 tests/multigrid_invert_test --mg-levels 2 --sdim 16 --tdim 32 --partition 0 --mass -0.42 --precon_type mr --prec double --prec_sloppy single --mg-nu-pre 6 --mg-nu-post 6 --mg-block-size 4 4 4 4 --tol 1e-8 --mg-generate-nullspace false --mg-nvec 16 --load-gauge ~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime --anisotropy 2.38 --mg-load-vec /tmp/null --tgridsize 2
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-smoother mr --mg-generate-nullspace false --mg-load-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg"
+mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
 ```
-Note that to support loading and/or saving gauge and/or null-space fields, QIO support must be enabled when configuring QUDA (`--enable-qio=PATH_TO_QIO`), this in turn implies that QMP is enabled (`--with-qmp=PATH_TO_QMP`).
 
-There are many warts left in both the multigrid_invert_test as well as the overall implementation.  One of the major limitations is due to the template explosion of parameters, the compilation time can be rather long.  For multi-level multigrid (>2 levels) this has serious limitations on what can be run.  This is an ongoing problem that needs to be fixed in order to put full multigrid into production.
+### Combining Schwarz Preconditioning with Multigrid
 
-The following is an incomplete list of what needs to be done:
+QUDA has the ability to use Schwarz preconditioning as a smoother, as well as a preconditioner for the coarsest-grid solver.  There are two parameters that are used to control this
+```c++
+QudaMultigridParam::smoother_schwarz_type[QUDA_MAX_MG_LEVEL];
+QudaMultigridParam::smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL];
+```
+The first parameter is used to enable Schwarz preconditioning on a given level, valid parameters are `QUDA_INVALID_SCHWARZ` (default), `QUDA_ADDITIVE_SCHWARZ` and `QUDA_MULTIPLICATIVE_SCHWARZ`.  These equate to `--mg-schwarz-type <level false/add/mul>` and `--mg-schwarz-cycle <level cycle>` command-line parameters for multigrid_invert_test.
 
-* Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
-* Optimize CPU BLAS kernels
-* Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
-  * The answer here is to only use half precision on the link fields
-* Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
-* Improve how precision is exposed in the interface
-* Add support for DD smoother
-* understand james Osborn's set up process
-  * "For the setup I ran several passes of ~100 bicgstab iterations on a
-random vector until I determined that the rayleigh quotient wasn't being
-reduced much, then used that vector.  I then started with the vector I
-had before the previous bicgstab pass and orthogonalized it against the
-current set of null vectors, then ran another set of bicgstab passes on
-that, and so on until I have enough vectors."
-* block solvers as smothers
-* multi rhs interface
-* Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
-* The coarse operator construction is presently run on the CPU which makes it slow.  This needs to be offloaded to the GPU, which should make it much faster
-* work out to relate the preconditioned residual to actual residual to reduce overhead 
-* add support to overlap halo exchange with interior compute
-* fix the profiling to correctly report the GCR wrapper solver
-* merge the multi-grid/generic ghost zone with the dslash ghost zones - this will enable peer-to-peer for MG
-* improve residual propagation to the coarse grid when using half precision as a smoother
-* look at how BiCGstab works as an outer solver and coarse-grid solver
+QUDA's Schwarz preconditioning applies the domain decomposition at the node process interfaces, so this means that each Schwarz block is exactly the local volume, and hence dependent on the number of processes and process topology.  The second parameter is used to determine the number of cycles of the preconditioner that are applied per step (default 1).  When doing multiplicative preconditioning, the number of cycles must be even so that the entire lattice is updated.  The number of iterations of each Schwarz cycle is set by the `nu_pre` and `nu_post` parameters.
+
+At present, the Schwarz preconditioner is applied to both the setup solver and to actual smoother in the final multigrid algorithm.  This has the implication that the setup solver must support Schwarz preconditioning: in practice (at present) this means that GCR must be used as the setup solver.  Similarly, the actual solver used for solving the Schwarz system must be the MR.
+
+For example, in the below example we use additive Schwarz as a smoother for the fine and intermediate levels, and use multiplicative Schwarz preconditioning on the coarsest grid.
+```
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 4 --mg-nu-post 4 --mg-smoother mr --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add"
+export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2"
+mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
+```
+
 
 ## Tuning The Multigrid Solver
 
@@ -121,3 +153,29 @@ It is best to use the CG solver to generate the null space `--mg-setup-inv <N le
 Note that all MG command line options refer to the Nth multigrid level with the integer N-1. For example, for a 2-level solve one would pass `--mg-block-size 0 4 4 4 8` to set the blocking scheme on the first level, and `--mg-mu-factor 1 16.0` to set the mu value of on the second level.
 
 Good luck!
+
+
+### To Do
+
+The following is an incomplete list of what needs to be done:
+
+* Optimize CPU coarse grid operator - at present no attempt has been made to optimize the CPU coarse grid operator despite it being on the critical path in a multi-level implementation since we have the expectation that the coarsest grid will be on the CPU.  Optimization here will almost certainly include OpenMP parallelisation as well as potentially extending the QUDA autotuner to encompass CPU kernels, as well as vectorization.
+* Optimize CPU BLAS kernels
+* Work out how to implement half precision for coarse grids (difficult with fine-grained accessors)
+  * The answer here is to only use half precision on the link fields
+* Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
+* Improve how precision is exposed in the interface
+* understand james Osborn's set up process
+  * "For the setup I ran several passes of ~100 bicgstab iterations on a
+random vector until I determined that the rayleigh quotient wasn't being
+reduced much, then used that vector.  I then started with the vector I
+had before the previous bicgstab pass and orthogonalized it against the
+current set of null vectors, then ran another set of bicgstab passes on
+that, and so on until I have enough vectors."
+* block solvers as smothers
+* multi rhs interface
+* Better exposure of the coarsest grid solver parameters - at present this is hard-coded in `lib/multigrid.cpp`
+* add support to overlap halo exchange with interior compute
+* fix the profiling to correctly report the GCR wrapper solver
+* merge the multi-grid/generic ghost zone with the dslash ghost zones - this will enable peer-to-peer for MG
+* look at how BiCGstab works as an outer solver and coarse-grid solver
