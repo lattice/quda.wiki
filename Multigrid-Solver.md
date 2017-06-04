@@ -118,12 +118,12 @@ At present, the Schwarz preconditioner is applied to both the setup solver and t
 
 For example, in the below example we use additive Schwarz as a smoother for the fine and intermediate levels, and use multiplicative Schwarz preconditioning on the coarsest grid.
 ```
-export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge gauge.conf"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
 export MG_PARAM="--mg-levels 3 --mg-nu-pre 4 --mg-nu-post 4 --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
-export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr --mg-smoother-tol 0 0.25"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr --mg-smoother-tol 1 0.25"
+export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2 2 --mg-smoother 2 gcr --mg-smoother-tol 2 0.3"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
