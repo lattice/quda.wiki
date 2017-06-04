@@ -85,21 +85,21 @@ Note: this program is multi GPU build
 For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime` of size 16^3x64, that we wish to use, and we want to run the multigrid setup to generate the null space vectors, dump them to disk, and then solve a linear system with mass parameter mass=-0.42.  To run this is on two GPUs (two processes) we might do something like this:
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
-export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-smoother mr --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg"
+export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
 ```
-This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The first coarse grid will have 4^3x8 geometry per GPU, and the second will have 2^3x4.  The parameters to the different multigrid levels are set in the `LEVEL0_PARAM` and `LEVEL1_PARAM` variables, e.g., number of null-space vectors per level, block size, solver to use in the dynamic setup etc.
+This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The first coarse grid will have 4^3x8 geometry per GPU, and the second will have 2^3x4.  The parameters to the different multigrid levels are set in the `LEVEL0_PARAM` and `LEVEL1_PARAM` variables, e.g., number of null-space vectors per level, block size, solver to use in the dynamic setup, and the solver to use as a smoother.  The parameter `--mg-smoother-tol` parameter is the tolerance used for each level of the solver (excluding the fine grid) when a multigrid K-cycle is used (`QudaMultigridParam::cycle_type = QUDA_MG_CYCLE_RECURSIVE`), as well as determining the tolerance of the coarsest grid solve.  
 
 If we want to reuse these same null-space vectors in a subsequent run, and not rerun the null-space generation, we would use
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
-export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-smoother mr --mg-generate-nullspace false --mg-load-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg"
+export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-generate-nullspace false --mg-load-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
 ```
 
@@ -112,17 +112,17 @@ QudaMultigridParam::smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL];
 ```
 The first parameter is used to enable Schwarz preconditioning on a given level, valid parameters are `QUDA_INVALID_SCHWARZ` (default), `QUDA_ADDITIVE_SCHWARZ` and `QUDA_MULTIPLICATIVE_SCHWARZ`.  These equate to `--mg-schwarz-type <level false/add/mul>` and `--mg-schwarz-cycle <level cycle>` command-line parameters for multigrid_invert_test.
 
-QUDA's Schwarz preconditioning applies the domain decomposition at the node process interfaces, so this means that each Schwarz block is exactly the local volume, and hence dependent on the number of processes and process topology.  The second parameter is used to determine the number of cycles of the preconditioner that are applied per step (default 1).  When doing multiplicative preconditioning, the number of cycles must be even so that the entire lattice is updated.  The number of iterations of each Schwarz cycle is set by the `nu_pre` and `nu_post` parameters.
+QUDA's Schwarz preconditioning applies the domain decomposition at the node process interfaces, so this means that each Schwarz block is exactly the local volume, and hence dependent on the number of processes and process topology.  The second parameter is used to determine the number of cycles of the preconditioner that are applied per step (default 1).  When doing multiplicative preconditioning, the number of cycles must be even so that the entire lattice is updated.  The number of iterations of each Schwarz cycle is set by the `nu_pre` and `nu_post` parameters.  Hence for every cycle iteration, there are nu iterations of the domain solver.
 
 At present, the Schwarz preconditioner is applied to both the setup solver and to actual smoother in the final multigrid algorithm.  This has the implication that the setup solver must support Schwarz preconditioning: in practice (at present) this means that GCR must be used as the setup solver.  Similarly, the actual solver used for solving the Schwarz system must be the MR.
 
 For example, in the below example we use additive Schwarz as a smoother for the fine and intermediate levels, and use multiplicative Schwarz preconditioning on the coarsest grid.
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
-export SOLVER_PARAM="--prec double --prec_sloppy single --prec_precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 4 --mg-nu-post 4 --mg-smoother mr --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add"
+export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
+export MG_PARAM="--mg-levels 3 --mg-nu-pre 4 --mg-nu-post 4 --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
+export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
+export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
 export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
