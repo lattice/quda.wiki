@@ -1,4 +1,4 @@
-First of all, all deflation solvers have to be compiled with eigen library. Please use -DQUDA_DEFLATIONSOLVER=ON -DQUDA_EIGEN=ON options in the cmake command
+First of all, all deflation solvers have to be compiled with eigen library. Please use `-DQUDA_DEFLATIONSOLVER=ON` and  `-DQUDA_EIGEN=ON` options in the cmake command
 
 ### EigCG ###
 
