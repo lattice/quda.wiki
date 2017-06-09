@@ -1,13 +1,13 @@
-First of all, currently we don't have command line args to launch deflation algorithms, that is you need to modify parameters in the source code.
+First of all, all deflation solvers have to be compiled with eigen library. Please use -DQUDA_DEFLATIONSOLVER=ON -DQUDA_EIGEN=ON options in the cmake command
 
 ### EigCG ###
 
 Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 5 parameters in these solvers.
  
 * `QudaInvertParam:::nev` specifies how many eigenvectors you want to compute during one eigCG call.
-This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always.  Note the mixed-precision implementation requires currently that `2*nev % 16 = 0`, due to a custom matrix-vector product (see issue [399](https://github.com/lattice/quda/issues/399)).
+This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always. 
 
-* `QudaInvertParam::max_search_dim` specifies the eigenvector search space, this corresponds to parameter `m` in [\[1\]](http://arxiv.org/abs/0707.0131).  In theory, the bigger the better, e.g., if `m =` "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, typical values include 128 or 144.  Although it is advisable for computational reasons to keep `m` large, `nev` should not be too large because it increases the eigCG cost without providing more than a few good eigenpair approximations from one linear system.
+* `QudaInvertParam::max_search_dim` specifies the eigenvector search space, this corresponds to parameter `m` in [\[1\]](http://arxiv.org/abs/0707.0131).  In theory, the bigger the better, e.g., if `m =` "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, typical values include 64 or 128.  Although it is advisable for computational reasons to keep `m` large, `nev` should not be too large because it increases the eigCG cost without providing more than a few good eigenpair approximations from one linear system.
 
 * `QudaInvertParam::deflation_grid` specify implicitly how many eigenvectors one wants to compute using incremental eigCG: the total number of eigenvectors computed during the incremental stage will be `nev*deflation_grid`.  The solver will automatically decide how many physical RHS are needed to fill up the deflation grid.
   * In the case of solo-precision incremental eigCG, `deflation_grid` coincides with the number of physical RHS.
