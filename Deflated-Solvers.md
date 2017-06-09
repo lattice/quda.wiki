@@ -4,27 +4,27 @@ First of all, all deflation solvers have to be compiled with eigen library. Plea
 
 Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 5 parameters in these solvers.
  
-* `QudaInvertParam:::nev` specifies how many eigenvectors you want to compute during one eigCG call.
+* `--df-nev` specifies how many eigenvectors you want to compute during one eigCG call.
 This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always. 
 
-* `QudaInvertParam::max_search_dim` specifies the eigenvector search space, this corresponds to parameter `m` in [\[1\]](http://arxiv.org/abs/0707.0131).  In theory, the bigger the better, e.g., if `m =` "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, typical values include 64 or 128.  Although it is advisable for computational reasons to keep `m` large, `nev` should not be too large because it increases the eigCG cost without providing more than a few good eigenpair approximations from one linear system.
+* `--df-max-search-dim` specifies the eigenvector search space, this corresponds to parameter `m` in [\[1\]](http://arxiv.org/abs/0707.0131).  In theory, the bigger the better, e.g., if `m =` "number of iterations of the CG" we get full Lancosz basis (unrestarted). In practice, we are limited in memory, typical values include 64 or 128.  Although it is advisable for computational reasons to keep `m` large, `nev` should not be too large because it increases the eigCG cost without providing more than a few good eigenpair approximations from one linear system.
 
-* `QudaInvertParam::deflation_grid` specify implicitly how many eigenvectors one wants to compute using incremental eigCG: the total number of eigenvectors computed during the incremental stage will be `nev*deflation_grid`.  The solver will automatically decide how many physical RHS are needed to fill up the deflation grid.
+* `--df-deflation-grid` specify implicitly how many eigenvectors one wants to compute using incremental eigCG: the total number of eigenvectors computed during the incremental stage will be `nev*deflation_grid`.  The solver will automatically decide how many physical RHS are needed to fill up the deflation grid.
   * In the case of solo-precision incremental eigCG, `deflation_grid` coincides with the number of physical RHS.
   * In the case of mixed-precision incremental eigCG, the deflation grid gets also contribution from "logical" RHS, which in fact corresponds to iterative refinement cycles within a given linear system.  This can reduce the  number of physical RHS to fill the eigenvector space significantly, e.g., a factor of two.
 
   Note here that an end-user may request an arbitrary big number of RHS in the incremental stage, the solver will detect when the deflation grid will be complete and switch to the deflation (initCG) stage.
 
-* `QudaInvertParam::tol_restart` is used in the deflation stage by deflated CG.  It specifies at what tolerance to perform the first restart of the CG solver.  Typically more than than three restarts are not advised (mostly due to overhead of the restarts). Currently the end-user cannot explicitly control all initCG restarts, but you can do it from the source code.
-Namely, in the file https://github.com/lattice/quda/blob/feature/deflation/lib/inv_eigcg_quda.cpp
-line 1445 (const int max_restart_num) specifies how many restarts to perform (set to 3)
-line 1449 (const double inc_tol = 1e-2) specifies how much relative residual vector should decrease for the next restart. E.g.: if inv_param.tol = 1e-10 and inv_param.tol_restart = 1e-7, and inc_tol = 1e-2, then the first restart will be when the relative residual drops to 1e-7 during the initial iterations, the second will happen when the relative residual drops to 1e-2 after the first restart and so on.
 
-* `QudaInvertParam::cuda_prec_ritz` specifies the precision of eigenvectors, it defaults to `QudaInvertParam::cuda_prec_sloppy`, but you may try full precision Ritz vectors as well (even if you choose mixed-precision solver).
+* `--df-tol-restart` is used in the deflation stage by deflated CG.  It specifies at what tolerance to perform the first restart of the CG solver. 
 
-* `QudaInvertParam::use_reduced_vector_set` must be set to true if we don't want to use all eigenvectors for the projection in the initCG stage. There are two criteria: 1) based on the number of eigenvectors, say, one can set just 100 eigenvectors to be used instead of `nev*deflation_grid` ("weak" criterion, e.g., useful when memory does not allow for more eigenvectors) 2) based on the maximum allowed eigenvalue residual norm, e.g., if we want to use for projection only eigenvectors with eigenvalue residual norm less than, say, 1e-1 ("strong" criterion, because it allows to get rid of all those eigenvectors that don't improve deflation).  Note that this parameter is general, and also used by solo precision eigCG.
+* `--df-max-restart-num` is used to set number of restarts needed for initCG solver.  Typically more than than three restarts are not advised (mostly due to overhead of the restarts). 
 
-* `QudaInvertParam::eigcg_min_restarts` specifies the maximum number of refinement cycles that must be done with low-precision eigCG calls. This is also the maximum number of logical RHS within a single linear system.  If the solution requires more refinement cycles the remaining will be using with (projected) low-precision CG calls. If you want just one eigCG call, you may set `QudaInvertParam::use_cg_updates` to be nonzero, in this case the first iterative refinement cycle will be done with low-precision eigCG, and all remaining cycles with deflated CG. 
+* `--df-inc-tol` specifies how much relative residual vector should decrease for the next restart. E.g.: if inv_param.tol = 1e-10 and inv_param.tol_restart = 1e-7, and inc_tol = 1e-2, then the first restart will be when the relative residual drops to 1e-7 during the initial iterations, the second will happen when the relative residual drops to 1e-2 after the first restart and so on.
+
+* `--df-prec-ritz` specifies the precision of eigenvectors, it defaults to `QudaInvertParam::cuda_prec_sloppy`, but you may try full precision Ritz vectors as well (even if you choose mixed-precision solver).
+
+* `--df-eigcg-min-restarts` specifies the maximum number of refinement cycles that must be done with low-precision eigCG calls. This is also the maximum number of logical RHS within a single linear system.  If the solution requires more refinement cycles the remaining will be using with (projected) low-precision CG calls.  
 
 ### GMRES-DR ###
 
