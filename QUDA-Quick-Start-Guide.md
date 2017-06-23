@@ -60,3 +60,8 @@ QUDA uses runtime autotuning to maximize performance of each kernel on a given G
 QUDA has two specific debugging modes: **HOST_DEBUG** and **DEVICE_DEBUG**.
 * **HOST_DEBUG** compiles all host code using the `-g` flag and ensures that all CUDA error reporting is done synchronously (e.g., the GPU and CPU are synchronized prior to fetching the error state).  For most debugging, HOST_DEBUG is all that should be needed since most bugs tend to be in CPU code.  There is a noticeable performance impact enabling HOST_DEBUG, at the 20-50% level, with the penalty being greater at smaller local volumes.
 * **DEVICE_DEBUG** compiles all GPU kernels using the `-G` flag.  This provides for accurate line reporting in cuda-gdb and cuda-memch.  There is a huge performance penalty impact from enabling this, at the 100x level.
+
+
+## Installation of old QQDA versions (pre 0.8)
+
+[[DEPRECATED:-Installation-using-configure-(autoconf)-for-QUDA-0.7.x]]
