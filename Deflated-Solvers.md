@@ -34,12 +34,12 @@ In order to run it, you need to adjust the following parameters, noting that we'
 
 * `--df-max-search-dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-* `--df-nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
+* `--df-nev` specifies how many harmonic Ritz vectors one wants to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
 * `--df-deflation-grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.
 
-There are two implementations here, namely solo and mixed precision. Our mixed precision implementation follows \[3\]](https://arxiv.org/abs/1204.5463).
+There are two implementations here, namely solo and mixed precision. Our mixed precision implementation follows [A.Frommer et al\[3\]](https://arxiv.org/abs/1204.5463).
 
 ### FGMRES-DR ###
 
-The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see e.g. \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
+The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see [L.Giraud et al \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
