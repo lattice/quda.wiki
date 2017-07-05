@@ -2,7 +2,7 @@ First of all, all deflation solvers have to be compiled with eigen library. Plea
 
 ### EigCG ###
 
-Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 8 parameters in these solvers.
+Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 13 parameters in these solvers. (Don't be scared, most of them can be used with default values)
  
 * `--df-nev` specifies how many eigenvectors you want to compute during one eigCG call.
 This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always. 
@@ -15,22 +15,31 @@ This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/07
 
   Note here that an end-user may request an arbitrary big number of RHS in the incremental stage, the solver will detect when the deflation grid will be complete and switch to the deflation (initCG) stage.
 
+* `--df-eigcg-max-restarts` is used in the incremental stage by the mixed precision eigCG. It specifies the maximum number of refinement cycles that must be done with low-precision eigCG calls. This is also the maximum number of logical RHS within a single linear system.  If the solution requires more refinement cycles the remaining will be using with (projected) low-precision CG calls.
 
-* `--df-tol-restart` is used in the deflation stage by deflated CG.  It specifies at what tolerance to perform the first restart of the CG solver. 
+* `--df-tol-restart` is used in the deflation stage by the initCG solver.  It specifies at what tolerance to perform the first restart of the deflated CG solver.
 
-* `--df-max-restart-num` is used to set number of restarts needed for initCG solver.  Typically more than than three restarts are not advised (mostly due to overhead of the restarts). 
+* `--df-tol-inc` specifies how much relative residual vector should decrease for the subsequent restarts of the initCG solver. E.g.: if inv_param.tol = 1e-10 and inv_param.tol_restart = 1e-5, and inc_tol = 1e-2, then the first restart will be when the relative iterative residual drops to 1e-5 during the initial iterations, the second will happen when the relative residual drops to 1e-2 after the first restart and so on. 
 
-* `--df-inc-tol` specifies how much relative residual vector should decrease for the next restart. E.g.: if inv_param.tol = 1e-10 and inv_param.tol_restart = 1e-7, and inc_tol = 1e-2, then the first restart will be when the relative residual drops to 1e-7 during the initial iterations, the second will happen when the relative residual drops to 1e-2 after the first restart and so on.
+* `--df-max-restart-num` is used to set number of restarts needed for the initCG solver.  Typically more than three restarts are not advised (mostly due to overhead of the restarts).
 
 * `--df-prec-ritz` specifies the precision of eigenvectors, it defaults to `QudaInvertParam::cuda_prec_sloppy`, but you may try full precision Ritz vectors as well (even if you choose mixed-precision solver).
 
-* `--df-eigcg-min-restarts` specifies the maximum number of refinement cycles that must be done with low-precision eigCG calls. This is also the maximum number of logical RHS within a single linear system.  If the solution requires more refinement cycles the remaining will be using with (projected) low-precision CG calls.  
+* `--df-tol-eigenval` is used to set the selection criterion for the low eigenmodes computed in the incremental stage. All eigenvectors with eigenvalue residual norm smaller than the parameter will be selected.
+
+* `--solver-ext-lib-type` is used to specify an external library for the eigCG internal routines. This is needed, e.g., for dense eigensolvers in the Rayleigh-Ritz block. By default, QUDA employs the Eigen library. However, one may choose any other supported external library, like MAGMA library. It is the user responsibility that the application is properly linked against the selected library. Currently QUDA allows `eigen` and `magma` options. The latter might be preferable when `--df-max-search-dim` is of order O(100), so the GPU-accelerated library may give better performance.
+
+* `--df-ext-lib-type` is used to specify an external library for the deflation operations. Currently QUDA allows `eigen` and `magma` options. The latter might be preferable when total deflation space is of order O(100), so the GPU-accelerated library may give better performance.
+
+* `--df-location-ritz` is used to specify location for the Ritz vectors. By default Ritz vectors are allocated as cuda color spinor objects. Allowed options are `cuda` and `host` that correspond to `QUDA_CUDA_FIELD_LOCATION` and `QUDA_CPU_FIELD_LOCATION`, respectively. In the latter case the Ritz vectors will be created as cpu color spinor field objects.
+
+* `--df-mem-type-ritz` is used to specify how the Ritz spinors will be allocated. There are three options: `device`, `pinned` and `mapped`.      
 
 ### GMRES-DR ###
 
 The important advantage of the GMRES-DR is that it can be used for non-symmetric systems, and only for one system. In practice, GMRES-DR performs (almost) the same as a full GMRES  but with much less memory restrictions (for the cost of extra projection operations between restarts).  What is really interesting is that information extracted from one GMRES-DR call can be used further for other RHS. This version is called GMRES-Proj, indicating that one uses computed (harmonic) Ritz vectors to perform projections between restarts in the regular GMRES solver.  [Morgan and Wilcox](http://arxiv.org/abs/math-ph/0405053) observed that this significantly improves performance of GMRES in terms of iterations, but this has not yet been observed here and so it requires additional investigation. 
 
-In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. 
+In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. This solver requires 4 parameters. 
 
 * `--df-max-search-dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
@@ -38,8 +47,10 @@ In order to run it, you need to adjust the following parameters, noting that we'
 
 * `--df-deflation-grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.
 
-There are two implementations here, namely solo and mixed precision. Our mixed precision implementation follows [A.Frommer et al\[3\]](https://arxiv.org/abs/1204.5463).
+* `--solver-ext-lib-type` is used to specify an external library for the GMRES-DR internal routines. This is needed, e.g., for dense eigensolvers in the harmonic Ritz vector computation. By default, QUDA employs the Eigen library. However, one may choose any other supported external library, like MAGMA library. It is the user responsibility that the application is properly linked against the selected library. Currently QUDA allows `eigen` and `magma` options. The latter might be preferable when `--df-max-search-dim` is of order O(100), so the GPU-accelerated library may give better performance.
+
+There are two implementations here, namely solo and mixed precision. Our mixed precision implementation follows [Frommer et al \[3\]](https://arxiv.org/abs/1204.5463).
 
 ### FGMRES-DR ###
 
-The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see [L.Giraud et al \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
+The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see [Giraud et al \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
