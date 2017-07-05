@@ -2,7 +2,7 @@ First of all, all deflation solvers have to be compiled with eigen library. Plea
 
 ### EigCG ###
 
-Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 5 parameters in these solvers.
+Let's start with eigCG/incremental eigCG.  For details on the algorithm see the paper by [Stathopoulos and Orginos \[1\]](http://arxiv.org/abs/0707.0131).  There are 8 parameters in these solvers.
  
 * `--df-nev` specifies how many eigenvectors you want to compute during one eigCG call.
 This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/0707.0131).  The eigCG algorithm can compute only a small number of low eigenvectors, typically not more than 10-16. This means that there is little freedom here to play with.  Typically we use `nev = 8` always. 
@@ -32,10 +32,14 @@ The important advantage of the GMRES-DR is that it can be used for non-symmetric
 
 In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. 
 
-* `QudaInvertParam::max_search_dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
+* `--df-max-search-dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-* `QudaInvertParam::nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
+* `--df-nev` specifies how many harmonic Ritz vectors you want to compute.  This corresponds to the parameter `k` in [\[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
-There are two implementations here solo and mixed precision.  For solo precision `nev` and `max_search_dim` can be arbitrary (provided `nev + 1 < max_search_dim`),  but for the mixed precision one has to choose `nev` such that `(nev+1) % 16 = 0` and `(max_search_dim + 1) % 16  = 0` (see issue [399](https://github.com/lattice/quda/issues/399)).
+* `--df-deflation-grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.
 
-* `QudaInvertParam::deflation_grid` is obscure: it is the maximum number of restarts performed by GMRES-DR solver.  This functionality may be repurposed elsewhere in the future, e.g., to re-use the `max_iter` parameter.
+There are two implementations here, namely solo and mixed precision. Our mixed precision implementation follows \[3\]](https://arxiv.org/abs/1204.5463).
+
+### FGMRES-DR ###
+
+The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see e.g. \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
