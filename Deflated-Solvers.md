@@ -35,11 +35,17 @@ This parameter corresponds to parameter `nev` in [\[1\]](http://arxiv.org/abs/07
 
 * `--df-mem-type-ritz` is used to specify how the Ritz spinors will be allocated. There are three options: `device`, `pinned` and `mapped`.      
 
+For running the `deflated_invert_test` application with the incremetal eigcg, you should use the following example (assuming QUDA was configured with `-DQUDA_MAGMA=ON`):
+```
+./deflated_invert_test --prec double --prec-sloppy single --prec-precondition half --recon 12 --recon-sloppy 12 --recon-precondition 12  --dim 24 24 24 64 --anisotropy 2.38 --mass -0.4125  --inv-type inc-eigcg --niter 1000 --tol 1e-8 --prec-ritz single --df-nev 8 --df-max-search-dim 64 --df-deflation-grid 16 --df-eigcg-max-restarts 4 --df-tol-restart 5e-5 --df-tol-eigenval 1e-1 --df-tol-inc 1e-2 --df-max-restart-num 3 --nsrc 32 --df-location-ritz cuda --df-mem-type-ritz mapped --df-ext-lib-type magma
+```
+
+
 ### GMRES-DR ###
 
 The important advantage of the GMRES-DR is that it can be used for non-symmetric systems, and only for one system. In practice, GMRES-DR performs (almost) the same as a full GMRES  but with much less memory restrictions (for the cost of extra projection operations between restarts).  What is really interesting is that information extracted from one GMRES-DR call can be used further for other RHS. This version is called GMRES-Proj, indicating that one uses computed (harmonic) Ritz vectors to perform projections between restarts in the regular GMRES solver.  [Morgan and Wilcox](http://arxiv.org/abs/math-ph/0405053) observed that this significantly improves performance of GMRES in terms of iterations, but this has not yet been observed here and so it requires additional investigation. 
 
-In order to run it, you need to adjust the following parameters, noting that we're overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. This solver requires 4 parameters. 
+In order to run it, you need to adjust the following parameters, noting that we are overloading the same parameters as are used for eigCG, therefore it might be not so obvious for some parameters what they are responsible for. This solver requires 4 parameters. 
 
 * `--df-max-search-dim` specifies Arnoldi basis dimension. It corresponds to parameter `m` in the paper by [Morgan \[2\]](http://dl.acm.org/citation.cfm?id=587371).
 
@@ -54,3 +60,10 @@ There are two implementations here, namely solo and mixed precision. Our mixed p
 ### FGMRES-DR ###
 
 The GMRES-DR solver can be used with a variable preconditioner; the corresponding flexible version, FGMRES-DR inherits the parameter set from GMRES-DR, see [Giraud et al \[4\]](http://epubs.siam.org/doi/abs/10.1137/080741847) for further details about the solver. The flexible version is activated if one specifies the preconditioner via `--precon-type` option.    
+
+For running the `deflated_invert_test` application with the FGMRES-DR, you should use the following example:
+```
+./deflated_invert_test --prec double --prec-sloppy single --prec-precondition half --recon 12 --recon-sloppy 12 --recon-precondition 12  --dim 24 24 24 64 --anisotropy 2.38 --mass -0.4125  --inv-type gmresdr --tol 1e-8 --prec-ritz single --df-nev 7 --df-max-search-dim 15 --df-deflation-grid 16 --nsrc 1 --precon-type mr
+```
+
+
