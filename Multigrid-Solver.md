@@ -32,6 +32,18 @@ The interface functions that are responsible for managing an instance of the mul
 
 We create the multigrid instance with `newMultigridQuda`, which is driven by the `QudaMultigridParam` struct.  This struct sets all the metadata responsible for the multigrid solver parameters.  `newMultigridQuda` returns a pointer to the instance of the multigrid solver we will subsequently pass as a preconditioner to `invertQuda`.
 
+When `newMultigridQuda` is called, the adaptive multigrid setup will be invoked creating the multigrid preconditioner.  On first invocation this can take some time to call due to the autotuning overhead of each individual kernel.  The setup phase essentially consists of the following steps on each level (excluding the coarsest level):
+* Compute a set of null-space vectors
+* Block orthonormalize the null-space vectors to define the prolongation and restriction operators 
+* Compute the coarse-grid operator from the Galerkin product R A P
+There are variations on this exact process depending on the nature of the setup parameters, e.g., whether we perform multiple cycles of the setup process, etc.
+
+Once the setup has completed, if the `run_verify` option is enabled, the algorithm will run various verification tests to ensure basic sanity.  E.g.,
+* (1 - P R) v = 0, where v is a null-space vectors (orthonormality)
+* (1 - R P) eta = 0, where eta is a random vector
+* (Ac - R A P) eta = 0, where eta is a random vector (Galerkin condition)
+If these tests do not pass then the parameters are incorrect or the user has come across a bug.  In either case, please file an issue on GitHub.
+
 In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in multigrid_invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
 
 | Name | Description | Comment | Command-line parameter |
@@ -76,10 +88,30 @@ In the below table we describe each parameter and also note the matching command
 
 The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  With respect to precision, the general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION` (in addition to setting `QudaMultigridParam::prec_null = QUDA_HALF_PRECISION`).
 
- 
+
 ## Running the Multigrid Solver
 
-With the adaptive setup complete we can run the multigrid-accelerated solver.  At present, the only Krylov solver that can be used with the multigrid preconditioner is the GCR solver.
+With the adaptive setup complete we can run the multigrid-accelerated solver.  Instrumenting the `invertQuda` solver interface to use the multigrid preconditioner is straightforward.  At present, the only Krylov solver that can be used with the multigrid preconditioner is the GCR solver, and the precision settings of the final solver and preconditioner should  match.
+
+The following parameters in `QudaInvertParam`should be set:
+```c++
+QudaInvertParam inv_param;
+//...set general solver parameters
+inv_param.inv_type_precondtion = QUDA_MG_INVERTER; // set the preconditioner type to multigrid
+
+QudaMultigridParam mg_param = newQudaMultigridParam();
+//...fill out MG parameter...
+void *mg_preconditioner = newMultigridQuda(&mg_param); // create the MG instance
+inv_param.preconditioner = mg_preconditioner; // set pointer to the relevenat MG preconditioner instance
+
+```
+
+Suggested parameters for the GCR solver that wraps the MG preconditioner are
+```c++
+QudaInvertParam::inv_type = QUDA_GCR_INVERTER;
+```
+
+
 
 The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
