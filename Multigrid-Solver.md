@@ -261,13 +261,13 @@ Once you have decided on the range of null vectors, levels, and aggregation sche
 
 ### Algorithmic and Physical Parameters.
 
-Now that QUDA has profiled each MG combination, you can move on to numerical parameters. One of the most important parameters is the the tolerance of the inner GCR smoother. We have found that setting this to a value of `0.2` achieves good results, but you may wish to fine tune this number. Variations of up to 100% in outer solve times can be seen for smoother tolerance values of `0.1-0.3`.
+Now that QUDA has profiled each MG combination, you can move on to numerical parameters. One of the most important parameters is the the tolerance of the inner GCR smoother. We have found that setting this to a value of `0.25` usually achieves good results, but you may wish to fine tune this number. Variations of up to 100% in outer solve times can be seen for smoother tolerance values of `0.1-0.3`.
 
 When using twisted-mass or twisted-clover fermions, changing the value of `mu` on the coarsest grid can have a significant effect on the outer solve time. Use the command line option `--mg-mu-factor <level> <mu-factor>` where `<mu-factor>` is the multiplicative factor by which mu is increased on the coarse levels. The number of (pre and post) smoother iterations is another variable to consider. 
 
 ### Generalities
 
-It is best to use the CG solver to generate the null space `--mg-setup-inv <N level> cg` for twisted fermions as it's more stable. For precisions, make sure you pass `--prec-sloppy single` and `--prec-precondition single`. Half precision is presently only supported on the fine grid (request with `--prec-precondition half`), with full support being worked on.
+It is best to use the CG solver to generate the null space `--mg-setup-inv <N level> cg` for twisted fermions as it's more stable. For precisions, make sure you pass `--prec-sloppy single`, `--prec-precondition half` and `--prec-null half`. Note that with twisted-clover fermions, half precision is only recommended if `DYNAMIC_CLOVER` enabled.
 
 Note that all MG command line options refer to the Nth multigrid level with the integer N-1. For example, for a 2-level solve one would pass `--mg-block-size 0 4 4 4 8` to set the blocking scheme on the first level, and `--mg-mu-factor 1 16.0` to set the mu value of on the second level.
 
