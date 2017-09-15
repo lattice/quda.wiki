@@ -1,5 +1,14 @@
 The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 7.5 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above.
 
+## Setting up the Multigrid Solver
+
+Before we can use the multigrid solver, we first must run the adaptive setup.  Here we describe the various parameters involved.
+
+
+## Running the Multigrid Solver
+
+With the adaptive setup complete we can run the multigrid-accelerated solver.  At present, the only Krylov solver that can be used with the multigrid preconditioner is the GCR solver.
+
 The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
 kate@nvsocal2:~/github/quda-mg$ tests/multigrid_invert_test --help
