@@ -117,9 +117,10 @@ inv_param.reliable_delta = 1e-5;
 
 The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
-kate@nvsocal2:~/github/quda-mg$ tests/multigrid_invert_test --help
-Usage: tests/multigrid_invert_test [options]
+$ ./multigrid_invert_test --help
+Usage: ./multigrid_invert_test [options]
 Common options: 
+    --verbosity <silent/summurize/verbose>    # The the verbosity on the top level of QUDA( default summarize)
     --prec <double/single/half>               # Precision in GPU
     --prec-sloppy <double/single/half>        # Sloppy precision in GPU
     --prec-precondition <double/single/half>  # Preconditioner precision in GPU
@@ -143,7 +144,7 @@ Common options:
     --kernel-pack-t                           # Set T dimension kernel packing to be true (default false)
     --dslash-type <type>                      # Set the dslash type, the following values are valid
                                                   wilson/clover/twisted-mass/twisted-clover/staggered
-                                                  /asqtad/domain-wall/domain-wall-4d/mobius
+                                                  /asqtad/domain-wall/domain-wall-4d/mobius/laplace
     --flavor <type>                           # Set the twisted mass flavor type (singlet (default), deg-doublet, nondeg-doublet)
     --load-gauge file                         # Load gauge field "file" for the test (requires QIO)
     --niter <n>                               # The number of iterations to perform (default 10)
@@ -152,9 +153,9 @@ Common options:
     --solution-pipeline <n>                   # The pipeline length for fused solution accumulation (default 0, no pipelining)
     --inv-type <cg/bicgstab/gcr>              # The type of solver to use (default cg)
     --precon-type <mr/ (unspecified)>         # The type of solver to use (default none (=unspecified)).
-                                                  For multigrid this sets the smoother type.
     --multishift <true/false>                 # Whether to do a multi-shift solver test or not (default false)
     --mass                                    # Mass of Dirac operator (default 0.1)
+    --kappa                                   # Kappa of Dirac operator (default 0.1)
     --mu                                      # Twisted-Mass of Dirac operator (default 0.1)
     --compute-clover                          # Compute the clover field or use random numbers (default false)
     --clover-coeff                            # Clover coefficient (default 1.0)
@@ -171,26 +172,29 @@ Common options:
     --mg-levels <2+>                          # The number of multigrid levels to do (default 2)
     --mg-nu-pre  <1-20>                       # The number of pre-smoother applications to do at each multigrid level (default 2)
     --mg-nu-post <1-20>                       # The number of post-smoother applications to do at each multigrid level (default 2)
+    --mg-solve-type <level solve>             # The type of solve to do (direct, direct-pc) (default direct-pc) 
     --mg-setup-inv <level inv>                # The inverter to use for the setup of multigrid (default bicgstab)
+    --mg-setup-maxiter <level iter>           # The maximum number of solver iterations to use when relaxing on a null space vector (default 500)
     --mg-setup-iters <level iter>             # The number of setup iterations to use for the multigrid (default 1)
-    --mg-setup-tol                            # The tolerance to use for the setup of multigrid (default 5e-6)
+    --mg-setup-tol <level tol>                # The tolerance to use for the setup of multigrid (default 5e-6)
     --mg-setup-type <null/test>               # The type of setup to use for the multigrid (default null)
     --mg-pre-orth <true/false>                # If orthonormalize the vector before inverting in the setup of multigrid (default false)
     --mg-post-orth <true/false>               # If orthonormalize the vector after inverting in the setup of multigrid (default true)
     --mg-omega                                # The over/under relaxation factor for the smoother of multigrid (default 0.85)
-    --mg-smoother                             # The smoother to use for multigrid (default mr)
-    --mg-coarsest-solver                      # The solver to use in the coarsest level of multigrid (default gcr)
+    --mg-coarse-solver <level gcr/etc.>       # The solver to wrap the V cycle on each level (default gcr, only for levels 1+)
+    --mg-coarse-solver-tol <level gcr/etc.>   # The coarse solver tolerance for each level (default 0.25, only for levels 1+)
+    --mg-coarse-solver-maxiter <level n>      # The coarse solver maxiter for each level (default 100)
+    --mg-smoother <level mr/etc.>             # The smoother to use for multigrid (default mr)
+    --mg-smoother-tol <level resid_tol>       # The smoother tolerance to use for each multigrid (default 0.25)
     --mg-schwarz-type <level false/add/mul>   # Whether to use Schwarz preconditioning (requires MR smoother and GCR setup solver) (default false)
     --mg-schwarz-cycle <level cycle>          # The number of Schwarz cycles to apply per smoother application (default=1)
-    --mg-coarsest-tol                         # The solver tolerance to use in the coarsest level of multigrid (default tolhq)
-    --mg-coarsest-maxiter                     # The solver maxiter to use in the coarsest level of multigrid (default 1000)
     --mg-block-size <level x y z t>           # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
     --mg-mu-factor <level factor>             # Set the multiplicative factor for the twisted mass mu parameter on each level (default 1)
     --mg-generate-nullspace <true/false>      # Generate the null-space vector dynamically (default true)
     --mg-generate-all-levels <true/talse>     # true=generate nul space on all levels, false=generate on level 0 and create other levels from that (default true)
     --mg-load-vec file                        # Load the vectors "file" for the multigrid_test (requires QIO)
     --mg-save-vec file                        # Save the generated null-space vectors "file" from the multigrid_test (requires QIO)
-    --mg-vebosity <level verb>                # The verbosity to use on each level of the multigrid (default silent)
+    --mg-vebosity <level verb>                # The verbosity to use on each level of the multigrid (default summarize)
     --nsrc <n>                                # How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
     --msrc <n>                                # Used for testing non-square block blas routines where nsrc defines the other dimension
     --help                                    # Print out this message
