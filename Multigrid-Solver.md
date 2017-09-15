@@ -28,7 +28,7 @@ The interface functions that are responsible for managing an instance of the mul
   void updateMultigridQuda(void *mg_instance, QudaMultigridParam *param);
 ```
 
-We create the multigrid instance with `newMultigridQuda`, which is driven by the `QudaMultigridParam` struct.  This struct sets all the metadata responsible for the multigrid solver parameters.  
+We create the multigrid instance with `newMultigridQuda`, which is driven by the `QudaMultigridParam` struct.  This struct sets all the metadata responsible for the multigrid solver parameters.  `newMultigridQuda` returns a pointer to the instance of the multigrid solver we will subsequently pass as a preconditioner to `invertQuda`.
 
 In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in multigrid_invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
 
