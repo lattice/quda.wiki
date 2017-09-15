@@ -34,7 +34,7 @@ In the below table we describe each parameter and also note the matching command
 
 | Name | Description | Comment | Command-line parameter |
 | -----| ----------- | ------- | ---------------------- |
-| `int n_level` | Number of multigrid levels | 3 is usually optimal | `--mg-levels <2+>` | |
+| `int n_level` | Number of multigrid levels | 3 is usually optimal | `--mg-levels <2+>` |
 | `int geo_block_size[QUDA_MAX_MG_LEVEL][QUDA_MAX_DIM]` | Geometric block sizes to use on each level | Generally favor more aggressive coarsening for first level, rule of thumb is 4^4 | `--mg-block-size <level x y z t>`  |
 | `int spin_block_size[QUDA_MAX_MG_LEVEL]` | Spin block sizes to use on each level | 2 for level 0, and 1 thereafter | N/A |
 | `int n_vec[QUDA_MAX_MG_LEVEL]` | Number of null-space vectors to use on each level | 24 or 32 is supported presently | `--mg-nvec <level nvec>` |
@@ -57,9 +57,9 @@ In the below table we describe each parameter and also note the matching command
 | `double omega[QUDA_MAX_MG_LEVEL]` | Over/under relaxation factor for the smoother at each level | Set to 0.8-1.0 | `--mg-omega` |
 | `QudaSchwarzType smoother_schwarz_type[QUDA_MAX_MG_LEVEL]` | Whether to use additive or multiplicative Schwarz preconditioning in the smoother | Experimental, set to `QUDA_INVALID_SCHWARZ` for each level unless you know what you're doing | `--mg-schwarz-type <level false/add/mul>` |
 | `int smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL]` | Number of Schwarz cycles to apply | Experimental, set to 1 for each level | `--mg-schwarz-cycle <level cycle>` |
-| `QudaSolutionType coarse_grid_solution_type[QUDA_MAX_MG_LEVEL]` | The type of residual to send to the next coarse grid, and thus the type of solution to receive back from this coarse grid | | |
-| `QudaSolveType smoother_solve_type[QUDA_MAX_MG_LEVEL]` | The type of smoother solve to do on each grid (e/o preconditioning or not) | | |
-| `QudaMultigridCycleType cycle_type[QUDA_MAX_MG_LEVEL]` | The type of multigrid cycle to perform at each level | Always set to `QUDA_MG_CYCLE_RECURSIVE` (this sets the MG cycles to be a K-cycle which is generally superior to a V-cycle for non-Hermitian systems | |
+| `QudaSolutionType coarse_grid_solution_type[QUDA_MAX_MG_LEVEL]` | The type of residual to send to the next coarse grid, and thus the type of solution to receive back from this coarse grid | Use `QUDA_MATPC_SOLUTION` for all levels; if solving the full unpreconditioned system on level 0 then set `coarse_grid_solution_type[0]=QUDA_MAT_SOLUTION` | Implicitly depending on `--mg-solve-type` and `--solve-type` |
+| `QudaSolveType smoother_solve_type[QUDA_MAX_MG_LEVEL]` | The type of smoother solve to do on each grid (e/o preconditioning or not) | Suggest setting to `QUDA_DIRECT_PC_SOLVE` for all levels | `--mg-solve-type <level solve>` |
+| `QudaMultigridCycleType cycle_type[QUDA_MAX_MG_LEVEL]` | The type of multigrid cycle to perform at each level | Always set to `QUDA_MG_CYCLE_RECURSIVE` (this sets the MG cycles to be a K-cycle which is generally superior to a V-cycle for non-Hermitian systems) | |
 | `QudaBoolean global_reduction[QUDA_MAX_MG_LEVEL]` | Whether to use global reductions or not for the smoother / solver at each level | Experimental, keep set to `QUDA_BOOLEAN_YES` for all levels unless using a Schwarz smoother | |
 | `QudaFieldLocation location[QUDA_MAX_MG_LEVEL]` | Location where each level should be done | Set to `QUDA_CUDA_FIELD_LOCATION` for all levels | N/A |
 | `QudaComputeNullVector compute_null_vector` | Whether to compute the null vectors or reload them | Typically set to `QUDA_COMPUTE_NULL_VECTOR_YES` | `--mg-generate-nullspace <true/false>` |
