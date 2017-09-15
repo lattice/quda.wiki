@@ -1,5 +1,7 @@
 The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 8.0 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above, with CUDA 8.0 being optimal.  These instructions are primarily intended for the those who are using the QUDA-multigrid interface directly; an alternative approach is to use Chroma which includes a QUDA-multigrid interface for solving both Wilson and Wilson-clover systems. 
 
+**Note the QUDA Multigrid Interface is experimental, and is evolving, and is thus subject to change.  For the most upto date interface semantics we refer to the canonical multigrid_invert_test example in the tests directory.
+
 ## Setting up the Multigrid Solver
 
 Before we can use the multigrid solver, we first must run the adaptive setup.  Here we describe the various parameters involved.
@@ -68,11 +70,11 @@ In the below table we describe each parameter and also note the matching command
 | `double mu_factor[QUDA_MAX_MG_LEVEL]` | Multiplicative factor for the mu parameter | Only applicable for twisted-mass and twisted-clover fermions| `--mg-mu-factor <level factor>` |
 | `QudaBoolean run_verify` | Whether to run the verification checks once set up is complete | Keep set to `QUDA_BOOLEAN_TRUE` unless in final production | `--verify <true/false>` |
 | `char vec_infile[256]` | Filename prefix where to load the null-space vectors | Level suffix appended onto for each level | `--mg-load-vec file` |
-| `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | L evel suffix appended onto for each level | ` --mg-save-vec file` |
+| `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | Level suffix appended onto for each level | ` --mg-save-vec file` |
 | `double gflops` | The Gflops rate of the multigrid solver setup | | |
 | `double sec` | The time taken by the multigrid solver setup | | |
 
-The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.
+The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  The general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION`.
 
  
 ## Running the Multigrid Solver
