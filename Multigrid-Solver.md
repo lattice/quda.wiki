@@ -1,6 +1,6 @@
 The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 8.0 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above, with CUDA 8.0 being optimal.  These instructions are primarily intended for the those who are using the QUDA-multigrid interface directly; an alternative approach is to use Chroma which includes a QUDA-multigrid interface for solving both Wilson and Wilson-clover systems. 
 
-**Note the QUDA Multigrid Interface is experimental, and is evolving, and is thus subject to change.  For the most upto date interface semantics we refer to the canonical multigrid_invert_test example in the tests directory.**
+**Note the QUDA Multigrid interface is experimental, and is evolving, and is thus subject to change.  For the most upto date interface semantics we refer to the canonical multigrid_invert_test example in the tests directory.**
 
 ## Setting up the Multigrid Solver
 
