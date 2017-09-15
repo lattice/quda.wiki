@@ -30,46 +30,46 @@ The interface functions that are responsible for managing an instance of the mul
 
 We create the multigrid instance with `newMultigridQuda`, which is driven by the `QudaMultigridParam` struct.  This struct sets all the metadata responsible for the multigrid solver parameters.  
 
-In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in multigrid_invert_test (where applicable)
+In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in multigrid_invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
 
-| Name | Description | Command-line parameter | Comment |
-| -----| ----------- | ---------------------- | ------- |
-| `int n_level` | Number of multigrid levels | `--mg-levels` | |
-| `int geo_block_size[QUDA_MAX_MG_LEVEL][QUDA_MAX_DIM]` | Geometric block sizes to use on each level | | |
-| `int spin_block_size[QUDA_MAX_MG_LEVEL]` | Spin block sizes to use on each level | | |
-| `int n_vec[QUDA_MAX_MG_LEVEL]` | Number of null-space vectors to use on each level | | |
-| `QudaPrecision precision_null[QUDA_MAX_MG_LEVEL]` | Precision to store the null-space vectors and preconditioned coarse-link variables |
-| `QudaVerbosity verbosity[QUDA_MAX_MG_LEVEL]` |  Verbosity on each level of the multigrid | | |
-| `QudaInverterType setup_inv_type[QUDA_MAX_MG_LEVEL]` | Inverter to use in the setup phase  | | |
-| `int num_setup_iter[QUDA_MAX_MG_LEVEL]` | Number of setup iterations | | |
-| `double setup_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use in the setup phase | | |
-| `int setup_maxiter[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for each setup solver | | |
-| `QudaSetupType setup_type` | Null-space type to use in the setup phase | | |
-| `QudaBoolean pre_orthonormalize` | Pre orthonormalize vectors in the setup phase | | |
-| `QudaBoolean post_orthonormalize` | Post orthonormalize vectors in the setup phase | | |
-| `QudaInverterType coarse_solver[QUDA_MAX_MG_LEVEL]` | The solver that wraps around the coarse grid correction and smoother | | |
-| `double coarse_solver_tol[QUDA_MAX_MG_LEVEL]` | Tolerance for the solver that wraps around the coarse grid correction and smoother | |
-| `double coarse_solver_maxiter[QUDA_MAX_MG_LEVEL] ` | Tolerance for the solver that wraps around the coarse grid correction and smoother | | |
-| `QudaInverterType smoother[QUDA_MAX_MG_LEVEL]` | Smoother to use on each level | | |
-| `double smoother_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use for the smoother / solver on each level | | |
-| `int nu_pre[QUDA_MAX_MG_LEVEL]` | Number of pre-smoother applications on each level | | |
-| `int nu_post[QUDA_MAX_MG_LEVEL]` | Number of post-smoother applications on each level | | |
-| `double omega[QUDA_MAX_MG_LEVEL]` | Over/under relaxation factor for the smoother at each level | | |
-| `QudaSchwarzType smoother_schwarz_type[QUDA_MAX_MG_LEVEL]` | Whether to use additive or multiplicative Schwarz preconditioning in the smoother | | |
-| `int smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL]` | Number of Schwarz cycles to apply | | |
+| Name | Description | Comment | Command-line parameter |
+| -----| ----------- | ------- | ---------------------- |
+| `int n_level` | Number of multigrid levels | 3 is usually optimal | `--mg-levels <2+>` | |
+| `int geo_block_size[QUDA_MAX_MG_LEVEL][QUDA_MAX_DIM]` | Geometric block sizes to use on each level | Generally favor more aggressive coarsening for first level, rule of thumb is 4^4 | `--mg-block-size <level x y z t>`  |
+| `int spin_block_size[QUDA_MAX_MG_LEVEL]` | Spin block sizes to use on each level | 2 for level 0, and 1 thereafter | N/A |
+| `int n_vec[QUDA_MAX_MG_LEVEL]` | Number of null-space vectors to use on each level | 24 or 32 is supported presently | `--mg-nvec <level nvec>` |
+| `QudaPrecision precision_null[QUDA_MAX_MG_LEVEL]` | Precision to store the null-space vectors and preconditioned coarse-link variables | Use `QUDA_HALF_PRECISION` for optimal performance | `--prec-null <double/single/half>` |
+| `QudaVerbosity verbosity[QUDA_MAX_MG_LEVEL]` |  Verbosity on each level of the multigrid | | `--mg-verbosity <level verb>`|
+| `QudaInverterType setup_inv_type[QUDA_MAX_MG_LEVEL]` | Inverter to use in the setup phase  | `QUDA_BICGSTAB_INVERTER` or `QUDA_CG_INVERTER` generally preferred | `--mg-setup-type <null/test>` |
+| `int num_setup_iter[QUDA_MAX_MG_LEVEL]` | Number of setup iterations | Experimental - keep this set to 1 | `--mg-setup-iters <level iter>` |
+| `double setup_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use in the setup phase | Usually around 5e-6 is good. | `--mg-setup-tol <level tol>` |
+| `int setup_maxiter[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for each setup solver | 500-1000 should work for most systems | `--mg-setup-maxiter <level iter>` |
+| `QudaSetupType setup_type` | Null-space type to use in the setup phase | Suggest setting to `QUDA_NULL_VECTOR_SETUP` | `--mg-setup-type <null/test>` |
+| `QudaBoolean pre_orthonormalize` | Pre orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_FALSE` | `--mg-pre-orth <true/false>` |
+| `QudaBoolean post_orthonormalize` | Post orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_TRUE` | `--mg-post-orth <true/false>` |
+| `QudaInverterType coarse_solver[QUDA_MAX_MG_LEVEL]` | The solver that wraps around the coarse grid correction and smoother | Set for all levels except 0.  Use `QUDA_GCR_INVERTER`. | `--mg-coarse-solver <level gcr/etc.>` |
+| `double coarse_solver_tol[QUDA_MAX_MG_LEVEL]` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting each level to 0.25 | `--mg-coarse-solver-tol <level gcr/etc.>` |
+| `double coarse_solver_maxiter[QUDA_MAX_MG_LEVEL] ` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting in the range 20-100 | `--mg-coarse-solver-maxiter <level n>` |
+| `QudaInverterType smoother[QUDA_MAX_MG_LEVEL]` | Smoother to use on each level | Set to `QUDA_MR_INVERTER` for each level | `--mg-smoother <level mr/etc.>` |
+| `double smoother_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use for the smoother / solver on each level | Suggest setting each level to 0.25 | `--mg-smoother-tol <level resid_tol>` |
+| `int nu_pre[QUDA_MAX_MG_LEVEL]` | Number of pre-smoother applications on each level | Suggest setting to 4 | `--mg-nu-pre  <1-20>` |
+| `int nu_post[QUDA_MAX_MG_LEVEL]` | Number of post-smoother applications on each level | Suggest setting to 4 | `--mg-nu-post <1-20>` |
+| `double omega[QUDA_MAX_MG_LEVEL]` | Over/under relaxation factor for the smoother at each level | Set to 0.8-1.0 | `--mg-omega` |
+| `QudaSchwarzType smoother_schwarz_type[QUDA_MAX_MG_LEVEL]` | Whether to use additive or multiplicative Schwarz preconditioning in the smoother | Experimental, set to `QUDA_INVALID_SCHWARZ` for each level unless you know what you're doing | `--mg-schwarz-type <level false/add/mul>` |
+| `int smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL]` | Number of Schwarz cycles to apply | Experimental, set to 1 for each level | `--mg-schwarz-cycle <level cycle>` |
 | `QudaSolutionType coarse_grid_solution_type[QUDA_MAX_MG_LEVEL]` | The type of residual to send to the next coarse grid, and thus the type of solution to receive back from this coarse grid | | |
 | `QudaSolveType smoother_solve_type[QUDA_MAX_MG_LEVEL]` | The type of smoother solve to do on each grid (e/o preconditioning or not) | | |
-| `QudaMultigridCycleType cycle_type[QUDA_MAX_MG_LEVEL]` | The type of multigrid cycle to perform at each level | | |
-| `QudaBoolean global_reduction[QUDA_MAX_MG_LEVEL]` | Whether to use global reductions or not for the smoother / solver at each level | | |
-| `QudaFieldLocation location[QUDA_MAX_MG_LEVEL]` | Location where each level should be done | | |
-| `QudaComputeNullVector compute_null_vector` | Whether to compute the null vectors or reload them | | |
-| `QudaBoolean generate_all_levels` | Whether to generate on all levels or just on level 0 | | |
-| `QudaBoolean run_verify` | Whether to run the verification checks once set up is complete | | |
-| `char vec_infile[256]` | Filename prefix where to load the null-space vectors | | |
-| `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | | |
+| `QudaMultigridCycleType cycle_type[QUDA_MAX_MG_LEVEL]` | The type of multigrid cycle to perform at each level | Always set to `QUDA_MG_CYCLE_RECURSIVE` (this sets the MG cycles to be a K-cycle which is generally superior to a V-cycle for non-Hermitian systems | |
+| `QudaBoolean global_reduction[QUDA_MAX_MG_LEVEL]` | Whether to use global reductions or not for the smoother / solver at each level | Experimental, keep set to `QUDA_BOOLEAN_YES` for all levels unless using a Schwarz smoother | |
+| `QudaFieldLocation location[QUDA_MAX_MG_LEVEL]` | Location where each level should be done | Set to `QUDA_CUDA_FIELD_LOCATION` for all levels | N/A |
+| `QudaComputeNullVector compute_null_vector` | Whether to compute the null vectors or reload them | Typically set to `QUDA_COMPUTE_NULL_VECTOR_YES` | `--mg-generate-nullspace <true/false>` |
+| `QudaBoolean generate_all_levels` | Whether to generate on all levels or just on level 0 | Set to `QUDA_BOOLEAN_TRUE` for all levels (required if nvec is changed between levels) | `--mg-generate-all-levels <true/false>` |
+| `QudaBoolean run_verify` | Whether to run the verification checks once set up is complete | Keep set to `QUDA_BOOLEAN_TRUE` unless in final production | `--verify <true/false>` |
+| `char vec_infile[256]` | Filename prefix where to load the null-space vectors | Level suffix appended onto for each level | `--mg-load-vec file` |
+| `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | L evel suffix appended onto for each level | ` --mg-save-vec file` |
 | `double gflops` | The Gflops rate of the multigrid solver setup | | |
 | `double sec` | The time taken by the multigrid solver setup | | |
-| `double mu_factor[QUDA_MAX_MG_LEVEL]` | Multiplicative factor for the mu parameter | | |
+| `double mu_factor[QUDA_MAX_MG_LEVEL]` | Multiplicative factor for the mu parameter | Only applicable for twisted-mass and twisted-clover fermions| `--mg-mu-factor <level factor>` |
 
 ## Running the Multigrid Solver
 
