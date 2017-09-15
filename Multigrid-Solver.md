@@ -34,7 +34,7 @@ In the below table we describe each parameter and also note the matching command
 
 | Name | Description | Comment | Command-line parameter |
 | -----| ----------- | ------- | ---------------------- |
-| QudaInvertParam *invert_param | Set the typical solver meta data | | |
+| `QudaInvertParam *invert_param` | Set the MG solver meta data such as precision, quark mass, Dirac operator type, etc.  | | |
 | `int n_level` | Number of multigrid levels | 3 is usually optimal | `--mg-levels <2+>` |
 | `int geo_block_size[QUDA_MAX_MG_LEVEL][QUDA_MAX_DIM]` | Geometric block sizes to use on each level | Generally favor more aggressive coarsening for first level, rule of thumb is 4^4 | `--mg-block-size <level x y z t>`  |
 | `int spin_block_size[QUDA_MAX_MG_LEVEL]` | Spin block sizes to use on each level | 2 for level 0, and 1 thereafter | N/A |
