@@ -106,12 +106,14 @@ inv_param.preconditioner = mg_preconditioner; // set pointer to the relevenat MG
 
 ```
 
-Suggested parameters for the GCR solver that wraps the MG preconditioner are
+Suggested parameters for the GCR solver that wraps the MG preconditioner include
 ```c++
-QudaInvertParam::inv_type = QUDA_GCR_INVERTER;
+inv_param.inv_type = QUDA_GCR_INVERTER;
+inv_param.gcrNKrylov = 20;
+inv_param.reliable_delta = 1e-5;
 ```
 
-
+## Example
 
 The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
