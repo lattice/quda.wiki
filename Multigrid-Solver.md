@@ -1,8 +1,32 @@
-The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 7.5 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above.
+The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 8.0 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above, with CUDA 8.0 being optimal.  These instructions are primarily intended for the those who are using the QUDA-multigrid interface directly; an alternative approach is to use Chroma which includes a QUDA-multigrid interface for solving both Wilson and Wilson-clover systems. 
 
 ## Setting up the Multigrid Solver
 
 Before we can use the multigrid solver, we first must run the adaptive setup.  Here we describe the various parameters involved.
+
+The interface functions that are responsible for managing an instance of the multigrid solver are
+```c++
+  /**                                                                                                                                                                                                     
+   * Setup the multigrid solver, according to the parameters set in param.  It                                                                                                                            
+   * is assumed that the gauge field has already been loaded via                                                                                                                                          
+   * loadGaugeQuda().                                                                                                                                                                                     
+   * @param param  Contains all metadata regarding host and device                                                                                                                                        
+   *               storage and solver parameters                                                                                                                                                          
+   */
+  void* newMultigridQuda(QudaMultigridParam *param);
+
+  /**                                                                                                                                                                                                     
+   * @brief Free resources allocated by the multigrid solver                                                                                                                                              
+   * @param mg_instance Pointer to instance of multigrid_solver                                                                                                                                           
+   */
+  void destroyMultigridQuda(void *mg_instance);
+
+  /**                                                                                                                                                                                                     
+   * @brief Updates the multigrid preconditioner for the new gauge / clover field                                                                                                                         
+   * @param mg_instance Pointer to instance of multigrid_solver                                                                                                                                           
+   */
+  void updateMultigridQuda(void *mg_instance, QudaMultigridParam *param);
+```
 
 
 ## Running the Multigrid Solver
