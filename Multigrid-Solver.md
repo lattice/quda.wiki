@@ -74,7 +74,7 @@ In the below table we describe each parameter and also note the matching command
 | `double gflops` | The Gflops rate of the multigrid solver setup | | |
 | `double sec` | The time taken by the multigrid solver setup | | |
 
-The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  The general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION`.
+The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  With respect to precision, the general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION` (in addition to setting `QudaMultigridParam::prec_null = QUDA_HALF_PRECISION`).
 
  
 ## Running the Multigrid Solver
