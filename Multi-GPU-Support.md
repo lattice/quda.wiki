@@ -4,7 +4,7 @@
 * [Running](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running)
 * [Running QUDA's Tests](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running-qudas-tests)
 * [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
-* [Peer-to-peer Communucation](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
+* [Peer-to-peer Communication](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
 * [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#gpu-direct-rdma-and-cuda-aware-mpi)
 * [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance)
 * [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
