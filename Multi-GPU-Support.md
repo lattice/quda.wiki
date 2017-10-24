@@ -132,9 +132,6 @@ export QUDA_RESOURCE_PATH=.
 # enable GDR support                                                                                                                                                                                                                                       
 export QUDA_ENABLE_GDR=1
 
-# Number of physical CPU cores per GPU                                                                                                                                                                                                                     
-export OMP_NUM_THREADS=$CPU_CORES_PER_RANK
-
 # this is the list of GPUs we have                                                                                                                                                                                                                         
 GPUS=(0 1 2 3 4 5 6 7)
 
@@ -145,6 +142,9 @@ NICS=(mlx5_0 mlx5_0 mlx5_1 mlx5_1 mlx5_2 mlx5_2 mlx5_3 mlx5_3)
 # This is the list of CPU cores we should use for each GPU                                                                                                                                                                                                 
 # e.g., 2x20 core CPUs split into 4 threads per process with correct NUMA assignment                                                                                                                                                                       
 CPUS=(1-4 5-8 10-13 15-18 21-24 25-28 30-33 35-38)
+
+# Number of physical CPU cores per GPU                                                                                                                                                                                                                     
+export OMP_NUM_THREADS=4
 
 # this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)                                                                                                                                                                      
 REORDER=(0 1 2 3 4 5 6 7)
