@@ -124,7 +124,7 @@ In the `run.sh` script we set the order of CUDA devices as how they will be mapp
 ```bash
 #!/bin/bash                                                                                                                                                                                                                                                
 
-# QUDA specific environment variables                                                                                                                                                                                                                      
+# QUDA specific-environment variables                                                                                                                                                                                                                      
 
 # set the QUDA tunecache path                                                                                                                                                                                                                              
 export QUDA_RESOURCE_PATH=.
@@ -162,7 +162,7 @@ export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
 numactl --physcpubind=${CPU_REORDER[$lrank]} \
         $APP
 ```
-In the example above, the `REORDER` variable tells us the order we want the GPUs to map to the local MPI process.  Here we have only used the default ordering, e.g., `REORDER=(0 1 2 3 4 5 6 7)`, which would produce an optimal mapping for a local 1x2x2x2 process topology (e.g., given the NVLink topology of DGX-1, GPU 0 can communicate with GPUs 1, 2 and 4 which are the only GPUs needed for this 3-d topology).  However, if we were running with 1x1x2x4 local process topology (given that the default MPI process topology is `((px*Ny + py)Nz + pz)Nt + pt` then GPU 0 would need to be able to communicate with GPUs 1 and 5, but only has connections to GPUs 0, 2, 3, and 5.**  So this case, we would want to use `REORDER=(0 1 2 3 6 7 4 5)` which would provide the optimal peer-to-peer connectivity matrix.
+In the example above, the `REORDER` variable tells us the order we want the GPUs to map to the local MPI process.  Here we have only used the default ordering, e.g., `REORDER=(0 1 2 3 4 5 6 7)`, which would produce an optimal mapping for a local 1x2x2x2 process topology (e.g., given the NVLink topology of DGX-1, GPU 0 can communicate with GPUs 1, 2 and 4 which are the only GPUs needed for this 3-d topology).  However, if we were running with 1x1x2x4 local process topology (given that the default MPI process topology is `((px*Ny + py)Nz + pz)Nt + pt` then GPU 0 would need to be able to communicate with GPUs 1 and 5, but only has connections to GPUs 0, 2, 3, and 5.**  So in this case, we would want to use `REORDER=(0 1 2 3 6 7 4 5)` which would provide the optimal peer-to-peer connectivity matrix.
 
 ** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
 
