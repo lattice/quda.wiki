@@ -120,74 +120,51 @@ mpirun
  -x ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
  ./run.sh                                                                   # name of the below script
 ```
-In the script we set the order of CUDA devices as how they will be mapped to the local MPI ranks.  This ordering can be important if need to take into the local node topology, e.g., NVLink connections, to ensure we have optimal intra-node communication.  Once this is set, we then ensure that each process will communicate directly to its closest NIC.
-```
-#!/bin/bash
-# Number of physical CPU cores per GPU
-export OMP_NUM_THREADS=$CPU_CORES_PER_RANK
+In the `run.sh` script we set the order of CUDA devices as how they will be mapped to the local MPI ranks (the `REORDER` variable).  Given this order, we ensure that the closest NIC for a given process is assigned, and furthermore we set the the CPU cores available for each process to obtain the correct non-overlapping NUMA mapping.
+```bash
+#!/bin/bash                                                                                                                                                                                                                                                
 
-# processes 0,1,2,3,4,5,6,7 will map to GPUs 0,2,4,6,1,3,5,7
-export CUDA_VISIBLE_DEVICES="0,2,4,6,1,3,5,7"
+# QUDA specific environment variables                                                                                                                                                                                                                      
 
-# set the QUDA tunecache path
+# set the QUDA tunecache path                                                                                                                                                                                                                              
 export QUDA_RESOURCE_PATH=.
 
-# enable GDR support
+# enable GDR support                                                                                                                                                                                                                                       
 export QUDA_ENABLE_GDR=1
 
+# Number of physical CPU cores per GPU                                                                                                                                                                                                                     
+export OMP_NUM_THREADS=$CPU_CORES_PER_RANK
+
+# this is the list of GPUs we have                                                                                                                                                                                                                         
+GPUS=(0 1 2 3 4 5 6 7)
+
+# This is the list of NICs we should use for each GPU                                                                                                                                                                                                      
+# e.g., associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3                                                                                                                                                                
+NICS=(mlx5_0 mlx5_0 mlx5_1 mlx5_1 mlx5_2 mlx5_2 mlx5_3 mlx5_3)
+
+# This is the list of CPU cores we should use for each GPU                                                                                                                                                                                                 
+# e.g., 2x20 core CPUs split into 4 threads per process with correct NUMA assignment                                                                                                                                                                       
+CPUS=(1-4 5-8 10-13 15-18 21-24 25-28 30-33 35-38)
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)                                                                                                                                                                      
+REORDER=(0 1 2 3 4 5 6 7)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                                
+export CUDA_VISIBLE_DEVICE="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]},${GPUS[${REORDER[6]}]},${GPUS[${REORDER[7]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]} ${NICS[${REORDER[6]}]} ${NICS[${REORDER[7]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]} ${CPUS[${REORDER[6]}]} ${CPUS[${REORDER[7]}]})
+
 APP="$EXE $ARGS"
-#APP=hostname
-# Determine the local rank on the current server for this MPI thread
-# - Layout so that GPU 0,1,2,3 are associated with CPU threads 0-19 and GPU 4,5,6,7 are with 20-39
-#     - Note this assumes 0-39 are the main threads on the CPUs (not the hyperthreads)
-# - Also associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3
-#      - Note that the order of the case is such that you could run less MPI ranks/GPUs per node and better utilized the IB interfaces
-#      - For instance, when only using 4 tasks per node, we will use all four MLX interfaces with GPUs 0, 2, 4, 6
 
 lrank=$OMPI_COMM_WORLD_LOCAL_RANK
-case ${lrank} in
-[0])
-  export OMPI_MCA_btl_openib_if_include=mlx5_0
-  numactl --physcpubind=2-4 \
-  $APP
-  ;;
-[1])
-  export OMPI_MCA_btl_openib_if_include=mlx5_1
-  numactl --physcpubind=5-8 \
-  $APP
-  ;;
-[2])
-  export OMPI_MCA_btl_openib_if_include=mlx5_2
-  numactl --physcpubind=21-24 \
-  $APP
-  ;;
-[3])
-  export OMPI_MCA_btl_openib_if_include=mlx5_3
-  numactl --physcpubind=25-28 \
-  $APP
-  ;;
-[4])
-  export OMPI_MCA_btl_openib_if_include=mlx5_0
-  numactl --physcpubind=10-13 \
-  $APP
-  ;;
-[5])
-  export OMPI_MCA_btl_openib_if_include=mlx5_1
-  numactl --physcpubind=15-18 \
-  $APP
-  ;;
-[6])
-  export OMPI_MCA_btl_openib_if_include=mlx5_2
-  numactl --physcpubind=30-33 \
-  $APP
-  ;;
-[7])
-  export OMPI_MCA_btl_openib_if_include=mlx5_3
-  numactl --physcpubind=35-38 \
-  $APP
-  ;;
-esac
+
+export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
+numactl --physcpubind=${CPU_REORDER[$lrank]} \
+        $APP
 ```
+In the example above, the `REORDER` variable tells us the order we want the GPUs to map to the local MPI process.  Here we have only used the default ordering, e.g., `REORDER=(0 1 2 3 4 5 6 7)`, which would produce an optimal mapping for a local 1x2x2x2 process topology (e.g., given the NVLink topology of DGX-1, GPU 0 can communicate with GPUs 1, 2 and 4 which are the only GPUs needed for this 3-d topology).  However, if we were running with 1x1x2x4 local process topology (given that the default MPI process topology is `((px*Ny + py)Nz + pz)Nt + pt` then GPU 0 would need to be able to communicate with GPUs 1 and 5, but only has connections to GPUs 0, 2, 3, and 5.**  So this case, we would want to use `REORDER=(0 1 2 3 6 7 4 5)` which would provide the optimal peer-to-peer connectivity matrix.
+
+** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
 
 QUDA does not support GDR on systems where GPUs are on one side of the QPI bus and the NIC is on the other.  For example the following system has one GPU and one NIC on one side but on the other there are three GPUs and no NIC.  This system will only give GDR support for one of the GPUs, but the other three need to route their inter-node traffic through the QPI bus.  Some improvement is possible over the current implementation, e.g., enable QUDA to use a different inter-GPU comms strategy on each GPU, and have the autotuner work this out for itself, but this is not yet in place yet.
 ```
