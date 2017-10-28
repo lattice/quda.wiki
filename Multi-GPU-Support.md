@@ -204,7 +204,7 @@ where run.sh would be as given below
 export QUDA_RESOURCE_PATH=.
 
 # enable GDR support
-#export QUDA_ENABLE_GDR=1
+export QUDA_ENABLE_GDR=1
 
 # exclude GPUs 4 and 5 from GDR since it's across QPI
 export QUDA_ENABLE_GDR_BLACKLIST="4,5"
