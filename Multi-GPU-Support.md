@@ -166,16 +166,78 @@ In the example above, the `REORDER` variable tells us the order we want the GPUs
 
 ** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
 
-QUDA does not support GDR on systems where GPUs are on one side of the QPI bus and the NIC is on the other.  For example the following system has one GPU and one NIC on one side but on the other there are three GPUs and no NIC.  This system will only give GDR support for one of the GPUs, but the other three need to route their inter-node traffic through the QPI bus.  Some improvement is possible over the current implementation, e.g., enable QUDA to use a different inter-GPU comms strategy on each GPU, and have the autotuner work this out for itself, but this is not yet in place yet.
+On asymmetric systems where some GPUs are on one side of the QPI bus and the NIC is on the other, care must be taken since the QPI bus cannot efficiently forward the memory traffic between attached PCIe devices.  For example the following system has four GPUs and a NIC one socket, with two GPUs and not NIC on the other socket.  This system will only give efficient GDR support for the first four GPUs, with the other two needing to stage their inter-node memory traffic explicitly through CPU memory.
 ```
-	GPU0	GPU1	GPU2	GPU3	mlx5_0	CPU Affinity
-GPU0	 X 	PIX	SOC	SOC	PHB	0-9
-GPU1	PIX	 X 	SOC	SOC	PHB	0-9
-GPU2	SOC	SOC	 X 	PHB	SOC	10-19
-GPU3	SOC	SOC	PHB	 X 	SOC	10-19
-mlx5_0	PHB	PHB	SOC	SOC	 X 	
+	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	mlx5_0	CPU Affinity
+GPU0	 X 	PIX	PHB	PHB	SOC	SOC	PHB	0-9
+GPU1	PIX	 X 	PHB	PHB	SOC	SOC	PHB	0-9
+GPU2	PHB	PHB	 X 	PIX	SOC	SOC	PHB	0-9
+GPU3	PHB	PHB	PIX	 X 	SOC	SOC	PHB	0-9
+GPU4	SOC	SOC	SOC	SOC	 X 	PHB	SOC	10-19
+GPU5	SOC	SOC	SOC	SOC	PHB	 X 	SOC	10-19
+mlx5_0	PHB	PHB	PHB	PHB	SOC	SOC	 X 	
 ```
 
+To enable such a setup, the environment variable `QUDA_ENABLE_GDR_BLACKLIST` can be used to exclude a given number of GPUs from using GDR, and instead will fallback to using explicit staging through CPU memory.  The below is an example of how to do this for the above topology using OpenMPI. 
+```
+mpirun
+ -np 48                                                                     # total number of processes
+ -npernode 6                                                                # number of processes per node
+ --bind-to none                                                             # lets the user overrule binding using numactl
+ -hostfile ./hostfile                                                       # list of hosts we want to run on
+ --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
+ --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
+ --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
+ -x EXE="./dslash_test"                                                     # executable
+ -x ARGS="--gridsize 2 2 2 6 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
+ ./run.sh
+```
+where run.sh would be as given below
+```bash
+#!/bin/bash
+
+# QUDA specific-environment variables
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+
+# enable GDR support
+#export QUDA_ENABLE_GDR=1
+
+# exclude GPUs 4 and 5 from GDR since it's across QPI
+export QUDA_ENABLE_GDR_BLACKLIST="4,5"
+
+# this is the list of GPUs we have
+GPUS=(0 1 2 3 4 5)
+
+# This is the list of NICs we should use for each GPU
+NICS=(mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0)
+
+# This is the list of CPU cores we should use for each GPU
+# e.g., 2x10 core CPUs split into 2 threads per process with correct NUMA assignment
+CPUS=(1-2 3-4 5-6 7-8 10-11 15-16)
+
+# Number of physical CPU cores per GPU
+export OMP_NUM_THREADS=2
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)
+REORDER=(0 1 2 3 4 5)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                         
+       
+export CUDA_VISIBLE_DEVICE="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]})
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
+numactl --physcpubind=${CPU_REORDER[$lrank]} \
+        $APP
+
+```
 ## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
 
 There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  However, since it has the lowest latency, QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.
