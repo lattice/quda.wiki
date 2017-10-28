@@ -166,6 +166,8 @@ In the example above, the `REORDER` variable tells us the order we want the GPUs
 
 ** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
 
+### Asymmetric Topologies
+
 On asymmetric systems where some GPUs are on one side of the QPI bus and the NIC is on the other, care must be taken since the QPI bus cannot efficiently forward the memory traffic between attached PCIe devices.  For example the following system has four GPUs and a NIC one socket, with two GPUs and not NIC on the other socket.  This system will only give efficient GDR support for the first four GPUs, with the other two needing to stage their inter-node memory traffic explicitly through CPU memory.
 ```
 	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	mlx5_0	CPU Affinity
