@@ -77,7 +77,7 @@ In the below table we describe each parameter and also note the matching command
 | `QudaMultigridCycleType cycle_type[QUDA_MAX_MG_LEVEL]` | The type of multigrid cycle to perform at each level | Always set to `QUDA_MG_CYCLE_RECURSIVE` (this sets the MG cycles to be a K-cycle which is generally superior to a V-cycle for non-Hermitian systems) | |
 | `QudaBoolean global_reduction[QUDA_MAX_MG_LEVEL]` | Whether to use global reductions or not for the smoother / solver at each level | Experimental, keep set to `QUDA_BOOLEAN_YES` for all levels unless using a Schwarz smoother | |
 | `QudaFieldLocation location[QUDA_MAX_MG_LEVEL]` | Location where each level should be done | Set to `QUDA_CUDA_FIELD_LOCATION` for all levels | N/A |
-| `QudaComputeNullVector compute_null_vector` | Whether to compute the null vectors or reload them | Typically set to `QUDA_COMPUTE_NULL_VECTOR_YES` | `--mg-generate-nullspace <true/false>` |
+| `QudaComputeNullVector compute_null_vector` | Whether to compute the null vectors or reload them (or use the free field vectors, see \* below) | Typically set to `QUDA_COMPUTE_NULL_VECTOR_YES` | `--mg-generate-nullspace <true/false>` |
 | `QudaBoolean generate_all_levels` | Whether to generate on all levels or just on level 0 | Set to `QUDA_BOOLEAN_TRUE` for all levels (required if nvec is changed between levels) | `--mg-generate-all-levels <true/false>` |
 | `double mu_factor[QUDA_MAX_MG_LEVEL]` | Multiplicative factor for the mu parameter | Only applicable for twisted-mass and twisted-clover fermions| `--mg-mu-factor <level factor>` |
 | `QudaBoolean run_verify` | Whether to run the verification checks once set up is complete | Keep set to `QUDA_BOOLEAN_TRUE` unless in final production | `--verify <true/false>` |
@@ -85,6 +85,8 @@ In the below table we describe each parameter and also note the matching command
 | `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | Level suffix appended onto for each level | ` --mg-save-vec file` |
 | `double gflops` | The Gflops rate of the multigrid solver setup | | |
 | `double sec` | The time taken by the multigrid solver setup | | |
+
+\* To have the MG setup generate and use the exact free-field null vectors, set `QudaComputeNullVector compute_null_vector` to `QUDA_COMPUTE_NULL_VECTOR_NO` (equivalently, specify `--mg-generate-nullspace false` for tests on the command line) and `char vec_infile[256]` to the null string (equivalently, do not specify `--mg-load-vec` for tests on the command line). For Wilson-type fermions, this requires setting `int n_vec[QUDA_MAX_MG_LEVEL]` to 6 (equivalently, specify `--mg-nvec <level> 6`) for each refinement level, where the 6 corresponds to 12 spin-color degrees of freedom divided by a chirality factor of 2.
 
 The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  With respect to precision, the general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION` (in addition to setting `QudaMultigridParam::prec_null = QUDA_HALF_PRECISION`).
 
@@ -124,6 +126,7 @@ Common options:
     --prec <double/single/half>               # Precision in GPU
     --prec-sloppy <double/single/half>        # Sloppy precision in GPU
     --prec-precondition <double/single/half>  # Preconditioner precision in GPU
+    --prec-ritz <double/single/half>  # Eigenvector precision in GPU
     --recon <8/9/12/13/18>                    # Link reconstruction type
     --recon-sloppy <8/9/12/13/18>             # Sloppy link reconstruction type
     --recon-precondition <8/9/12/13/18>       # Preconditioner link reconstruction type
@@ -141,6 +144,7 @@ Common options:
     --zgridsize <n>                           # Set grid size in Z dimension (default 1)
     --tgridsize <n>                           # Set grid size in T dimension (default 1)
     --partition <mask>                        # Set the communication topology (X=1, Y=2, Z=4, T=8, and combinations of these)
+    --rank-order <col/row>                    # Set the [t][z][y][x] rank order as either column major (t fastest, default) or row major (x fastest)
     --kernel-pack-t                           # Set T dimension kernel packing to be true (default false)
     --dslash-type <type>                      # Set the dslash type, the following values are valid
                                                   wilson/clover/twisted-mass/twisted-clover/staggered
@@ -155,7 +159,7 @@ Common options:
     --precon-type <mr/ (unspecified)>         # The type of solver to use (default none (=unspecified)).
     --multishift <true/false>                 # Whether to do a multi-shift solver test or not (default false)
     --mass                                    # Mass of Dirac operator (default 0.1)
-    --kappa                                   # Kappa of Dirac operator (default 0.1)
+    --kappa                                   # Kappa of Dirac operator (default 0.12195122... [equiv to mass])
     --mu                                      # Twisted-Mass of Dirac operator (default 0.1)
     --compute-clover                          # Compute the clover field or use random numbers (default false)
     --clover-coeff                            # Clover coefficient (default 1.0)
@@ -173,6 +177,8 @@ Common options:
     --mg-nu-pre  <1-20>                       # The number of pre-smoother applications to do at each multigrid level (default 2)
     --mg-nu-post <1-20>                       # The number of post-smoother applications to do at each multigrid level (default 2)
     --mg-solve-type <level solve>             # The type of solve to do (direct, direct-pc) (default direct-pc) 
+    --mg-solve-location <level cpu/cuda>      # The location where the multigrid solver will run (default cuda)
+    --mg-setup-location <level cpu/cuda>      # The location where the multigrid setup will be computed (default cuda)
     --mg-setup-inv <level inv>                # The inverter to use for the setup of multigrid (default bicgstab)
     --mg-setup-maxiter <level iter>           # The maximum number of solver iterations to use when relaxing on a null space vector (default 500)
     --mg-setup-iters <level iter>             # The number of setup iterations to use for the multigrid (default 1)
@@ -190,11 +196,23 @@ Common options:
     --mg-schwarz-cycle <level cycle>          # The number of Schwarz cycles to apply per smoother application (default=1)
     --mg-block-size <level x y z t>           # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
     --mg-mu-factor <level factor>             # Set the multiplicative factor for the twisted mass mu parameter on each level (default 1)
-    --mg-generate-nullspace <true/false>      # Generate the null-space vector dynamically (default true)
-    --mg-generate-all-levels <true/talse>     # true=generate nul space on all levels, false=generate on level 0 and create other levels from that (default true)
+    --mg-generate-nullspace <true/false>      # Generate the null-space vector dynamically (default true, if set false and mg-load-vec isn't set, creates free-field null vectors)
+    --mg-generate-all-levels <true/talse>     # true=generate null-space on all levels, false=generate on level 0 and create other levels from that (default true)
     --mg-load-vec file                        # Load the vectors "file" for the multigrid_test (requires QIO)
     --mg-save-vec file                        # Save the generated null-space vectors "file" from the multigrid_test (requires QIO)
     --mg-vebosity <level verb>                # The verbosity to use on each level of the multigrid (default summarize)
+    --df-nev <nev>                            # Set number of eigenvectors computed within a single solve cycle (default 8)
+    --df-max-search-dim <dim>                 # Set the size of eigenvector search space (default 64)
+    --df-deflation-grid <n>                   # Set maximum number of cycles needed to compute eigenvectors(default 1)
+    --df-eigcg-max-restarts <n>               # Set how many iterative refinement cycles will be solved with eigCG within a single physical right hand site solve (default 4)
+    --df-tol-restart <tol>                    # Set tolerance for the first restart in the initCG solver(default 5e-5)
+    --df-tol-inc <tol>                        # Set tolerance for the subsequent restarts in the initCG solver  (default 1e-2)
+    --df-max-restart-num <n>                  # Set maximum number of the initCG restarts in the deflation stage (default 3)
+    --df-tol-eigenval <tol>                   # Set maximum eigenvalue residual norm (default 1e-1)
+    --solver-ext-lib-type <eigen/magma>       # Set external library for the solvers  (default Eigen library)
+    --df-ext-lib-type <eigen/magma>           # Set external library for the deflation methods  (default Eigen library)
+    --df-location-ritz <host/cuda>            # Set memory location for the ritz vectors  (default cuda memory location)
+    --df-mem-type-ritz <device/pinned/mapped> # Set memory type for the ritz vectors  (default device memory type)
     --nsrc <n>                                # How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
     --msrc <n>                                # Used for testing non-square block blas routines where nsrc defines the other dimension
     --help                                    # Print out this message
