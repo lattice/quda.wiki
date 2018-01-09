@@ -34,6 +34,8 @@
 
 *[[CodeFest 5]]
 
+*[[CodeFest Jlab January 2018]]
+
 [New Interface Planning](https://github.com/lattice/quda/wiki/New-Interface-Planning)
 
 ## Miscellaneous
