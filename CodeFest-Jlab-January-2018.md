@@ -4,3 +4,4 @@
 * Multi-right-hand sides MG setup for fine and coarse grids (bigger effect on coarse grids)
 * Add support for non-Hermitian chronological prediction
 * Investigate stability of chronological subspace evolution (over refinement issues seen on pure gauge?)
+* Try CG for null-space finding?
