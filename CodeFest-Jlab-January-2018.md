@@ -14,4 +14,4 @@ Memory reduction strategies:
 - run the GCR in half precision?
 
 ~Copy gauge and copy gauge-kernels are not using fine grained parallelization and hence are running very slow.  E.g., 2^4, Nc=24 copy ghost takes 4ms per direction on P100 vs. 10us for the coarse dslash.~
-_Applied fine-grained parallelization, and these kernels are running 10-30us_.
+_Applied fine-grained parallelization, and these kernels are running 10-30us - problem fixed!_
