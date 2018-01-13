@@ -11,3 +11,5 @@ Memory reduction strategies:
 - remove fp32 null-space temporary during prolongator construction
 - use same smoother for pre and post
 - can chrono vectors be in single precision
+
+Copy gauge and copy gauge-kernels are not using fine grained parallelization and hence are running very slow.  E.g., 2^4, Nc=24 copy ghost takes 4ms per direction on P100 vs. 10us for the coarse dslash.
