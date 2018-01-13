@@ -5,3 +5,9 @@
 * Add support for non-Hermitian chronological prediction
 * Investigate stability of chronological subspace evolution (over refinement issues seen on pure gauge?)
 * Try CG for null-space finding?
+
+Memory reduction strategies:
+- thrust memory allocations don't seem to be routed through QUDA's allocators
+- remove fp32 null-space temporary during prolongator construction
+- use same smoother for pre and post
+- can chrono vectors be in single precision
