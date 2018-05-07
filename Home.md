@@ -17,6 +17,7 @@
 * [[Updating the QUDA Interface]]
 * [[Adding new QUDA features]]
 * [[Writing QUDA Kernels]]
+* [[Checking that new QUDA features preserve Dslash behavior]]
 
 ### Resources
 
