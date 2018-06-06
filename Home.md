@@ -9,6 +9,7 @@
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
+* [[ARPACK Driven Eigensolver]]
 * [[Clover]]
 
 ## QUDA Development
