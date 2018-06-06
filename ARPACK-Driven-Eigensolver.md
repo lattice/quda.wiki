@@ -16,9 +16,9 @@ Here is an exhaustive list of the relevant options one can pass to the `arpack_h
 
 * `--arpack-spectrum` is the part of the eigenspectrum requested from ARPACK. There are six possible values each comprising two letters. The first letter {S,L} means the *smallest* and *largest* respectively. The second letter {R,I,M} means *real*, *imaginary*, and *modulus* respectively. If one wanted the eigenvalues with the smallest real values, one would pass SR. If one wanted the the largest modulus, one passes LM, etc.
 
-* `--eig-useNormOp` instructs QUDA to use the `MdagM` operator if true is passed, else `M` is passed. If one also passes `--eig-useDagger true`, then the `MMdag` operator is used.
+* `--eig-useNormOp` instructs QUDA to use the `MdagM` operator if true is passed, else `M` is used. If one also passes `--eig-useDagger true`, then the `MMdag` operator is used.
 
-* `--eig-useDagger` instructs QUDA to use the `Mdag` operator if true is passed, else `M` is passed. If one also passes `--eig-useNormOp true` then the `MMdag` operator is used.
+* `--eig-useDagger` instructs QUDA to use the `Mdag` operator if true is passed, else `M` is used. If one also passes `--eig-useNormOp true` then the `MMdag` operator is used.
 
 
 ### Expermental ARPACK parameters (not guaranteed to give good data) ###
