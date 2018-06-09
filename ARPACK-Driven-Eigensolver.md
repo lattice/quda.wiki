@@ -4,7 +4,7 @@ In order to use ARPACK library to solve eigen-problems in QUDA, one first needs 
 
 Here is an exhaustive list of the relevant options one can pass to the `arpack_host_test` executable. First, the well tested ones:
 
-### Tested ARPACK parameters ###
+### Basic ARPACK parameters ###
 
 * `--eig-nEv` is the number of eigenmodes requested from ARPACK.
 
@@ -21,7 +21,7 @@ Here is an exhaustive list of the relevant options one can pass to the `arpack_h
 * `--eig-useDagger` instructs QUDA to use the `Mdag` operator if true is passed, else `M` is used. If one also passes `--eig-useNormOp true` then the `MMdag` operator is used.
 
 
-### Expermental ARPACK parameters (not guaranteed to give good data) ###
+### Advanced ARPACK parameters (please read the section on polynomial acceleration) ###
 
 * `--eig-usePolyAcc` specifies using Chebyshev polynomial acceleration.
 
@@ -42,7 +42,39 @@ We also have some limited testing available for the multigrid inverter. For exam
 
 * `--mg-use-low-modes` will substitute the low eigenmodes for the null vectors and then run through the inversion with a coarse grid constructed from just the low modes.
 
+# Polynomial Acceleration #
+
+Using Chebyshev polynomials, one can suppress the unwanted part of the requested eigenspectrum, and therefore accelerate convergence of the wanted part. N.B. This only works for symmetric problems in the IRAM solver, so please use the `--eig-useNormOp true` flag when using this option.
+
+The best values one should use for Chebyshev acceleration are the maximum eigenvalue for `--eig-amax` and the smallest *unwanted* eigenvalue for `--eig-amin`. This will suppress the entirety of the *unwanted* spectrum. Naturally, there is no *a priori* way to determine these optimal parameters for Chebyshev acceleration.
+
+Typically, one will have an ensemble of thermalized lattices on which physics is to be done. The spectra of these lattices will not have very large variation in their minima and maxima. Therefore, we recommend the following procedure:
+
+1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. This value + ~5-10% will serve as the `--eig-amax` value.
+
+2. (a) Without using poly acc, compute the smallest `nKv` eigenvalues explicitly. E.g., if you wish to compute `nEv` eigenvalues to do physics, and you use a Krylov subspace size of `nKv`, compute the smallest `nKv` eigenvalues to discern the size of the smallest *unwanted* eigenvalue. This value + ~5-10% will serve as the `--eig-amin` value.
+
+   (b) Alternatively, one can actually use poly acc when trying to find the optimum `--eig-amin` value. Provided you supply a value that is *larger* that the smallest *unwanted* eigenvalue, the algorithm will converge. Therefore, one can use a conservatively large overestimate for `--eig-amin` and the low spectrum will be calculated. However, if your guess of `--eig-amin` is not large enough, the algorithm will fail to converge.
+
+    For guaranteed results, use method (a). If you already have a good idea about the problem spectrum, try (b).
+
+3. Once you have discerned the correct values for `--eig-amin` and `--eig-amax`, you should experiment with the degree of the Chebyshev polynomial. A larger degree polynomial will perform more mat-vec operations in the solver. One must find the optimum balance between number of mat-vec operations, and the ARPACK iteration count to convergence.
+
+To test polynomial acceleration on your build, perform the following quick tests. We use twisted mass here only to ensure positive eigenvalues. The routine will work for any of the available actions in QUDA.
+
+1. Calculate the smallest eigenvalues with no poly acc.
+`./arpack_host_test --sdim 8 --tdim 8 --eig-nEv 48 --eig-nKv 96 --eig-useNormOp true --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --arpack-spectrum SR --solve-type direct`
+Notice the eigenvalues are sorted from lowest to largest. Make a note of the largest eigenvalue. Increase it by ~5-10%. This will be your `--eig-amin` value.
+
+2. Calculate the largest eigenvalues with no poly acc.
+`./arpack_host_test --sdim 8 --tdim 8 --eig-nEv 48 --eig-nKv 96 --eig-useNormOp true --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --arpack-spectrum LR --solve-type direct`
+Notice the eigenvalues are sorted from largest to lowest. Make a note of the largest eigenvalue. Increase it by ~5-10%. This will be your `--eig-amax` value.
+
+3. Calculate the smallest eigenvalues with poly acc. 
+`./arpack_host_test --sdim 8 --tdim 8 --eig-nEv 24 --eig-nKv 48 --eig-useNormOp true --eig-amin <YOUR VALUE HERE> --eig-amax <YOUR VALUE HERE> --eig-polyDeg <YOUR VALUE HERE> --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --arpack-spectrum SR --solve-type direct --eig-usePolyAcc true`
+You should see that the low eigenspectrum is the same as you calculated earlier, but convergence was much faster. Experiment with the `--eig-polyDeg <YOUR VALUE HERE>` parameter until you have an optimum convergence time.
+
+
 # Future Work #
 
 In the near future, a full GPU algorithm will be integrated into QUDA. We will also adjust the way ARPACK is linked so that, when using large machines, OMP parallelism can be employed in ARPACK.
-
