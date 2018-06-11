@@ -54,7 +54,7 @@ Typically, one will have an ensemble of thermalized lattices on which physics is
 
 2. (a) Without using poly acc, compute the smallest `nKv` eigenvalues explicitly. E.g., if you wish to compute `nEv` eigenvalues to do physics, and you use a Krylov subspace size of `nKv`, compute the smallest `nKv` eigenvalues to discern the size of the smallest *unwanted* eigenvalue. This value + ~5-10% will serve as the `--eig-amin` value.
 
-   (b) Alternatively, one can actually use poly acc when trying to find the optimum `--eig-amin` value. Provided you supply a value that is *larger* that the smallest *unwanted* eigenvalue, the algorithm will converge. Therefore, one can use a conservatively large overestimate for `--eig-amin` and the low spectrum will be calculated. However, if your guess of `--eig-amin` is not large enough, the algorithm will fail to converge.
+   (b) Alternatively, one can actually use poly acc when trying to find the optimum `--eig-amin` value. Provided you supply a value that is *larger* that the smallest *unwanted* eigenvalue, the algorithm will converge. Therefore, one can use a conservatively large overestimate for `--eig-amin` and the low spectrum will be calculated. However, if your guess of `--eig-amin` is not large enough, the algorithm will fail to converge. If you supply a non-null value to `--arpack-logfile` then ARPACK will print convergence information every `nEv` iterations after the first `NkV`. As a general rule, the Ritz values should be converging to the complex value of (1.0 , 0.0). If you see large deviations, your `--eig-amin` value is like too small.
 
     For guaranteed results, use method (a). If you already have a good idea about the problem spectrum, try (b).
 
