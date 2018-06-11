@@ -2,7 +2,7 @@ In order to use ARPACK library to solve eigen-problems in QUDA, one first needs 
 
 # arpack_host_test #
 
-Here is an exhaustive list of the relevant options one can pass to the `arpack_host_test` executable. First, the well tested ones:
+Here is an exhaustive list of the relevant options one can pass to the `arpack_host_test` executable:
 
 ### Basic ARPACK parameters ###
 
@@ -20,6 +20,21 @@ Here is an exhaustive list of the relevant options one can pass to the `arpack_h
 
 * `--eig-useDagger` instructs QUDA to use the `Mdag` operator if true is passed, else `M` is used. If one also passes `--eig-useNormOp true` then the `MMdag` operator is used.
 
+* `--eig-computeSVD` instructs QUDA to use the MdagM operator in the eigensolver, and then construct the SVD of M using:
+
+   `MdagM \nu = \sigma^2 \nu`   (1)
+
+   hence 
+
+   `M\nu =\sigma\mu`  (2)
+
+   Singular values are positive semi-definite, so one can unambiguously take the positive square root of `\sigma^2`. Once the right `\nu` vectors have been calculated by the eigensolver, one can use (2) to extract the left `\mu` singular vectors. The lowest `nEv/2` right and left singular vectors will be placed in the `hostEvecs` array in the following fashion:
+
+   `hostEvecs = {Rsv_0, Lsv_0, Rsv_1, Lsv_1, ..., Rsv_(nEv/2-1), Lsv_(nEv/2-1)}`
+
+   and the singular values as:
+
+   `hostEvals = {(\sigma_0, 0.0), (\sigma_0, 0.0), (\sigma_1, 0.0), (\sigma_1, 0.0), ..., (\sigma_(nEv/2-1), 0.0), (\sigma_(nEv/2-1), 0.0)}` 
 
 ### Advanced ARPACK parameters (please read the section on polynomial acceleration) ###
 
