@@ -1,7 +1,7 @@
 ## Heatbath
 
 * [Descriptions](https://github.com/lattice/quda/wiki/Heatbath/#description)
-* [Command line flags](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#command-line-flags)
+* [Command line flags](https://github.com/lattice/quda/wiki/Heatbath/#command-line-flags)
 
 ## Description
 
