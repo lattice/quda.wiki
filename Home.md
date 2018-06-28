@@ -11,6 +11,7 @@
 * [[MILC with QUDA]]
 * [[ARPACK Driven Eigensolver]]
 * [[Clover]]
+* [[Heatbath]]
 
 ## QUDA Development
 
