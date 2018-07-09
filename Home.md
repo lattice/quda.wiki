@@ -12,6 +12,7 @@
 * [[ARPACK Driven Eigensolver]]
 * [[Clover]]
 * [[Heatbath]]
+* [[HISQ Stencil]]
 
 ## QUDA Development
 
