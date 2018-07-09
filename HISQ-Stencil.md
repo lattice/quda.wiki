@@ -34,7 +34,7 @@ The path coefficients for this step are:
 
 We note that, in the CPU part of this unit test, V_\mu and W_\mu are computed separately. 
 
-## Second step: constructing epsilon
+## Second step: constructing the non-relativistic correction
 
 The epsilon correction, if it's non-zero, is constructed with the call:
 
