@@ -62,13 +62,13 @@ In the below table we describe each parameter and also note the matching command
 | `QudaSetupType setup_type` | Null-space type to use in the setup phase | Suggest setting to `QUDA_NULL_VECTOR_SETUP` | `--mg-setup-type <null/test>` |
 | `QudaBoolean pre_orthonormalize` | Pre orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_FALSE` | `--mg-pre-orth <true/false>` |
 | `QudaBoolean post_orthonormalize` | Post orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_TRUE` | `--mg-post-orth <true/false>` |
-| `QudaInverterType coarse_solver[QUDA_MAX_MG_LEVEL]` | The solver that wraps around the coarse grid correction and smoother | Set for all levels except 0.  Use `QUDA_GCR_INVERTER`. | `--mg-coarse-solver <level gcr/etc.>` |
+| `QudaInverterType coarse_solver[QUDA_MAX_MG_LEVEL]` | The solver that wraps around the coarse grid correction and smoother | Set for all levels except 0.  Suggest using `QUDA_GCR_INVERTER` on all intermediate grids and `QUDA_CA_GCR_INVERTER` on the bottom. | `--mg-coarse-solver <level gcr/etc.>` |
 | `double coarse_solver_tol[QUDA_MAX_MG_LEVEL]` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting each level to 0.25 | `--mg-coarse-solver-tol <level gcr/etc.>` |
-| `double coarse_solver_maxiter[QUDA_MAX_MG_LEVEL] ` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting in the range 20-100 | `--mg-coarse-solver-maxiter <level n>` |
-| `QudaInverterType smoother[QUDA_MAX_MG_LEVEL]` | Smoother to use on each level | Set to `QUDA_MR_INVERTER` for each level | `--mg-smoother <level mr/etc.>` |
+| `double coarse_solver_maxiter[QUDA_MAX_MG_LEVEL] ` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting in the range 8-100 | `--mg-coarse-solver-maxiter <level n>` |
+| `QudaInverterType smoother[QUDA_MAX_MG_LEVEL]` | Smoother to use on each level | Set to `QUDA_CA_GCR_INVERTER` for each level | `--mg-smoother <level mr/ca-gcr/etc.>` |
 | `double smoother_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use for the smoother / solver on each level | Suggest setting each level to 0.25 | `--mg-smoother-tol <level resid_tol>` |
-| `int nu_pre[QUDA_MAX_MG_LEVEL]` | Number of pre-smoother applications on each level | Suggest setting to 4 | `--mg-nu-pre  <1-20>` |
-| `int nu_post[QUDA_MAX_MG_LEVEL]` | Number of post-smoother applications on each level | Suggest setting to 4 | `--mg-nu-post <1-20>` |
+| `int nu_pre[QUDA_MAX_MG_LEVEL]` | Number of pre-smoother applications on each level | Suggest setting to 0 | `--mg-nu-pre  <level 1-20>` |
+| `int nu_post[QUDA_MAX_MG_LEVEL]` | Number of post-smoother applications on each level | Suggest setting to 8 | `--mg-nu-post <level 1-20>` |
 | `double omega[QUDA_MAX_MG_LEVEL]` | Over/under relaxation factor for the smoother at each level | Set to 0.8-1.0 | `--mg-omega` |
 | `QudaSchwarzType smoother_schwarz_type[QUDA_MAX_MG_LEVEL]` | Whether to use additive or multiplicative Schwarz preconditioning in the smoother | Experimental, set to `QUDA_INVALID_SCHWARZ` for each level unless you know what you're doing | `--mg-schwarz-type <level false/add/mul>` |
 | `int smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL]` | Number of Schwarz cycles to apply | Experimental, set to 1 for each level | `--mg-schwarz-cycle <level cycle>` |
