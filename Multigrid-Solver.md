@@ -120,7 +120,7 @@ inv_param.reliable_delta = 1e-5;
 The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
 $ ./multigrid_invert_test --help
-Usage: ./multigrid_invert_test [options]
+Usage: tests/multigrid_invert_test [options]
 Common options: 
     --verbosity <silent/summurize/verbose>    # The the verbosity on the top level of QUDA( default summarize)
     --prec <double/single/half>               # Precision in GPU
@@ -151,6 +151,7 @@ Common options:
                                                   /asqtad/domain-wall/domain-wall-4d/mobius/laplace
     --flavor <type>                           # Set the twisted mass flavor type (singlet (default), deg-doublet, nondeg-doublet)
     --load-gauge file                         # Load gauge field "file" for the test (requires QIO)
+    --save-gauge file                         # Save gauge field "file" for the test (requires QIO, heatbath test only)
     --niter <n>                               # The number of iterations to perform (default 10)
     --ngcrkrylov <n>                          # The number of inner iterations to use for GCR, BiCGstab-l (default 10)
     --pipeline <n>                            # The pipeline length for fused operations in GCR, BiCGstab-l (default 0, no pipelining)
@@ -161,6 +162,7 @@ Common options:
     --mass                                    # Mass of Dirac operator (default 0.1)
     --kappa                                   # Kappa of Dirac operator (default 0.12195122... [equiv to mass])
     --mu                                      # Twisted-Mass of Dirac operator (default 0.1)
+    --epsilon-naik                            # Epsilon factor on Naik term (default 0.0, suggested non-zero -0.1)
     --compute-clover                          # Compute the clover field or use random numbers (default false)
     --clover-coeff                            # Clover coefficient (default 1.0)
     --anisotropy                              # Temporal anisotropy factor (default 1.0)
@@ -169,18 +171,21 @@ Common options:
     --solve-type                              # The type of solve to do (direct, direct-pc, normop, normop-pc, normerr, normerr-pc) 
     --tol  <resid_tol>                        # Set L2 residual tolerance
     --tolhq  <resid_hq_tol>                   # Set heavy-quark residual tolerance
+    --reliable-delta <delta>                  # Set reliable update delta factor
     --test                                    # Test method (different for each test)
     --verify <true/false>                     # Verify the GPU results using CPU results (default true)
     --mg-nvec <level nvec>                    # Number of null-space vectors to define the multigrid transfer operator on a given level
     --mg-gpu-prolongate <true/false>          # Whether to do the multigrid transfer operators on the GPU (default false)
     --mg-levels <2+>                          # The number of multigrid levels to do (default 2)
-    --mg-nu-pre  <1-20>                       # The number of pre-smoother applications to do at each multigrid level (default 2)
-    --mg-nu-post <1-20>                       # The number of post-smoother applications to do at each multigrid level (default 2)
-    --mg-solve-type <level solve>             # The type of solve to do (direct, direct-pc) (default direct-pc) 
+    --mg-nu-pre <level 1-20>                  # The number of pre-smoother applications to do at a given multigrid level (default 2)
+    --mg-nu-post <level 1-20>                 # The number of post-smoother applications to do at a given multigrid level (default 2)
+    --mg-coarse-solve-type <level solve>      # The type of solve to do on each level (direct, direct-pc) (default = solve_type)
+    --mg-smoother-solve-type <level solve>    # The type of solve to do in smoother (direct, direct-pc (default) )
     --mg-solve-location <level cpu/cuda>      # The location where the multigrid solver will run (default cuda)
     --mg-setup-location <level cpu/cuda>      # The location where the multigrid setup will be computed (default cuda)
     --mg-setup-inv <level inv>                # The inverter to use for the setup of multigrid (default bicgstab)
     --mg-setup-maxiter <level iter>           # The maximum number of solver iterations to use when relaxing on a null space vector (default 500)
+    --mg-setup-maxiter-refresh <level iter>   # The maximum number of solver iterations to use when refreshing the pre-existing null space vectors (default 100)
     --mg-setup-iters <level iter>             # The number of setup iterations to use for the multigrid (default 1)
     --mg-setup-tol <level tol>                # The tolerance to use for the setup of multigrid (default 5e-6)
     --mg-setup-type <null/test>               # The type of setup to use for the multigrid (default null)
@@ -192,6 +197,7 @@ Common options:
     --mg-coarse-solver-maxiter <level n>      # The coarse solver maxiter for each level (default 100)
     --mg-smoother <level mr/etc.>             # The smoother to use for multigrid (default mr)
     --mg-smoother-tol <level resid_tol>       # The smoother tolerance to use for each multigrid (default 0.25)
+    --mg-smoother-halo-prec                   # The smoother halo precision (applies to all levels - defaults to null_precision)
     --mg-schwarz-type <level false/add/mul>   # Whether to use Schwarz preconditioning (requires MR smoother and GCR setup solver) (default false)
     --mg-schwarz-cycle <level cycle>          # The number of Schwarz cycles to apply per smoother application (default=1)
     --mg-block-size <level x y z t>           # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
@@ -200,7 +206,7 @@ Common options:
     --mg-generate-all-levels <true/talse>     # true=generate null-space on all levels, false=generate on level 0 and create other levels from that (default true)
     --mg-load-vec file                        # Load the vectors "file" for the multigrid_test (requires QIO)
     --mg-save-vec file                        # Save the generated null-space vectors "file" from the multigrid_test (requires QIO)
-    --mg-vebosity <level verb>                # The verbosity to use on each level of the multigrid (default summarize)
+    --mg-verbosity <level verb>                # The verbosity to use on each level of the multigrid (default summarize)
     --df-nev <nev>                            # Set number of eigenvectors computed within a single solve cycle (default 8)
     --df-max-search-dim <dim>                 # Set the size of eigenvector search space (default 64)
     --df-deflation-grid <n>                   # Set maximum number of cycles needed to compute eigenvectors(default 1)
@@ -215,6 +221,12 @@ Common options:
     --df-mem-type-ritz <device/pinned/mapped> # Set memory type for the ritz vectors  (default device memory type)
     --nsrc <n>                                # How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
     --msrc <n>                                # Used for testing non-square block blas routines where nsrc defines the other dimension
+    --heatbath-beta <beta>                    # Beta value used in heatbath test (default 6.2)
+    --heatbath-warmup-steps <n>               # Number of warmup steps in heatbath test (default 10)
+    --heatbath-num-steps <n>                  # Number of measurement steps in heatbath test (default 10)
+    --heatbath-num-hb-per-step <n>            # Number of heatbath hits per heatbath step (default 5)
+    --heatbath-num-or-per-step <n>            # Number of overrelaxation hits per heatbath step (default 5)
+    --heatbath-coldstart <true/false>         # Whether to use a cold or hot start in heatbath test (default false)
     --help                                    # Print out this message
 Note: this program is multi GPU build
 ```
@@ -223,10 +235,11 @@ For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p3
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
-mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
+export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/null"
+export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
+export LEVEL1_PARAM="--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 ca-gcr"
+export LEVEL2_PARAM="--mg-coarse-solver ca-gcr --mg-coarse-solver-maxiter 8"
+mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The first coarse grid will have 4^3x8 geometry per GPU, and the second will have 2^3x4.  The parameters to the different multigrid levels are set in the `LEVEL0_PARAM` and `LEVEL1_PARAM` variables, e.g., number of null-space vectors per level, block size, solver to use in the dynamic setup, and the solver to use as a smoother.  The parameter `--mg-smoother-tol` parameter is the tolerance used for each level of the solver (excluding the fine grid) when a multigrid K-cycle is used (`QudaMultigridParam::cycle_type = QUDA_MG_CYCLE_RECURSIVE`), as well as determining the tolerance of the coarsest grid solve.  
 
@@ -234,10 +247,11 @@ If we want to reuse these same null-space vectors in a subsequent run, and not r
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 6 --mg-nu-post 6 --mg-generate-nullspace false --mg-load-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 mr --mg-smoother-tol 0 0.2"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 mr --mg-smoother-tol 1 0.2"
-mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM
+export MG_PARAM="--mg-levels 3 --mg-generate-nullspace false --mg-load-vec /tmp/null"
+export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
+export LEVEL1_PARAM="--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 ca-gcr"
+export LEVEL2_PARAM="--mg-coarse-solver ca-gcr --mg-coarse-solver-maxiter 8"
+mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
 ### Combining Schwarz Preconditioning with Multigrid
@@ -257,10 +271,10 @@ For example, in the below example we use additive Schwarz as a smoother for the 
 ```
 export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge gauge.conf"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
-export MG_PARAM="--mg-levels 3 --mg-nu-pre 4 --mg-nu-post 4 --mg-generate-nullspace true --mg-save-vec /tmp/null --tolhq 0.25"
-export LEVEL0_PARAM="--mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr --mg-smoother-tol 0 0.25"
-export LEVEL1_PARAM="--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr --mg-smoother-tol 1 0.25"
-export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2 2 --mg-smoother 2 gcr --mg-smoother-tol 2 0.3"
+export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/null"
+export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr"
+export LEVEL1_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr"
+export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2 2 --mg-smoother 2 mr --mg-coarse-solver 2 gcr"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
