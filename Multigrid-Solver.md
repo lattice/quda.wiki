@@ -334,3 +334,4 @@ Possible strategies for further memory reductions
 * Support storing the B vectors in half precision.
 * Merge B and V vectors.  There is redundant information having both of these arrays since V is just the block orthogonalized version of B.  This is complicated by the fact that B is an array of vectors and V is a block packed vector.
 * Use half precision for storing the coarse links.  To do this we'd need to introduce Y and X temporaries to accumulate into and then copy into the low precision fields.  Memory saving here since we loop over direction, so the Y tmp need only be a scalar matrix field. We'd want to form Xinv from X temp before discarding it.
+* We should only need to store the B vectors on a single parity and decompress them when needed (e.g., apply `Dirac::reconstruct()` to them)
