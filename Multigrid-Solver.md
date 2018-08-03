@@ -327,3 +327,9 @@ that, and so on until I have enough vectors."
 * fix the profiling to correctly report the GCR wrapper solver
 * merge the multi-grid/generic ghost zone with the dslash ghost zones - this will enable peer-to-peer for MG
 * look at how BiCGstab works as an outer solver and coarse-grid solver
+
+### Memory reduction strategies
+
+Possible strategies for further memory reductions
+* Merge B and V vectors.  There is redundant information having both of these arrays since V is just the block orthogonalized version of B.  This is complicated by the fact that B is an array of vectors and V is a block packed vector.
+* Use half precision for storing the coarse links.  To do this we'd need to introduce Y and X temporaries to accumulate into and then copy into the low precision fields.  Memory saving here since we loop over direction, so the Y tmp need only be a scalar matrix field.
