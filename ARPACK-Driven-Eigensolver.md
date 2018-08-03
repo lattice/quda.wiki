@@ -86,7 +86,7 @@ Notice the eigenvalues are sorted from lowest to largest. Make a note of the lar
 Notice the eigenvalues are sorted from largest to lowest. Make a note of the largest eigenvalue. Increase it by ~5-10%. This will be your `--eig-amax` value.
 
 3. Calculate the smallest eigenvalues with poly acc. 
-`./arpack_host_test --sdim 8 --tdim 8 --eig-nEv 24 --eig-nKv 48 --eig-useNormOp true --eig-amin <YOUR VALUE HERE> --eig-amax <YOUR VALUE HERE> --eig-polyDeg <YOUR VALUE HERE> --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --arpack-spectrum SR --solve-type direct --eig-usePolyAcc true`
+`./arpack_host_test --sdim 8 --tdim 8 --eig-nEv 24 --eig-nKv 48 --eig-useNormOp true --eig-amin <YOUR VALUE HERE> --eig-amax <YOUR VALUE HERE> --eig-polyDeg 100 --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --arpack-spectrum SR --solve-type direct --eig-usePolyAcc true`
 You should see that the low eigenspectrum is the same as you calculated earlier, but convergence was much faster. Experiment with the `--eig-polyDeg <YOUR VALUE HERE>` parameter until you have an optimum convergence time.
 
 
