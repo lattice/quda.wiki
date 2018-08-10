@@ -2,7 +2,7 @@
 
 To install MVAPICH2-GDR, the easiest thing to do is to grab the rpm and install it in your home directory.
 
-E.g., on x86, with CUDA 9.2 and OFED 4.3 this would be the appropriate rpm
+E.g., on x86, with CUDA 9.2 and OFED 4.3 this would be the appropriate rpm (download links available [here](http://mvapich.cse.ohio-state.edu/downloads))
 ```bash
 wget http://mvapich.cse.ohio-state.edu/download/mvapich/gdr/2.3a/mofed4.3/mvapich2-gdr-mcast.cuda9.2.mofed4.3.gnu4.8.5-2.3a-2.el7.x86_64.rpm
 ```
