@@ -38,4 +38,4 @@ To fix this, the user's `LD_LIBRARY_PATH` should be set to include `${CUDA_HOME}
 
 # GDR Copy
 
-While MVAPICH2 support the GDR Copy library for extremely low latency for small messages, this isn't need for running.  Moreover, since this is only applicable for very small messages, for most LQCD runs, this is needed.  To disable GDR Copy you just need to set the environment variable `export MV2_USE_GPUDIRECT_GDRCOPY=0`.
+While MVAPICH2 supports the [GDR Copy](https://github.com/NVIDIA/gdrcopy) library for extremely low latency for small messages, this isn't actually need for running.  Moreover, since this is only applicable for very small messages, for most LQCD runs, this is likely not needed (perhaps it will be beneficial for multigrid).  If you don't have it installed, you can disable it by setting the environment variable `export MV2_USE_GPUDIRECT_GDRCOPY=0`.
