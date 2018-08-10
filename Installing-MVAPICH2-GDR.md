@@ -35,3 +35,7 @@ Finally, it has been observed on systems that don't automatically include the CU
 hydra_pmi_proxy: error while loading shared libraries: libcudart.so.9.2: cannot open shared object file: No such file or directory
 ```
 To fix this, the user's `LD_LIBRARY_PATH` should be set to include `${CUDA_HOME}lib64` in `.bashrc` to ensure that all remote logins explicitly have this.
+
+# GDR Copy
+
+While MVAPICH2 support the GDR Copy library for extremely low latency for small messages, this isn't need for running.  Moreover, since this is only applicable for very small messages, for most LQCD runs, this is needed.  To disable GDR Copy you just need to set the environment variable `export MV2_USE_GPUDIRECT_GDRCOPY=0`.
