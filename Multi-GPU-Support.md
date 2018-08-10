@@ -134,6 +134,8 @@ export QUDA_RESOURCE_PATH=.
 # enable GDR support                                                                                                                                                                                                                                       
 export QUDA_ENABLE_GDR=1
 
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
 # this is the list of GPUs we have                                                                                                                                                                                                                         
 GPUS=(0 1 2 3 4 5 6 7)
 
@@ -211,6 +213,8 @@ export QUDA_ENABLE_GDR=1
 # exclude GPUs 4 and 5 from GDR since it's across QPI
 export QUDA_ENABLE_GDR_BLACKLIST="4,5"
 
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
 # this is the list of GPUs we have
 GPUS=(0 1 2 3 4 5)
 
@@ -243,11 +247,41 @@ numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
 
 ```
 
-### MVAPICH2-GDR
+### MVAPICH2
 
 For completeness, we give the equivalent scripts from above when using MVAPICH2-GDR with QUDA.  Testing with the latest version of MVAPICH2-GDR (2.3alpha) has shown issues with intra-node communication where either the sender or receiver are GPU pointers, leading to MVAPICH2-GDR seg faulting.  This isn't a performance issue since QUDA's low-level handling of peer-to-peer communication within the node will almost certainly be superior to an MPI's implementation, however, since the Dslash policy tuner by default will test policies that include just handing a GPU pointer to MPI, we need to explicitly disable these policies from being tested.  We can do this by setting the environment variable `QUDA_ENABLE_P2P=7`, which will enable both copy-engine and direct store dslash communication policies but will disable the non-explicit P2P policies.
 
-The equivalent run.sh is shown below.
+The equivalent launch and run scripts for DGX-1 are shown below.  The main difference between OpenMPI and MVAPICH being that the latter relies on environment variables for setting MPI parameters.
+
+```bash
+#!/bin/bash
+
+# MVAPICH environment variables
+
+# Enable CUDA-aware MPI
+export MV2_USE_CUDA=1
+
+# Enable GDR
+export MV2_USE_GPUDIRECT=1
+
+# Set maximum GDR message size 
+export MV2_GPUDIRECT_LIMIT=4194304
+
+# Enable GDRCOPY library (set to 0 if not installed on the system)
+export MV2_USE_GPUDIRECT_GDRCOPY=1
+export MV2_GPUDIRECT_GDRCOPY_LIB=/gpfs/sw/gdrdrv/install/lib64/libgdrapi.so
+
+# Disable MVAPICH's internal affinity setting (since we'll do it manually using numactl)
+export MV2_ENABLE_AFFINITY=0
+export MV2_USE_MCAST=1
+
+export EXE="./dslash_test"                                                     # executable
+export ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000"
+
+mpirun -np 128 -f hostfile ./run.sh
+```
+
+The equivalent run.sh is shown below, with the only difference being the environment variable for binding the NIC.
 
 ```bash
 #!/bin/bash
