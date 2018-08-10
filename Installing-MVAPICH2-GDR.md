@@ -30,7 +30,7 @@ export PATH=${MPI_HOME}/bin:$PATH
 export LD_LIBRARY_PATH=${MPI_HOME}/lib64:$LD_LIBRARY_PATH
 ```
 
-Finally, it has been observed on systems that don't automatically include the CUDA library path automatically in the user's `LD_LIBRARY_PATH`, e.g., on systems with modules, that a shared library link error can occur when trying to use mpirun with multi-node.
+Finally, it has been observed on systems that don't include the CUDA library path automatically in the user's `LD_LIBRARY_PATH`, e.g., on systems with modules, that a shared library link error can occur when trying to use mpirun with multi-node.
 ```bash
 hydra_pmi_proxy: error while loading shared libraries: libcudart.so.9.2: cannot open shared object file: No such file or directory
 ```
