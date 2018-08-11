@@ -275,6 +275,9 @@ export MV2_GPUDIRECT_GDRCOPY_LIB=/gpfs/sw/gdrdrv/install/lib64/libgdrapi.so
 export MV2_ENABLE_AFFINITY=0
 export MV2_USE_MCAST=1
 
+# Where $MPI_HOME should be the path to the MVAPICH installation
+LD_PRELOAD+=:$MPI_HOME/lib64/libmpi.so
+
 export EXE="./dslash_test"                                                     # executable
 export ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000"
 
