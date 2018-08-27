@@ -85,6 +85,14 @@ double act_path_coeff_2[6] = {
 
 We note that the second and third step cannot be (easily) fused into a single step because, in the case of the non-relativistic correction, the one-link term is simply a rescaled W_\mu gauge link, while in the fat link construction, the one-link term is a sum of the one-link, staple, two-link, three-link, and Lepage term.
 
+## Comment on using reconstruct-13 with the long links ##
+
+Reconstruct-13 takes advantage of the fact that the long links live in U(3) = U(1) x SU(3), so it can be compressed as a phase plus recon-12. This still leaves the question of where the factor of `-1.0/24.0` (or, in the case of the non-relativistic correction, `-(1.0+eps_naik)/24.0`) is applied.
+
+These factors are addressed by setting the parameters `tadpole_coeff` and `scale` in the `QudaGaugeParam` structure. For HISQ fermions, set `tadpole_coeff = 1.0` and `scale = -(1.0+eps_naik)/24.0`. When recon-13 is used, the long links are corrected by a factor of `1.0/scale` when they are compressed (because the scale factor is baked into the links that come from the CPU) and then re-applied when applying the HISQ stencil.
+
+As a remark of backwards compatibility, when using bona-fide ASQTAD fermions, `tadpole_coeff` needs to be set to the tadpole coefficient (generally `[plaq]^1/4`, but for historical reasons not always), and `scale` needs to be set to `-1.0/(24.0*tadpole_coeff*tadpole_coeff)`. (Using two factors of `tadpole_coeff` as opposed to three is not a typo; it is a convention of pulling out one factor of the tadpole correction, similar to the convention of pulling out the factor of `1/2` in front of the finite difference.)
+
 ## Comment on the physics of HISQ smearing
 
 A single `fat7` smearing suppresses all O(a^2) taste breaking errors (testament to the one-, staple, two-, and three-link structure), but introduces extra O(a^2) errors unrelated to taste breaking. The addition of the Lepage term cancels these additional O(a^2) errors without reintroducing taste breaking effects. The combination of `fat7` smearing plus the Lepage term is the definition of ASQTAD smearing.
