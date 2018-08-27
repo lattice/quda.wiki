@@ -5,7 +5,7 @@ The discussion here is based on the initial paper on the HISQ discretization, [h
 The sequence of calls is based on tracking through the calls within the function `create_hisq_links_milc` defined in the MILC source code in the file `generic_ks/fermion_links_hisq_load_milc.c`. The calls can be tracked all of the way to two or three calls to the function `computeKSLinkQuda` defined in `interface_quda.cpp` within the QUDA source tree.
 
 There are, broadly, three steps to constructing the HISQ stencil:
-1) Creating the `fat7` smeared links, V_\mu, and unitarizing them, W_\mu. 
+1) Creating the `fat7` smeared links, V_\mu, from the tadpole-improved gauge fields U_\mu, and then unitarizing them, giving W_\mu. 
 2) Creating the non-relativistic epsilon correction if the coefficient `epsilon` is non-zero. If it's zero, this step can be skipped. 
 3) Creating the `fat7` plus Lepage "fat links" X_\mu, and Naik term, out of the W_\mu links. These are added to the epsilon correction if it exists.
 
@@ -17,22 +17,32 @@ The V_\mu and W_\mu links are constructed via the call
 ```
 computeKSLinkQuda(vlink,nullptr,wlink,milc_sitelink,act_path_coeff_1, &qudaGaugeParam);
 ```
-The second argument, which is supplied a `nullptr`, is where a long-link field would go if it were constructed. We note that V_\mu, saved in `vlink`, isn't strictly necessary for any subsequent step in constructing the HISQ stencil (though it is checked as part of the unit test). A point of optimization would be keeping it only on the GPU and deallocating it after unitarizing and copying it into the W field. The unitarized link, W_\mu, is stored in `wlink`. The input gauge field U_\mu is stored in `milc_sitelink`.
+The second argument, which is supplied a `nullptr`, is where a long-link field would go if it were constructed. We note that V_\mu, saved in `vlink`, isn't strictly necessary for any subsequent step in constructing the HISQ stencil (though it is checked as part of the unit test). A point of optimization would be keeping it only on the GPU and deallocating it after unitarizing and copying it into the W field. The unitarized link, W_\mu, is stored in `wlink`. The input gauge field U_\mu (which does _not_ include the tadpole improvement) is stored in `milc_sitelink`.
 
 The path coefficients for this step are:
 
 ```
- double act_path_coeff_1[6] = {
-     ( 1.0/8.0),                 /* one link */
-       0.0,                      /* Naik */
-     (-1.0/8.0)*0.5,             /* simple staple */
-     ( 1.0/8.0)*0.25*0.5,        /* displace link in two directions */
-     (-1.0/8.0)*0.125*(1.0/6.0), /* displace link in three directions */
-       0.0                       /* Lepage term */
- };
+  double u1 = 1.0/tadpole_factor;
+  double u2 = u1*u1;
+  double u4 = u2*u2;
+  double u6 = u4*u2;
+
+  // First path: create V, W links
+  double act_path_coeff_1[6] = {
+       ( 1.0/8.0),                 /* one link */
+    u2*( 0.0),                     /* Naik */
+    u2*(-1.0/8.0)*0.5,             /* simple staple */
+    u4*( 1.0/8.0)*0.25*0.5,        /* displace link in two directions */
+    u6*(-1.0/8.0)*0.125*(1.0/6.0), /* displace link in three directions */
+    u4*( 0.0)                      /* Lepage term */
+  };
 ```
 
-We note that, in the CPU part of this unit test, V_\mu and W_\mu are computed separately. 
+The variable `tadpole_factor` is generally set to `[plaq]^1/4`. In other contexts (including in MILC), this is equivalently referred to as `u0`. 
+
+Please note that the fact that the one link term does not receive a tadpole correction, the simple staple only receives a correction of two tadpole factors despite being built out of three links, etc, is a point of convention. This is similar in spirit to pulling the factor of 2 out of the first derivative in the definition of the staggered operator. As a further comment for HISQ specifically, an extra _global_ factor of the tadpole correction cancels during the unitarization step anyway.
+
+As a last remark, from an implementation standpoint, V_\mu and W_\mu are constructed separately. 
 
 ## Second step: constructing the non-relativistic correction
 
