@@ -1,0 +1,24 @@
+# Timing QUDA Build
+
+## Tools required
+
+* _ninja-build_ Get it either from your Linux distribution (`ninja-build` in Ubuntu) to from https://ninja-build.org
+* _ninjatracing_ script: Get it from https://github.com/nico/ninjatracing
+* Google Chroma for viewing the output
+
+## Steps
+
+* build QUDA with ninja. To do this just get started in a fresh build directory and call
+```
+mkdir build; cd build
+cmake <path-to-quda> -GNinja
+...
+ninja
+```
+This generates a `.ninja.log` file.
+
+* Convert the `.ninja.log` file into Chrome's tracing format:
+```ninjatracing .ninja.log > trace.json```
+
+* Open `trace.json` in Chrome by entering in the address field: `chrome://tracing` and then loading the `trace.json` file using the _Load_ button.
+
