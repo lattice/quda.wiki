@@ -28,6 +28,7 @@
 * [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
 * [[QUDA Release Procedure]]
 * [[QUDA Release Testing]]
+* [[Timing QUDA build]]
 
 
 ### QUDA calls
