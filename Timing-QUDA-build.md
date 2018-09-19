@@ -15,10 +15,11 @@ cmake <path-to-quda> -GNinja
 ...
 ninja
 ```
-This generates a `.ninja.log` file.
 
-* Convert the `.ninja.log` file into Chrome's tracing format:
-```ninjatracing .ninja.log > trace.json```
+* The previous step generated a `.ninja.log` file that needs to be converted into Chrome's tracing format:
+```
+ninjatracing .ninja.log > trace.json
+```
 
 * Open `trace.json` in Chrome by entering in the address field: `chrome://tracing` and then loading the `trace.json` file using the _Load_ button.
 
