@@ -23,3 +23,8 @@ ninjatracing .ninja.log > trace.json
 
 * Open `trace.json` in Chrome by entering in the address field: `chrome://tracing` and then loading the `trace.json` file using the _Load_ button.
 
+### Showing build dependencies
+
+```
+ninja -t deps | grep -v usr
+```
