@@ -34,7 +34,7 @@ Finally, it has been observed on systems that don't include the CUDA library pat
 ```bash
 hydra_pmi_proxy: error while loading shared libraries: libcudart.so.9.2: cannot open shared object file: No such file or directory
 ```
-To fix this, the user's `LD_LIBRARY_PATH` should be set to include `${CUDA_HOME}lib64` in `.bashrc` to ensure that all remote logins explicitly have this.
+To fix this, the user's `LD_LIBRARY_PATH` should be set to include `${CUDA_HOME}/lib64` in `.bashrc` to ensure that all remote logins explicitly have this.
 
 # GDR Copy
 
