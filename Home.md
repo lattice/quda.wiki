@@ -5,6 +5,7 @@
 * [[QUDA Quick Start Guide]]
 * [[Building QUDA with cmake]] _(for QUDA >= 0.8)_
 * [[Multi GPU Support]]
+* [[Installing MVAPICH2 GDR]]
 * [[QUDA Environment Variables]]
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
