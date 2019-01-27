@@ -9,7 +9,7 @@
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
-* [[ARPACK Driven Eigensolver]]
+* [[Quda eigensolver]]
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
