@@ -112,7 +112,65 @@ Experiment with the `nKr`,`nEv` and `nConv` parameters. The author has noted tha
 
 As a final caveat, please be aware that the random lattices used in these tests are near degenerate and do not represent physical problems one will encounter. To be sure of your eigensolver tuning, please use a real example.
 
-# ARPACK interafce #
+## Multigrid inverter + Lanczos
+
+We have some experimental routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. To enable this, pass the parameter
+
+```
+--mg-use-low-modes <true/false>           # Use the low eigenmodes as the null vector subspace (default false)
+```
+
+to the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on th each level, make the Krylov space 1.5*N, and run until N eigenvectors have converged. An example command is given:
+
+```
+./multigrid_invert_test --sdim 16 --tdim 64 \
+			--mass -0.425 \
+			--solve-type direct \
+			--prec single --prec-sloppy single \
+			--prec-precondition single --prec-null single \
+			--mg-levels 2 \
+			--mg-block-size 0 2 2 2 8 \
+			--mg-setup-inv 0 cg \
+			--mg-setup-inv 1 cg \
+			--verify false \
+			--mg-nvec 0 24 \
+			--mg-smoother 0 gcr \
+			--mg-smoother 1 gcr \
+			--mg-coarse-solver 1 gcr \
+			--ngcrkrylov 25 \
+			--niter 300 \
+			--mg-nu-pre 0 0 \
+			--mg-nu-post 0 20 \
+                        --eig-max-restarts 1000 \
+			--eig-check-interval 5 \
+			--eig-spectrum SR \
+			--eig-use-poly-acc true --eig-amin 7e-4 --eig-amax 5.5 \
+			--eig-poly-deg 80 \
+			--eig-tol 5e-5 --eig-use-normop true \
+			--eig-arpack-check false \
+			--eig-compute-svd false \
+			--mg-use-low-modes true \
+```
+
+Some further experimental code can be used to deflate the coarsest grid with either low eigenmodes of the `MdagM` operator, or the low singular vectors of the `M` operator. To enable this on, for example, a 2-level solve using eigenmodes, use the following extra flags:
+
+```
+--mg-deflate-coarsest true
+--mg-nvec 1 24 
+--mg-coarse-solver 1 cg
+```
+
+
+Notice that we specify a number of coarse grid null vectors. We also force the coarsest grid to use `cg` as the so the eigenmodes of the normal operators have an effect. For the SVD, use,
+
+```
+--eig-compute-svd true
+--mg-deflate-coarsest true
+--mg-nvec 1 24 
+--mg-coarse-solver 1 <choice>
+```
+
+## ARPACK interafce ##
 
 In order to use the ARPACK library to solve eigen problems in QUDA, one first needs a working installation of ARPACK, which can be downloaded [here](http://www.caam.rice.edu/software/ARPACK/download.html). If you wish to use multi-GPU QUDA, ensure that both `libparpack.a` and `libarpack.a` are linked to QUDA. This will be requested of you in the `CMake` configuration screen. You must also set the fortran compiler to either gfortran/mpifort for single/multi GPU respectively (This may require a make reconfiguration.) Naturally, your ARPACK build should have used these compilers too. The performance critical step of the mat-vec operation is done on the GPU and the rest of the algorithm is performed on the host. The MPI partitioning of the host arrays is taken care of by ARPACK, and the native structures in QUDA do the same device side.
 
@@ -125,6 +183,6 @@ The ARPACK routines work in exactly the same way as the QUDA eigensolver routine
 
 In ARPACK, the `--eig-type` is always Arnoldi, hence the name ARnoldiPACKage. If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge... 
 
-# Future Work #
+## Future Work ##
 
 We are working on a full Arnoldi implementation for non-symmetric matrices. We will also implement block-solvers which utilise multiple starting guesses (and therefore multiple, mutually orthogonal Krylov search spaces) and exploit GPU parallelism even further.
