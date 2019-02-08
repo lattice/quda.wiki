@@ -57,7 +57,8 @@ QUDA_ENABLE_GDR=1 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_cte
 ```
 
 The message is self explanatory.  Issue is tracked [here](https://github.com/openucx/ucx/issues/3192)
-```cuda_ipc_cache.c:154  UCX Fatal: dest:13105: failed to open ipc mem handle. addr:0x7f5e173a5a00 len:45056 (Element already exists)
+```
+cuda_ipc_cache.c:154  UCX Fatal: dest:13105: failed to open ipc mem handle. addr:0x7f5e173a5a00 len:45056 (Element already exists)
 ```
 
 **Enabling CUDA-aware MPI only for inter-node - mostly works**
@@ -71,25 +72,33 @@ But if we don't explicitly specify the `UCX_TLS` parameters then we get an error
 reloc.c:327  UCX  FATAL could not find address of original cudaHostUnregister(): Unknown error
 ```
 
-**Works**
+**Enable MPI CUDA-awareness, disable QUDA's direct IPC - Immediate crash and burn on first communication**
+
+Here we rely on MPI to handle all intra-node communication, switching off CUDA IPC for QUDA.  This dies on first communication
+```
+QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+```
+where the error given is as follows
+```
+[nvsocal2:12651:0:12651] Caught signal 11 (Segmentation fault: invalid permissions for mapped object at address 0x7f813b3a3c40)
+```
+
+**Enable MPI CUDA-awareness, disable QUDA's direct IPC, disable pointer cache**
+
+Same as above, just disabling the pointer cache.  This works fine.
 ```
 QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy -x UCX_MEMTYPE_CACHE=n tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
 ```
 E.g., if using UCX for CUDA-aware communication, then disable the pointer cache
 
-**Works but warning**
+**Enable MPI CUDA-awareness, disable QUDA's direct IPC, disable UCX cuda_copy**
 
+This suggests that the issue above with the pointer cache is related to the `cuda_copy` communication protocol.
 ```
 QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
 ```
+
+There is an initial error message on first communication, but after that, things seem to complete without issue
+```
 `select.c:406  UCX  ERROR no copy across memory types transport to <no debug data>: Unsupported operation`
-
-**Immediate crash and burn on first communication**
-
-```
-QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
-```
-where the error given is as follows
-```
-[nvsocal2:12651:0:12651] Caught signal 11 (Segmentation fault: invalid permissions for mapped object at address 0x7f813b3a3c40)
 ```
