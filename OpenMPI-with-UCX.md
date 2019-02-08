@@ -22,7 +22,7 @@ Options for mpirun
 
 At present using UCX with QUDA has a conflict since QUDA will open memory handles on the buffers for IPC, which then fails since UCX will try to create its own handles.  The solution for now is to disable CUDA IPC communication for OpenMPI, ~either through UCX by not including the `cuda_ipc` option to `UCX_TLS`~ or through QUDA (e.g., `QUDA_ENABLE_P2P=7`).
 
-### Compiling and running QUDA's unit test for UCX testing
+### Compiling and running QUDA's regression tests to enable UCX testing
 
 ```
 git clone https://github.com/lattice/quda.git
@@ -38,7 +38,7 @@ The main test to use for testing CUDA-aware MPI with QUDA is `dslash_ctest`.  Th
 ```
 mpirun -np 3 tests/dslash_ctest --dim 4 6 8 10 --gridsize 1 1 1 3
 ```
-This will run on 3 GPUs, assigning a local volume of 4x6x8x10 per GPU, on a process grid of size 1x1x1x3.  The multiple of the process grid must match the number of processes passes to mpirun.
+This will run on 3 GPUs, assigning a local volume of 4x6x8x10 per GPU, on a process grid of size 1x1x1x3.  The multiple of the process grid must match the number of processes passes to mpirun.  It will cycle through many different communication patterns, for three different precisions.  For this problem size, it should take a minute or two to run.  All tests should `PASS` and if anything shows `FAIL` that's bad.
 
 ### What works and what doesn't
 
