@@ -42,6 +42,41 @@ This will run on 3 GPUs, assigning a local volume of 4x6x8x10 per GPU, on a proc
 
 ### What works and what doesn't
 
+**Naive running - works**
+
+Just running naively, without opting in to CUDA-aware MPI and letting QUDA handle all intra-node communication just works
+```
+mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+```
+
+**Enabling CUDA-aware MPI - does not work**
+
+Enabling QUDA to use CUDA-aware MPI in its tuning policies (`QUDA_ENABLE_GDR=1`) and using OpenMPI/UCX IPC communication fails.  This is because UCX tries to register the memory handles that QUDA already has.
+```
+QUDA_ENABLE_GDR=1 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+```
+
+The message is self explanatory.  Issue is tracked [here](https://github.com/openucx/ucx/issues/3192)
+```cuda_ipc_cache.c:154  UCX Fatal: dest:13105: failed to open ipc mem handle. addr:0x7f5e173a5a00 len:45056 (Element already exists)
+```
+
+**Enabling CUDA-aware MPI only for inter-node - mostly works**
+
+We can prevent prevent QUDA from using CUDA-aware MPI for intra-node communication with the env arg `QUDA_ENABLE_P2P=7`.  When used with `QUDA_ENABLE_GDR=1` this would allow the use of RDMA between nodes, but direct CUDA IPC within the node.  This works,
+```
+QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=7 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+```
+But if we don't explicitly specify the `UCX_TLS` parameters then we get an error message in `MPI_Finalize`:
+```
+reloc.c:327  UCX  FATAL could not find address of original cudaHostUnregister(): Unknown error
+```
+
+**Works**
+```
+QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy -x UCX_MEMTYPE_CACHE=n tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+```
+E.g., if using UCX for CUDA-aware communication, then disable the pointer cache
+
 **Works but warning**
 
 ```
@@ -54,4 +89,7 @@ QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc tests/ds
 ```
 QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=0 mpirun -np 3 -x UCX_TLS=sm,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
 ```
+where the error given is as follows
+```
 [nvsocal2:12651:0:12651] Caught signal 11 (Segmentation fault: invalid permissions for mapped object at address 0x7f813b3a3c40)
+```
