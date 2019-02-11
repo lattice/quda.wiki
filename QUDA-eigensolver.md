@@ -104,7 +104,7 @@ Notice that the solver gets stuck at around 19 locked (converged) eigenvectors. 
 
 1. Increase the minimum polynomial value to `--eig-amin 1.5`. You will see that again the eigensolver is stuck.
 2. Increase the polynomial degree to `--eig-poly-deg 120`, keeping `--eig-amin 1.5`. You will see that this time the solver converged in around 60 restart iterations.
-3. The above indicates that the problem was not an ill sized `--eig-amin 1.5`, but too small a polynomial degree. confirm this by using the original `--eig-amin 1.5` but the larger value `--eig-poly-deg 120`.
+3. The above indicates that the problem was not an ill sized `--eig-amin 1.5`, but too small a polynomial degree. confirm this by using the original `--eig-amin 1.0` with the larger value `--eig-poly-deg 120`.
 
 When you have done that, experiment further with `--eig-poly-deg` and `--eig-amin`. You may need to use a larger lattice to see significant changes in convergence time with this parameter. As a general rule, if you feel that `--eig-amin` is a reasonable size, but you still fail to see the solver converge, this typically means you need a larger polynomial degree.
 
