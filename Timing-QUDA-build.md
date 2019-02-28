@@ -4,7 +4,7 @@
 
 * _ninja-build_ Get it either from your Linux distribution (`ninja-build` in Ubuntu) to from https://ninja-build.org
 * _ninjatracing_ script: Get it from https://github.com/nico/ninjatracing
-* Google Chroma for viewing the output
+* Google Chrome for viewing the output
 
 ## Steps
 
