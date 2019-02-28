@@ -2,13 +2,13 @@
 
 ## Tools required
 
-* _ninja-build_ Get it either from your Linux distribution (`ninja-build` in Ubuntu) to from https://ninja-build.org
+* _ninja-build_ Get it either from your Linux distribution (`ninja-build` in Ubuntu) or from https://ninja-build.org
 * _ninjatracing_ script: Get it from https://github.com/nico/ninjatracing
 * Google Chrome for viewing the output
 
 ## Steps
 
-* build QUDA with ninja. To do this just get started in a fresh build directory and call
+* build QUDA with ninja (the `-GNinja` is crucial here). To do this just get started in a fresh build directory and call
 ```
 mkdir build; cd build
 cmake <path-to-quda> -GNinja
