@@ -36,7 +36,7 @@ git diff  develop...feature/format-me ':(exclude)tests/googletest/*' ':(exclude)
 
 To apply `clang-format` to these changes use
 ```
-git diff -U0  --no-color  develop...feature/dwf-rewrite ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' | clang-format-diff.py -i -p1
+git diff -U0  --no-color  develop...feature/format-me ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' | clang-format-diff.py -i -p1
 ```
 
 ## Applying clang-format to selected regions of your code
