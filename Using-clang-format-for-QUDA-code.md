@@ -42,6 +42,6 @@ git diff -U0  --no-color  develop...feature/format-me ':(exclude)tests/googletes
 
 ## Applying clang-format to selected regions of your code
 
-For this it is recommended to reply on `clang-format` support in your editor. Check https://clang.llvm.org/docs/ClangFormat.html for some editors or search for clang-format integration for you preferred editor on the web.
+For this it is recommended to rely on `clang-format` support in your editor. Check https://clang.llvm.org/docs/ClangFormat.html for some editors or search for clang-format integration for you preferred editor on the web.
 
 Feel free to add your configuration and the tools you use here to help others.
