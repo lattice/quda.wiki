@@ -14,6 +14,8 @@ Applying `clang-format` globally will introduce a lot of changes that may result
 
 We therefore **only apply clang-format to lines of code that have been changed anyway** or to parts of code where most lines have changed, e.g. you have reimplemented a function and only the header and a few lines of the original code have not been touched.
 
+_For the future we might look into using [`git-clang-format`](https://github.com/llvm-mirror/clang/blob/master/tools/clang-format/git-clang-format) for this_
+
 ### Applying it to lines changes in a pull request
 For reformatting only a diff you can use [`clang-format-diff.py`](https://github.com/llvm/llvm-project/blob/master/clang/tools/clang-format/clang-format-diff.py). Note that by default it does not touch CUDA-files, i.e. `.cu` and `.cuh` files. 
 
