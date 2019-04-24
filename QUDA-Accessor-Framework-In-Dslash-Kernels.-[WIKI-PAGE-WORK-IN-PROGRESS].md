@@ -1,6 +1,6 @@
 # QUDA's Dslash implementation and structure.
 
-All of QUDA's Dslash kernels are derived from a highly abstracted base class defined in `include/dslash.h`. This base class handles how each of the interior and exterior kernels are constructed at compile time, and also handles launching those kernels at run time, i.e., there is one `launch` function sin the base class that every Dslash type calls. The specifics of each Dslash operator are defined in the file `lib/dslash4_DSLASH_TYPE.cu` where `DSLASH_TYPE` can be any of the types currently offered in QUDA. We enumerate them here as they appear in the library for clarity:
+All of QUDA's Dslash kernels are derived from a highly abstracted base class defined in `include/dslash.h`. This base class handles how each of the interior and exterior kernels are constructed at compile time, and also handles launching those kernels at run time, i.e., there is one `launch` function in the base class that every Dslash type calls. The specifics of each Dslash operator are defined in the file `lib/dslash4_DSLASH_TYPE.cu` where `DSLASH_TYPE` can be any of the types currently offered in QUDA. We enumerate them here as they appear in the library for clarity:
 
 * wilson
 * wilson_clover
