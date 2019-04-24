@@ -1,0 +1,46 @@
+# QUDA Code Style
+
+Since April 2019 we use [clang-format](https://clang.llvm.org/docs/ClangFormat.html) to enforce some coding styles.
+
+
+## Style
+
+The file [`.clang-format`](https://github.com/lattice/quda/blob/develop/.clang-format) defines our style. Please check this file together with t
+
+
+## Applying clang-format 
+
+Applying `clang-format` globally will introduce a lot of changes that may result in merge conflicts and render diffs quite useless. 
+
+We therefore **only apply clang-format to lines of code that have been changed anyway** or to parts of code where most lines have changed, e.g. you have reimplemented a function and only the header and a few lines of the original code have not been touched.
+
+### Applying it to lines changes in a pull request
+For reformatting only a diff you can use [`clang-format-diff.py`](https://github.com/llvm/llvm-project/blob/master/clang/tools/clang-format/clang-format-diff.py). Note that by default it does not touch CUDA-files, i.e. `.cu` and `.cuh` files. 
+
+Hence it is convenient to create a hacked version that changes the part of the code
+```python
+  parser.add_argument('-iregex', metavar='PATTERN', default=
+                      r'.*\.(cpp|cc|c\+\+|cxx|c|cl|h|hpp|m|mm|inc|js|ts|proto'
+                      r'|protodevel|java)',
+                      help='custom pattern selecting file paths to reformat '
+                      '(case insensitive, overridden by -regex)')
+```
+
+to include `cu` and `cuh` in the list of files extensions.
+
+Then if you have a pull ready for review in your branch named `feature/format-me` for merge into `develop` you can get a diff of your changes by:
+
+```
+git diff  develop...feature/format-me ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' 
+```
+
+To apply `clang-format` to these changes use
+```
+git diff -U0  --no-color  develop...feature/dwf-rewrite ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' | clang-format-diff.py -i -p1
+```
+
+## Applying clang-format to selected regions of your code
+
+For this it is recommended to reply on `clang-format` support in your editor. Check https://clang.llvm.org/docs/ClangFormat.html for some editors or search for clang-format integration for you preferred editor on the web.
+
+Feel free to add your configuration and the tools you use here to help others.
