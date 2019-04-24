@@ -33,6 +33,7 @@ Then if you have a pull ready for review in your branch named `feature/format-me
 ```
 git diff  develop...feature/format-me ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' 
 ```
+**Note:** The diff is done locally, so make sure your local version of `develop` is up-to date with the one on GitHub.
 
 To apply `clang-format` to these changes use
 ```
