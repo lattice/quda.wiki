@@ -33,4 +33,16 @@ We start at the file `dirac_wilson.cpp` and the function
 ```c++
 void DiracWilson::Dslash(...)
 ```
-from which all calls to the Wilson dslash are initiated. A kernel call to `ApplyWilson` initiates the GPU kernel a
+from which all calls to the Wilson dslash are initiated. A kernel call to `ApplyWilson` initiates the GPU kernel in `lib/dslash4_wilson.cu`. Aside from some perfunctory internal checks, this function calls the `instantiate` function defined in the base `dslash` class:
+
+```c++
+instantiate<WilsonApply, WilsonReconstruct>(out, in, U, a, x, parity, dagger, comm_override, profile);
+```
+
+Notice that this function is defined in the `dslash.h` file only and takes `WilsonApply` as a template parameter. This is the first call to a cascade of `instantiate` templates defined in `dslash.h`, which are essentially hidden from both the user, and a developer creating a new fermion operator. We shall return to the details of this template later. For now, it is sufficient to note that after this call to `instantiate`, scope switches to the `WilsonApply` function.
+
+
+
+
+
+
