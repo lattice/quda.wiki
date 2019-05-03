@@ -5,7 +5,7 @@ Since April 2019 we use [clang-format](https://clang.llvm.org/docs/ClangFormat.h
 
 ## Style
 
-The file [`.clang-format`](https://github.com/lattice/quda/blob/develop/.clang-format) defines our style. Please check this file together with t
+The file [`.clang-format`](https://github.com/lattice/quda/blob/develop/.clang-format) defines our style. Please check this file together with the [documentation of the options](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) if you want to know more. 
 
 
 ## Applying clang-format 
