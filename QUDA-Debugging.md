@@ -6,7 +6,7 @@ Due to conflicts with running the CUDA driver with address sanitizer, it is nece
 
 To run with maximum checking enabled use 
 ```
-ADA_OPTIONS=protect_shadow_gap=0,strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1
+ASAN_OPTIONS=protect_shadow_gap=0,strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1
 ```
 
 The use of these run-time sanitizers has been critical in finding bugs in QUDA, and should be complimentary to running with `valgrind`.
