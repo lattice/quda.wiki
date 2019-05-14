@@ -28,8 +28,14 @@ Hence it is convenient to create a hacked version that changes the part of the c
                       '(case insensitive, overridden by -regex)')
 ```
 
-to include `cu` and `cuh` in the list of files extensions.
-
+to include `cu` and `cuh` in the list of files extensions:
+```python
+  parser.add_argument('-iregex', metavar='PATTERN', default=
+                      r'.*\.(cpp|cc|c\+\+|cxx|c|cl|h|hpp|m|mm|inc|js|ts|proto'
+                      r'|protodevel|java|cu|cuh)',
+                      help='custom pattern selecting file paths to reformat '
+                      '(case insensitive, overridden by -regex)')
+```
 Then if you have a pull ready for review in your branch named `feature/format-me` for merge into `develop` you can get a diff of your changes by:
 
 ```
