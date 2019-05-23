@@ -131,6 +131,8 @@ You will see that command 2 had the fastest wall clock, but command 3 had the fe
 
 As a final caveat, please be aware that the random lattices used in these tests are near degenerate and do not represent physical problems one will encounter. To be sure of your eigensolver tuning, please use a real example.
 
+One can see the solver in action when it is used in the [multigrid+lanczos solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#multigrid-inverter--lanczos)
+
 ## ARPACK interafce ##
 
 In order to use the ARPACK library to solve eigen problems in QUDA, one first needs a working installation of ARPACK, which can be downloaded [here](http://www.caam.rice.edu/software/ARPACK/download.html). If you wish to use multi-GPU QUDA, ensure that both `libparpack.a` and `libarpack.a` are linked to QUDA. This will be requested of you in the `CMake` configuration screen. You must also set the fortran compiler to either gfortran/mpifort for single/multi GPU respectively (This may require a make reconfiguration.) Naturally, your ARPACK build should have used these compilers too. The performance critical step of the mat-vec operation is done on the GPU and the rest of the algorithm is performed on the host. The MPI partitioning of the host arrays is taken care of by ARPACK, and the native structures in QUDA do the same device side.
