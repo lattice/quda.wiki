@@ -114,13 +114,15 @@ As a final caveat, please be aware that the random lattices used in these tests 
 
 ## Multigrid inverter + Lanczos
 
-We have some experimental routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. To enable this, pass the parameter
+We have some routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. One can also deflate the coarse grid solve using a few eigenpairs. To enable this, use the parameters:
 
 ```
 --mg-use-low-modes <true/false>           # Use the low eigenmodes as the null vector subspace (default false)
+--mg-deflate-coarsest <true/false>        # Run the eigensolver on the coarsest grid to deflate low modes (default false)
+
 ```
 
-to the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on th each level, make the Krylov space 1.5*N, and run until N eigenvectors have converged. An example command is given:
+on the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. An example command is given:
 
 ```
 ./multigrid_invert_test --sdim 16 --tdim 64 \
@@ -150,25 +152,6 @@ to the multigrid invert test routine. At the moment, the eigensolver will detect
 			--eig-arpack-check false \
 			--eig-compute-svd false \
 			--mg-use-low-modes true \
-```
-
-Some further experimental code can be used to deflate the coarsest grid with either low eigenmodes of the `MdagM` operator, or the low singular vectors of the `M` operator. To enable this on, for example, a 2-level solve using eigenmodes, use the following extra flags:
-
-```
---mg-deflate-coarsest true
---mg-nvec 1 24 
---mg-coarse-solver 1 cg
-```
-
-
-Notice that we specify a number of coarse grid null vectors. We also force the coarsest grid to use `cg` as the so the eigenmodes of the normal operators have an effect. For the SVD, use,
-
-```
---eig-compute-svd true
---mg-deflate-coarsest true
---mg-nvec 1 24 
---mg-coarse-solver 1 <choice>
-```
 
 ## ARPACK interafce ##
 
