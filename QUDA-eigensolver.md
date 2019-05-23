@@ -22,6 +22,8 @@ QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an ex
 --eig-arpack-check <true/false>           # Cross check the device data against ARPACK (requires ARPACK, default false)
 ```
 
+Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `MdagM`. If you want the left eigenvectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get nEv/2 right and left singular vectors.
+
 ## Polynomial Acceleration ##
 
 Without getting into the gritty details, e.g. [Sorensen and Yang](https://pdfs.semanticscholar.org/9e49/933bd4772af7e692ebc5c7f165e3351a57b9.pdf) or [Saad et al.](http://evecharynski.com/edf.papers/XiLiVeYangSaad_SISC_2016_spectr_slicing.pdf) the Chebyshev polynomial is used to suppress the unwanted components of the starting vector by projecting them to zero, and project the wanted part of the spectrum to the interval [0,1]. In an ideal sense, where the degree of the polynomial tends to infinity, the smallest eigenvalue will be mapped to just less than 1, and subsequent eigenvalues are mapped to values which become increasingly less than one. We show here, for clarity, typical output from a problem using Chebyshev acceleration. It is from a 16^3 * 64 anisotropic(2.38) wilson lattice of bare mass -0.4083:
@@ -186,6 +188,11 @@ As well as an exhaustive run-down of the options:
 --mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calculated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
 --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
 ```
+
+There are some subtle points worth noting when using multigrid with and eigensolver:
+1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by cranking it up.
+2. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we now require the coarse grid solver to do the bulk of the solving, and we can assist it with deflation so it handles it very well.
+3. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value for `amax` and the solver is robust enough to have leeway on `amin` so 0.1 is OK
 
 ## ARPACK interafce ##
 
