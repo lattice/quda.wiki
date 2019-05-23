@@ -105,7 +105,9 @@ EigValue[0000]: (+3.4324538833125655e+00, -1.0615358655876489e-10) residual 9.73
 ./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 You should see that the solver converged with the following output:
-`TRLM computed the requested 24 vectors in 10 restart steps and 252 OP*x operations.`
+```
+TRLM computed the requested 24 vectors in 10 restart steps and 252 OP*x operations.
+```
 
 3. Once you have discerned working values for `--eig-amin` and `--eig-amax`, you should experiment with the degree of the Chebyshev polynomial, and the value of `amin`. A larger degree polynomial will perform more mat-vec operations in the solver, which can lead to fewer restarts to solution, but will cost more compute time. One must find the optimum balance between number of mat-vec operations, and the restart count to convergence.
 Try the following three commands. See which one is fastest.
