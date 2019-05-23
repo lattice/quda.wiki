@@ -127,53 +127,30 @@ We have some routines that use the eigenvectors of the normal operator `MdagM` a
 on the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. An example command is given:
 
 ```
-mpirun -np 4 ./multigrid_invert_test --sdim 32 --tdim 16 \
-       --tgridsize 4 \
-       --load-gauge /ccs/proj/lgt104/howarth/conf.2960 \
-       --dslash-type twisted-clover \
-       --kappa 0.13730 \
-       --mu 0.003 \
-       --clover-coeff 0.2073079 \
-       --solve-type direct-pc \
-       --prec double --prec-sloppy single \
-       --prec-precondition half --prec-null half \
-       --ngcrkrylov 50 \
-       --niter 5000 \
-       --verify false \
-       --mg-levels 3 \
-       --mg-block-size 0 2 2 2 4 \
-       --mg-block-size 1 2 2 2 2 \
-       --mg-nvec 0 24 \
-       --mg-nvec 1 24 \
-       --mg-nvec 2 24 \
-       --mg-smoother 0 ca-gcr \
-       --mg-smoother 1 ca-gcr \
-       --mg-coarse-solver 2 ${MGCS} \
-       --mg-coarse-solver-maxiter 2 100 \
-       --mg-coarse-solver-tol 2 0.001 \
-       --mg-nu-pre 0 0 --mg-nu-pre 1 0 \
-       --mg-nu-post 1 8 --mg-nu-post 1 8 \
-       --mg-eig-type 0 trlm \
-       --mg-eig-type 1 trlm \
-       --mg-eig-type 2 trlm \
-       --mg-eig-tol 0 2e-3 \
-       --mg-eig-tol 1 2e-3 \
-       --mg-eig-tol 2 2e-3 
-       --mg-eig-poly-deg 0 75 \
-       --mg-eig-poly-deg 1 75 \
-       --mg-eig-poly-deg 2 75 \
-       --mg-eig-amin 0 0.1 \
-       --mg-eig-amin 1 0.1 \
-       --mg-eig-amin 2 0.1 \
-       --mg-eig-amax 0 10.0 \
-       --mg-eig-amax 1 10.0 \
-       --mg-eig-amax 2 10.0 \
-       --mg-eig-check-interval 0 1 \
-       --mg-eig-check-interval 1 1 \
-       --mg-eig-check-interval 2 1 \
-       --mg-use-low-modes ${MGLM} \
-       --mg-deflate-coarsest ${MGDC} \
-       --mg-low-mode-check false"
+./multigrid_invert_test --sdim 16 
+                        --tdim 32 
+                        --mass -0.1 
+                        --tol 1e-10 
+                        --solve-type direct-pc 
+                        --prec double --prec-sloppy single --prec-precondition half --prec-null half 
+                        --ngcrkrylov 50 
+                        --niter 5000 
+                        --verify false 
+                        --mg-levels 3 
+                        --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 
+                        --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 
+                        --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr 
+                        --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 
+                        --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 
+                        --mg-eig-type 0 trlm --mg-eig-type 1 trlm --mg-eig-type 2 trlm 
+                        --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 
+                        --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 
+                        --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 
+                        --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 
+                        --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 
+                        --mg-use-low-modes true 
+                        --mg-deflate-coarsest true 
+                        --mg-low-mode-check false
 ```
 
 As well as an exhaustive run-down of the options:
