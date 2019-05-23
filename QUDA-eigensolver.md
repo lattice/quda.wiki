@@ -6,8 +6,8 @@ QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an ex
 --eig-nEv <n>                             # The size of eigenvector search space in the eigensolver
 --eig-nKr <n>                             # The size of the Krylov subspace to use in the eigensolver
 --eig-nConv <n>                           # The number of converged eigenvalues requested
---eig-check-interval <n>                  # Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
---eig-max-restarts <n>                    # Perform n iterations of the restart in the IRAM/IRLM eigensolver
+--eig-check-interval <n>                  # Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver. TRLM checks every iteration.
+--eig-max-restarts <n>                    # Perform n iterations of the restart in the eigensolver
 --eig-tol <tol>                           # The tolerance to use in the eigensolver
 --eig-use-poly-acc <true/false>           # Use Chebyshev polynomial acceleration in the eigensolver
 --eig-poly-deg <n>                        # Set the degree of the Chebyshev polynomial acceleration in the eigensolver
