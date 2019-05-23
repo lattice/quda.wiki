@@ -125,33 +125,67 @@ We have some routines that use the eigenvectors of the normal operator `MdagM` a
 on the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. An example command is given:
 
 ```
-./multigrid_invert_test --sdim 16 --tdim 64 \
-			--mass -0.425 \
-			--solve-type direct \
-			--prec single --prec-sloppy single \
-			--prec-precondition single --prec-null single \
-			--mg-levels 2 \
-			--mg-block-size 0 2 2 2 8 \
-			--mg-setup-inv 0 cg \
-			--mg-setup-inv 1 cg \
-			--verify false \
-			--mg-nvec 0 24 \
-			--mg-smoother 0 gcr \
-			--mg-smoother 1 gcr \
-			--mg-coarse-solver 1 gcr \
-			--ngcrkrylov 25 \
-			--niter 300 \
-			--mg-nu-pre 0 0 \
-			--mg-nu-post 0 20 \
-                        --eig-max-restarts 1000 \
-			--eig-check-interval 5 \
-			--eig-spectrum SR \
-			--eig-use-poly-acc true --eig-amin 7e-4 --eig-amax 5.5 \
-			--eig-poly-deg 80 \
-			--eig-tol 5e-5 --eig-use-normop true \
-			--eig-arpack-check false \
-			--eig-compute-svd false \
-			--mg-use-low-modes true \
+mpirun -np 4 ./multigrid_invert_test --sdim 32 --tdim 16 \
+       --tgridsize 4 \
+       --load-gauge /ccs/proj/lgt104/howarth/conf.2960 \
+       --dslash-type twisted-clover \
+       --kappa 0.13730 \
+       --mu 0.003 \
+       --clover-coeff 0.2073079 \
+       --solve-type direct-pc \
+       --prec double --prec-sloppy single \
+       --prec-precondition half --prec-null half \
+       --ngcrkrylov 50 \
+       --niter 5000 \
+       --verify false \
+       --mg-levels 3 \
+       --mg-block-size 0 2 2 2 4 \
+       --mg-block-size 1 2 2 2 2 \
+       --mg-nvec 0 24 \
+       --mg-nvec 1 24 \
+       --mg-nvec 2 24 \
+       --mg-smoother 0 ca-gcr \
+       --mg-smoother 1 ca-gcr \
+       --mg-coarse-solver 2 ${MGCS} \
+       --mg-coarse-solver-maxiter 2 100 \
+       --mg-coarse-solver-tol 2 0.001 \
+       --mg-nu-pre 0 0 --mg-nu-pre 1 0 \
+       --mg-nu-post 1 8 --mg-nu-post 1 8 \
+       --mg-eig-type 0 trlm \
+       --mg-eig-type 1 trlm \
+       --mg-eig-type 2 trlm \
+       --mg-eig-tol 0 2e-3 \
+       --mg-eig-tol 1 2e-3 \
+       --mg-eig-tol 2 2e-3 
+       --mg-eig-poly-deg 0 20 \
+       --mg-eig-poly-deg 1 20 \
+       --mg-eig-poly-deg 2 20 \
+       --mg-eig-amin 0 0.1 \
+       --mg-eig-amin 1 0.1 \
+       --mg-eig-amin 2 0.1 \
+       --mg-eig-amax 0 10.0 \
+       --mg-eig-amax 1 10.0 \
+       --mg-eig-amax 2 10.0 \
+       --mg-eig-check-interval 0 1 \
+       --mg-eig-check-interval 1 1 \
+       --mg-eig-check-interval 2 1 \
+       --mg-use-low-modes ${MGLM} \
+       --mg-deflate-coarsest ${MGDC} \
+       --mg-low-mode-check false"
+```
+
+As well as an exhaustive run-down of the options:
+```
+--mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration in eigensolver. TRLM checks every restart by default.
+--mg-eig-max-restarts <level> <n>                 # Perform n iterations of the restart in the eigensolver
+--mg-eig-tol <level> <tol>                        # The tolerance to use in the eigensolver
+--mg-eig-use-poly-acc <level> <true/false>        # Use Chebyshev polynomial acceleration in the eigensolver
+--mg-eig-poly-deg <level> <n>                     # Set the degree of the Chebyshev polynomial acceleration in the eigensolver. This is the number of mat-vec operations to perform.
+--mg-eig-amin <level> <Float>                     # The minimum in the polynomial acceleration
+--mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration
+--mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calculated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
+--mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
+```
 
 ## ARPACK interafce ##
 
