@@ -159,9 +159,9 @@ mpirun -np 4 ./multigrid_invert_test --sdim 32 --tdim 16 \
        --mg-eig-tol 0 2e-3 \
        --mg-eig-tol 1 2e-3 \
        --mg-eig-tol 2 2e-3 
-       --mg-eig-poly-deg 0 20 \
-       --mg-eig-poly-deg 1 20 \
-       --mg-eig-poly-deg 2 20 \
+       --mg-eig-poly-deg 0 75 \
+       --mg-eig-poly-deg 1 75 \
+       --mg-eig-poly-deg 2 75 \
        --mg-eig-amin 0 0.1 \
        --mg-eig-amin 1 0.1 \
        --mg-eig-amin 2 0.1 \
