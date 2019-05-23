@@ -89,28 +89,43 @@ The value of `--eig-amin` is slightly trickier. It needs to be small enough to s
 
 We give here a procedure with a worked example to illustrate the above in a more algorithmic fashion.
 
-1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. Increase his value by ~5-10%. It will serve as the `--eig-amax` value.
-
-
-2. Use a conservatively large overestimate for `--eig-amin` and the low spectrum will be calculated. Decrease `--eig-amin` making note of the wall clock time to convergence. If your guess of `--eig-amin` is too small, the algorithm will fail to converge and no new eigenvectors will be locked. 
-
-3. Once you have discerned the correct values for `--eig-amin` and `--eig-amax`, you should experiment with the degree of the Chebyshev polynomial. A larger degree polynomial will perform more mat-vec operations in the solver. One must find the optimum balance between number of mat-vec operations, and the IRLM iteration count to convergence.
-
 ### Chebyshev acceleration: a worked example ###
 
-To test polynomial acceleration on your build, perform the following quick tests. We use twisted mass here only to ensure positive eigenvalues. The routine will work for any of the available actions in QUDA. Execute the following:
+1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. Increase his value by ~5-10%. It will serve as the `--eig-amax` value. Use the following command:
+```
+./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 1 --eig-nEv 24 --eig-nKr 32 --eig-tol 1e-6 --mass 0.01 --eig-spectrum LR --solve-type direct-pc --eig-use-poly-acc false --eig-max-restarts 100
+```
+You should get the following result (to machine precision) for the largest eigenvalue:
+```
+EigValue[0000]: (+3.4324538833125655e+00, -1.0615358655876489e-10) residual 9.7341637113558738e-07
+```
 
-`./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 32 --eig-use-normop true --eig-amin 1.0e-0 --eig-amax 5.0 --eig-poly-deg 80 --eig-tol 1e-6 --dslash-type twisted-mass --mass 0.01 --mu 0.01 --eig-spectrum SR --solve-type direct --eig-use-poly-acc true --eig-check-interval 10`
+2. Use a conservatively large overestimate for `--eig-amin` and compute the low spectrum. Decrease `--eig-amin` making note of the wall clock time to convergence. If your guess of `--eig-amin` is too small, the algorithm will fail to converge and no new eigenvectors will be locked. Use the following command:
+```
+./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+```
+You should see that the solver converged with the following output:
+`TRLM computed the requested 24 vectors in 10 restart steps and 252 OP*x operations.`
 
-Notice that the solver gets stuck at around 19 locked (converged) eigenvectors. We need to adjust something to make the solver converge. Try the following:
+3. Once you have discerned working values for `--eig-amin` and `--eig-amax`, you should experiment with the degree of the Chebyshev polynomial, and the value of `amin`. A larger degree polynomial will perform more mat-vec operations in the solver, which can lead to fewer restarts to solution, but will cost more compute time. One must find the optimum balance between number of mat-vec operations, and the restart count to convergence.
+Try the following three commands. See which one is fastest.
 
-1. Increase the minimum polynomial value to `--eig-amin 1.5`. You will see that again the eigensolver is stuck.
-2. Increase the polynomial degree to `--eig-poly-deg 120`, keeping `--eig-amin 1.5`. You will see that this time the solver converged in around 60 restart iterations.
-3. The above indicates that the problem was not an ill sized `--eig-amin 1.5`, but too small a polynomial degree. confirm this by using the original `--eig-amin 1.0` with the larger value `--eig-poly-deg 120`.
+command 1: Increase the polynomial size to 200, amin is unchanged.
+```
+./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+```
 
-When you have done that, experiment further with `--eig-poly-deg` and `--eig-amin`. You may need to use a larger lattice to see significant changes in convergence time with this parameter. As a general rule, if you feel that `--eig-amin` is a reasonable size, but you still fail to see the solver converge, this typically means you need a larger polynomial degree.
+command 2: Polynomial size is unchanged, amin is reduced to 0.1
+```
+./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+```
 
-Experiment with the `nKr`,`nEv` and `nConv` parameters. The author has noted that for physical QCD problems, an optimal value for `nKr` tends to be around a factor of 1.25 - 1.50 times `nEv`. 
+command 2: Polynomial size 200, amin is reduced to 0.1
+```
+./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+```
+
+You will see that command 2 had the fastest wall clock, but command 3 had the fewest iterations. This indicates that `amin` is a critical parameter eigen-decompositions, which you should take care to tune.
 
 As a final caveat, please be aware that the random lattices used in these tests are near degenerate and do not represent physical problems one will encounter. To be sure of your eigensolver tuning, please use a real example.
 
