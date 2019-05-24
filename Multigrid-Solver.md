@@ -305,19 +305,7 @@ Note that all MG command line options refer to the Nth multigrid level with the 
 
 ## Multigrid inverter + Lanczos
 
-We have some routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. One can also deflate the coarse grid solve using a few eigenpairs. To enable these features, use the parameters:
-
-```
---mg-use-low-modes <true/false>           # Use the low eigenmodes as the null vector subspace (default false)
---mg-deflate-coarsest <true/false>        # Run the eigensolver on the coarsest grid to deflate low modes (default false)
-```
-
-on the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. An example command is given:
-
-```
-./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 trlm --mg-eig-type 1 trlm --mg-eig-type 2 trlm --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
-```
-as well as an exhaustive run-down of the options:
+There are two ways in which one can use Lanczos to accelerate the multigrid inverter. We construct a `QudaEigParam` for each level via this exhaustive run-down of the options:
 ```
 --mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration in eigensolver. TRLM checks every restart by default.
 --mg-eig-max-restarts <level> <n>                 # Perform n iterations of the restart in the eigensolver
@@ -328,6 +316,34 @@ as well as an exhaustive run-down of the options:
 --mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration
 --mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calculated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
 --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
+```
+
+Notice that there are no options regarding the size of the problem (nConv, nEv, nKr). The multigrid routine will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator. You should experiment with the Chebyshev acceleration parameters as documented [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#using-chebyshev-in-your-computations) and [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#chebyshev-acceleration-a-worked-example). As a rule of thumb, one can optimise the eigensolver for fine operator, and use this values on each level of multigrid as a good starting set. You will likely need to make minor adjustments for optimal performance though.
+
+### Eigenvectors as Null vectors.
+
+One may use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. To enable this feature, use the flag,
+
+```
+--mg-use-low-modes true                   # Use the low eigenmodes as the null vector subspace (default false)
+```
+
+on the multigrid invert test routine. This will instruct the multigrid inverter to use the eigensolver on all prolongation and restriction levels. 
+
+### Coarse Grid Deflation
+
+One may also deflate the coarsest grid solve. This is enabled via,
+
+```
+--mg-deflate-coarsest true                # Run the eigensolver on the coarsest grid to deflate low modes (default false)
+```
+
+Again, the multigrid solver will detect the size of the null space on the coarse grid and construct a deflation space of the same size.
+
+We here give an example command that demonstrates both uses:
+
+```
+./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 trlm --mg-eig-type 1 trlm --mg-eig-type 2 trlm --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
 ```
 
 There are some subtle points worth noting when using multigrid with the eigensolver:
