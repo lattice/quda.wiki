@@ -305,12 +305,11 @@ Note that all MG command line options refer to the Nth multigrid level with the 
 
 ## Multigrid inverter + Lanczos
 
-We have some routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. One can also deflate the coarse grid solve using a few eigenpairs. To enable this, use the parameters:
+We have some routines that use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. One can also deflate the coarse grid solve using a few eigenpairs. To enable these features, use the parameters:
 
 ```
 --mg-use-low-modes <true/false>           # Use the low eigenmodes as the null vector subspace (default false)
 --mg-deflate-coarsest <true/false>        # Run the eigensolver on the coarsest grid to deflate low modes (default false)
-
 ```
 
 on the multigrid invert test routine. At the moment, the eigensolver will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. An example command is given:
@@ -318,8 +317,7 @@ on the multigrid invert test routine. At the moment, the eigensolver will detect
 ```
 ./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 trlm --mg-eig-type 1 trlm --mg-eig-type 2 trlm --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
 ```
-
-As well as an exhaustive run-down of the options:
+as well as an exhaustive run-down of the options:
 ```
 --mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration in eigensolver. TRLM checks every restart by default.
 --mg-eig-max-restarts <level> <n>                 # Perform n iterations of the restart in the eigensolver
@@ -332,10 +330,10 @@ As well as an exhaustive run-down of the options:
 --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
 ```
 
-There are some subtle points worth noting when using multigrid with and eigensolver:
-1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by cranking it up.
-2. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we now require the coarse grid solver to do the bulk of the solving, and we can assist it with deflation so it handles it very well.
-3. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value for `amax` and the solver is robust enough to have leeway on `amin` so 0.1 is OK
+There are some subtle points worth noting when using multigrid with the eigensolver:
+1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by cran.
+2. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we can assist it with deflation so now the coarse grid solver does the bulk of the solving.
+3. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value of the fine operator for `amax`. The solver is robust enough to have leeway on `amin` so 1.0 is OK. One should experiment with both the polynomial minimum and degree to find optimal results.
 
 Good luck!
 
