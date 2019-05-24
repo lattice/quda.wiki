@@ -122,7 +122,7 @@ command 2: Polynomial size is unchanged, amin is reduced to 0.1
 ./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 
-command 2: Polynomial size 200, amin is reduced to 0.1
+command 3: Polynomial size 200, amin is reduced to 0.1
 ```
 ./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
