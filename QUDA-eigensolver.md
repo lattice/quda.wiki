@@ -127,7 +127,7 @@ command 3: Polynomial size 200, amin is reduced to 0.1
 ./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 
-You will see that command 2 had the fastest wall clock, but command 3 had the fewest iterations. This indicates that `amin` is a critical parameter eigen-decompositions, which you should take care to tune.
+You will see that command 2 had the fastest wall clock, but command 3 had the fewest iterations. This indicates that `amin` is a critical parameter eigen-decompositions, which you should take care to tune. A good rule of thumb is to find the best value of amin first with a fairly large polynomial degree, then reduce the degree of the polynomial until it is as small as it can be while still converging quickly.
 
 As a final caveat, please be aware that the random lattices used in these tests are near degenerate and do not represent physical problems one will encounter. To be sure of your eigensolver tuning, please use a real example.
 
