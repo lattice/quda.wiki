@@ -318,7 +318,9 @@ There are two ways in which one can use Lanczos to accelerate the multigrid inve
 --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
 ```
 
-Notice that there are no options regarding the size of the problem (nConv, nEv, nKr). The multigrid routine will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator. You should experiment with the Chebyshev acceleration parameters as documented [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#using-chebyshev-in-your-computations) and [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#chebyshev-acceleration-a-worked-example). As a rule of thumb, one can optimise the eigensolver for fine operator, and use this values on each level of multigrid as a good starting set. You will likely need to make minor adjustments for optimal performance though.
+Notice that there are no options regarding the size of the problem (nConv, nEv, nKr). The multigrid routine will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator, regardless of what operator is being coarsened.
+
+You should experiment with the Chebyshev acceleration parameters as documented [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#using-chebyshev-in-your-computations) and [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#chebyshev-acceleration-a-worked-example). As a rule of thumb, one can optimise the eigensolver for fine operator, and use this values on each level of multigrid as a good starting set. You will likely need to make minor adjustments for optimal performance though.
 
 ### Eigenvectors as Null vectors.
 
