@@ -91,7 +91,7 @@ We give here a procedure with a worked example to illustrate the above in a more
 
 ### Chebyshev acceleration: a worked example ###
 
-1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. Increase his value by ~5-10%. It will serve as the `--eig-amax` value. Use the following command:
+1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. Increase this value by ~5-10%. It will serve as the `--eig-amax` value. Use the following command:
 ```
 ./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 1 --eig-nEv 24 --eig-nKr 32 --eig-tol 1e-6 --mass 0.01 --eig-spectrum LR --solve-type direct-pc --eig-use-poly-acc false --eig-max-restarts 100
 ```
