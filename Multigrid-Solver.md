@@ -335,12 +335,14 @@ on the multigrid invert test routine. This will instruct the multigrid inverter 
 ### Coarse Grid Deflation
 
 One may also deflate the coarsest grid solve. This is enabled via,
-
 ```
 --mg-deflate-coarsest true                # Run the eigensolver on the coarsest grid to deflate low modes (default false)
 ```
-
-Again, the multigrid solver will detect the size of the null space on the coarse grid and construct a deflation space of the same size.
+To set the size of the deflation space, use the flag `
+```
+--mg-nvec ` <deflation space>
+```
+Where `<MG Levels>` is the number of levels (the coarsest grid) in the multigrid solver and <deflation space> is size of the deflation space.
 
 We here give an example command that demonstrates both uses:
 
