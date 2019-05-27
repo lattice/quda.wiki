@@ -351,7 +351,7 @@ We here give an example command that demonstrates both uses:
 ```
 
 There are some subtle points worth noting when using multigrid with the eigensolver:
-1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by cran.
+1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by wasting effort on better quality eigenvectors.
 2. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we can assist it with deflation so now the coarse grid solver does the bulk of the solving.
 3. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value of the fine operator for `amax`. The solver is robust enough to have leeway on `amin` so 1.0 is OK. One should experiment with both the polynomial minimum and degree to find optimal results.
 
