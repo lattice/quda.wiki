@@ -340,7 +340,7 @@ One may also deflate the coarsest grid solve. This is enabled via,
 ```
 To set the size of the deflation space, use the flag `
 ```
---mg-nvec ` <deflation space>
+--mg-nvec <MG Levels> <deflation space>
 ```
 Where `<MG Levels>` is the number of levels (the coarsest grid) in the multigrid solver and <deflation space> is size of the deflation space.
 
