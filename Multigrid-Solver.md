@@ -315,7 +315,7 @@ There are two ways in which one can use Lanczos to accelerate the multigrid inve
 --mg-eig-amin <level> <Float>                     # The minimum in the polynomial acceleration
 --mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration
 --mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calculated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
---mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
+--mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default lanczos)
 ```
 
 Notice that there are no options regarding the size of the problem (nConv, nEv, nKr). The multigrid routine will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator, regardless of what operator is being coarsened.
@@ -345,7 +345,7 @@ Again, the multigrid solver will detect the size of the null space on the coarse
 We here give an example command that demonstrates both uses:
 
 ```
-./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 trlm --mg-eig-type 1 trlm --mg-eig-type 2 trlm --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
+./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 lanczos --mg-eig-type 1 lanczos --mg-eig-type 2 lanczos --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
 ```
 
 There are some subtle points worth noting when using multigrid with the eigensolver:
