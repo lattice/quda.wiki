@@ -388,7 +388,11 @@ There are some subtle points worth noting when using multigrid with the eigensol
 2. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value of the fine operator for `amax`. The solver is robust enough to have leeway on `amin` so 1.0 is OK. One should experiment with both the polynomial minimum and degree to find optimal results.
 
 Good luck!
-
+### MG+Lanczos To Do
+- [ ] Amalgamate the eigensolver code with the EigCG code as much as possible. E.g., use shared parameters, use a single deflation code path, check EicCG vectors with low price Lanczos solves, make the `deflation.cpp` host routines faster with template instantiated sizes of `MatrixXcd`, such as 24, 32, 48, 64.
+- [ ] Ensure the solver variables `nEv`, `nKr`, and `nConv` are used sensibly throughout the eigensolver. E.g., only save/load `nConv` vectors, trim vector arrays where appropriate.
+- [ ] Make a staggered/Laplace eigensolve test script.
+ 
 
 ### To Do
 
