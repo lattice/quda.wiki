@@ -307,53 +307,85 @@ Note that all MG command line options refer to the Nth multigrid level with the 
 
 There are two ways in which one can use Lanczos to accelerate the multigrid inverter. We construct a `QudaEigParam` for each level via this exhaustive run-down of the options:
 ```
---mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration in eigensolver. TRLM checks every restart by default.
---mg-eig-max-restarts <level> <n>                 # Perform n iterations of the restart in the eigensolver
---mg-eig-tol <level> <tol>                        # The tolerance to use in the eigensolver
---mg-eig-use-poly-acc <level> <true/false>        # Use Chebyshev polynomial acceleration in the eigensolver
---mg-eig-poly-deg <level> <n>                     # Set the degree of the Chebyshev polynomial acceleration in the eigensolver. This is the number of mat-vec operations to perform.
---mg-eig-amin <level> <Float>                     # The minimum in the polynomial acceleration
---mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration
---mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calculated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
---mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default lanczos)
+    --mg-eig <level> <true/false>                     # Use the eigensolver on this level (default false)
+    --mg-eig-nEv <level> <n>                          # The size of eigenvector search space in the eigensolver
+    --mg-eig-nKr <level> <n>                          # The size of the Krylov subspace to use in the eigensolver
+    --mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
+    --mg-eig-max-restarts <level> <n>                 # Perform a maximun of n restarts in eigensolver (default 100)
+    --mg-eig-use-normop <level> <true/false>          # Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
+    --mg-eig-use-dagger <level> <true/false>          # Solve the MMdag problem instead of M (MMdag if eig-use-normop == true) (default false)
+    --mg-eig-tol <level> <tol>                        # The tolerance to use in the eigensolver (default 1e-6)
+    --mg-eig-use-poly-acc <level> <true/false>        # Use Chebyshev polynomial acceleration in the eigensolver (default true)
+    --mg-eig-poly-deg <level> <n>                     # Set the degree of the Chebyshev polynomial (default 100)
+    --mg-eig-amin <level> <Float>                     # The minimum in the polynomial acceleration (default 0.1)
+    --mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration (default 4.0)
+    --mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
+    --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
+    --mg-eig-coarse-guess <true/false>                # If deflating on the coarse grid, optionaly use an initial guess (default false)
 ```
 
-Notice that there are no options regarding the size of the problem (nConv, nEv, nKr). The multigrid routine will detect the size of your null space (N) on each level, make the Krylov space 2*(N+10), and run until N eigenvectors have converged. We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator, regardless of what operator is being coarsened.
+We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator, regardless of what operator is being coarsened.
 
 You should experiment with the Chebyshev acceleration parameters as documented [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#using-chebyshev-in-your-computations) and [here](https://github.com/lattice/quda/wiki/QUDA-eigensolver#chebyshev-acceleration-a-worked-example). As a rule of thumb, one can optimise the eigensolver for fine operator, and use these values on each level of multigrid as a good starting set. You will likely need to make minor adjustments for optimal performance though.
 
-### Eigenvectors as Null vectors.
+### Eigenvectors as Prolongation and Restriction Vectors.
 
 One may use the eigenvectors of the normal operator `MdagM` as the null vectors for the prolongation and restriction of multigrid levels. To enable this feature, use the flag,
-
 ```
---mg-use-low-modes true                   # Use the low eigenmodes as the null vector subspace (default false)
+--mg-eig <level> <true/false>                     # Use the eigensolver on this level (default false)
 ```
 
-on the multigrid invert test routine. This will instruct the multigrid inverter to use the eigensolver on all prolongation and restriction levels. 
+This will instruct the QUDA test routine to create a set of eigensolver parameters for the specified level, and will call the eigensolver on that level construction. Be sure to select appropriate eigensolver parameters for your problem. If calling the MG routine from inside you application code, see `multigrid_invert_test.cpp` for an example of how QUDA parameters are populated.
 
 ### Coarse Grid Deflation
 
-One may also deflate the coarsest grid solve. This is enabled via,
+One may also deflate the coarsest grid solve. This is enabled via the same flag,
 ```
---mg-deflate-coarsest true                # Run the eigensolver on the coarsest grid to deflate low modes (default false)
+--mg-eig <coarsest level> <true/false>                     # Use the eigensolver on this level (default false)
 ```
-To set the size of the deflation space, use the flag `
-```
---mg-nvec <MG Levels> <deflation space>
-```
-Where `<MG Levels>` is the number of levels (the coarsest grid) in the multigrid solver and `<deflation space>` is size of the deflation space.
+The same rules apply when it comes to passing eigensolver parameters.
 
-We here give an example command that demonstrates both uses:
+### Example Commands
+We here give a series of example commands that demonstrate the usage of the two MG+Lanczos features. We shall work with an `L=16, T=32` random lattice throughout, use a three level solve with `2222` and `2222` blocking on levels `0` and `1`, and use the appropriate solver types and parameters for the given feature. We give first a command that performs the solve using MG only as a reference.
 
+#### Reference MG command
 ```
-./multigrid_invert_test --sdim 16 --tdim 32 --mass -0.1 --tol 1e-10 --solve-type direct-pc --prec double --prec-sloppy single --prec-precondition half --prec-null half --ngcrkrylov 50 --niter 5000 --verify false --mg-levels 3 --mg-block-size 0 2 2 2 8 --mg-block-size 1 2 2 2 2 --mg-nvec 0 24 --mg-nvec 1 32 --mg-nvec 2 32 --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 0.001 --mg-nu-pre 0 0 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-nu-post 1 8 --mg-eig-type 0 lanczos --mg-eig-type 1 lanczos --mg-eig-type 2 lanczos --mg-eig-tol 0 2e-3 --mg-eig-tol 1 2e-3 --mg-eig-tol 2 2e-3 --mg-eig-poly-deg 0 50 --mg-eig-poly-deg 1 50 --mg-eig-poly-deg 2 50 --mg-eig-amin 0 0.5 --mg-eig-amax 0 10.0 --mg-eig-amin 1 1.0 --mg-eig-amax 1 10.0 --mg-eig-amin 2 1.0 --mg-eig-amax 2 10.0 --mg-use-low-modes true --mg-deflate-coarsest true --mg-low-mode-check false
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc \
+       --dim 16 16 16 32 --mg-levels 3 \
+       --mass 0.1 \
+       --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
+       --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
+       --nsrc 1 --verify false \
+       --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
+       --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
+       --tol 1e-10 --rank-order col --niter 100 \
+       --mg-setup-inv 0 cg --mg-setup-inv 1 cg \
+       --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25
 ```
-
+This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
+#### Lanczos MG command
+```
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc \
+       --dim 16 16 16 32 --mg-levels 3 \
+       --mass 0.1 \
+       --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
+       --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
+       --nsrc 1 --verify false \
+       --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
+       --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
+       --tol 1e-10 --rank-order col --niter 100 \
+       --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 1e-3 \
+       --mg-eig 0 true --mg-eig 1 true --mg-eig 2 true --mg-low-mode-check false --mg-nvec 2 32 \
+       --mg-eig-type 0 trlm --mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 --mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 \
+       --mg-eig-type 1 trlm --mg-eig-nEv 1 34 --mg-eig-nKr 1 102  --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 \
+       --mg-eig-type 2 trlm --mg-eig-nEv 2 42 --mg-eig-nKr 2 126  --mg-eig-tol 2 1e-6 --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 \
+       --mg-eig-max-restarts 0 100 --mg-eig-max-restarts 1 100 --mg-eig-max-restarts 2 100 \
+       --mg-eig-use-dagger 0 false --mg-eig-use-dagger 1 false --mg-eig-use-dagger 2 false \
+       --mg-eig-use-normop 0 true --mg-eig-use-normop 1 true --mg-eig-use-normop 2 true "
+```
 There are some subtle points worth noting when using multigrid with the eigensolver:
-1. The eigensolver tolerance is fairly low, this is OK and there is little more to be gained in terms of wall clock by wasting effort on better quality eigenvectors.
-2. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we can assist it with deflation so now the coarse grid solver does the bulk of the solving.
-3. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value of the fine operator for `amax`. The solver is robust enough to have leeway on `amin` so 1.0 is OK. One should experiment with both the polynomial minimum and degree to find optimal results.
+1. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we can assist it with deflation so now the coarse grid solver does the bulk of the solving.
+2. The polynomial max/min are educated guesses. One can run the eigensolver in LR mode to get the largest value of the fine operator for `amax`. The solver is robust enough to have leeway on `amin` so 1.0 is OK. One should experiment with both the polynomial minimum and degree to find optimal results.
 
 Good luck!
 
