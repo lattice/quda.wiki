@@ -350,22 +350,12 @@ We here give a series of example commands that demonstrate the usage of the two 
 
 #### Reference MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc \
-       --dim 16 16 16 32 --mg-levels 3 \
-       --mass 0.1 \
-       --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
-       --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
-       --nsrc 1 --verify false \
-       --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
-       --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
-       --tol 1e-10 --rank-order col --niter 100 \
-       --mg-setup-inv 0 cg --mg-setup-inv 1 cg \
-       --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --rank-order col --niter 100 --mg-setup-inv 0 cg --mg-setup-inv 1 cg --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25
 ```
 This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
 #### Lanczos MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --rank-order col --niter 100 --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 1e-3 --mg-eig 0 true --mg-eig 1 true --mg-eig 2 true --mg-low-mode-check false --mg-nvec 2 32 --mg-eig-type 0 trlm --mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 --mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 --mg-eig-type 1 trlm --mg-eig-nEv 1 34 --mg-eig-nKr 1 102  --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 --mg-eig-type 2 trlm --mg-eig-nEv 2 42 --mg-eig-nKr 2 126  --mg-eig-tol 2 1e-6 --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 --mg-eig-max-restarts 0 100 --mg-eig-max-restarts 1 100 --mg-eig-max-restarts 2 100 --mg-eig-use-dagger 0 false --mg-eig-use-dagger 1 false --mg-eig-use-dagger 2 false --mg-eig-use-normop 0 true --mg-eig-use-normop 1 true --mg-eig-use-normop 2 true "
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --rank-order col --niter 100 --mg-coarse-solver 2 cgnr --mg-coarse-solver-maxiter 2 100 --mg-coarse-solver-tol 2 1e-3 --mg-eig 0 true --mg-eig 1 true --mg-eig 2 true --mg-low-mode-check false --mg-nvec 2 32 --mg-eig-type 0 trlm --mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 --mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 --mg-eig-type 1 trlm --mg-eig-nEv 1 34 --mg-eig-nKr 1 102  --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 --mg-eig-type 2 trlm --mg-eig-nEv 2 42 --mg-eig-nKr 2 126  --mg-eig-tol 2 1e-6 --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 --mg-eig-max-restarts 0 100 --mg-eig-max-restarts 1 100 --mg-eig-max-restarts 2 100 --mg-eig-use-dagger 0 false --mg-eig-use-dagger 1 false --mg-eig-use-dagger 2 false --mg-eig-use-normop 0 true --mg-eig-use-normop 1 true --mg-eig-use-normop 2 true 
 ```
 There are some subtle points worth noting when using multigrid with the eigensolver:
 1. We use the CGNR solver on the coarse grid. Furthermore, the tolerance on this solver is pretty tight at 0.001. This is because we can assist it with deflation so now the coarse grid solver does the bulk of the solving.
