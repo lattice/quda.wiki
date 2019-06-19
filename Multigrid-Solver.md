@@ -350,7 +350,7 @@ We here give a series of example commands that demonstrate the usage of the two 
 
 #### Reference MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --niter 100 -mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 --nsrc 10 --mg-setup-inv 0 cg --mg-setup-inv 1 cg
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --niter 100 --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 --nsrc 10 --mg-setup-inv 0 cg --mg-setup-inv 1 cg
 ```
 This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
 #### Lanczos MG command
