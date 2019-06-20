@@ -6,7 +6,7 @@ You can obtain QUDA using the following:
 ```
 git clone https://github.com/lattice/quda.git
 ```
-The current master branch of QUDA is known to work with QUDA, however, at the moment it is recommended that you use the `develop` branch which contains further improvements that have been merged into the master branch.  The current head version of MILC is known to work this.
+The current master branch of QUDA is known to work with MILC, however, at the moment it is recommended that you use the `develop` branch which contains further improvements that haeve been merged into the master branch.  The current head version of MILC is known to work this.
 ```
 cd quda
 git checkout develop 
@@ -18,11 +18,12 @@ git checkout master
 ```
 to use the latest released version.
 
-QUDA uses configure to set makefile options.  For running the `su3_rhmc_hisq` test that is commonly used in MILC, you should use the following options
+QUDA uses `cmake` to set compilation options.  For running wtith HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should do something like the following
 ```
-./configure --with-cuda=PATH_TO_CUDA --enable-gpu-arch=sm_35 --enable-multi-gpu --with-mpi=PATH_TO_MPI CC=mpicc CXX=mpicxx --disable-wilson-dirac --disable-clover-dirac --disable-domain-wall-dirac --disable-twisted-mass-dirac --enable-hisq-fatlink --enable-gauge-force --enable-hisq-force
+mkdir build
+cmake ${PATH_TO_CUDA} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON
 ```
-Here we are setting the the GPU architecture to `sm_35` which corresponds to Kepler K20 / K40 / K80.  For Maxwell M6000 / M40 `sm_52` should be used.
+Where above we implcitly assume that the CUDA and MPI compilers are present in the $PATH.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices inlude: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).
 
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
@@ -32,36 +33,13 @@ where `N` is the number of cores / threads that the compilation node has.
 
 ### Obtaining and compiling MILC
 
-For use with QUDA we recommend the present head version of MILC.  This enables the maximum benefit of QUDA acceleration
+For use with QUDA we recommend the present `develop` branch of MILC.  This enables the maximum benefit of QUDA acceleration
 ```
 git clone https://github.com/milc-qcd/milc_qcd.git
-```
-Compiling MILC to enable QUDA support requires some manual makefile editing.  Assuming that the desired target is the `su3_rhmc_hisq` application, you should copy the Makefile in the root directory into the ks_impr_rhmc directory
-```
 cd milc_qcd
-cp Makefile ks_imp_rhmc
-cd ks_imp_rhmc
+git checkout develop
 ```
-Open up your favourite editor and set the following options (line numbers may change if MILC changes the Makefile):
-```
-MPP = true # (line 22) this enables multi-process (MPI) support 
-CC = mpicc # (line 37) if not using mpicc set to your favourite C99-compliant compiler
-WANTQUDA    = true (line 232 enables QUDA acceleration)
-WANT_CL_BCG_GPU = #true (line 233 leave this commented out)
-WANT_FN_CG_GPU = true # (line 234 offload of linear solver to QUDA) 
-WANT_FL_GPU = true # (line 235 offload of fat-link computation to QUDA ** see Debugging below **)
-WANT_FF_GPU = true # (line 236 offload of fermion force to QUDA)
-WANT_GF_GPU = true # (line 237 offload of gauge force to QUDA)
-QUDA_HOME = ${HOME}/quda # (line 241 set to location of QUDA library)
-CUDA_HOME = /usr/local/cuda # (line 245 set to location of CUDA toolkit)
-LD = mpicxx # (line 289 - since QUDA is a C++ library, the linking should be done with a C++ compiler)
-```
-With these changes made, compiling MILC should be simply a case of the following to generate the executable.
-```
-make su3_rhmc_hisq
-```
-Thankfully MILC takes a lot less time to compile than QUDA :smile: 
-
+To aid compilation of MILC with QUDA support, there is a provided helper script for the su3_rhmd_hisq application `ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh`.  Editing this script as appropriate and executing it should (hopefully) result in a full build of MILC with QUDA acceleration.
 ### Running MILC with QUDA
 
 Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.
