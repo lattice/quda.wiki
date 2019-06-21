@@ -27,7 +27,7 @@ Where above we implcitly assume that the CUDA and MPI compilers are present in t
 
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
-make -j N,
+make -j N
 ```
 where `N` is the number of cores / threads that the compilation node has.
 
