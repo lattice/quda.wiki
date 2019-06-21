@@ -23,7 +23,7 @@ QUDA uses `cmake` to set compilation options.  For running wtith HISQ fermions, 
 mkdir build
 cmake ${PATH_TO_CUDA} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON
 ```
-Where above we implcitly assume that the CUDA and MPI compilers are present in the $PATH.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices inlude: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).
+Where above we implcitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices inlude: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).
 
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
@@ -39,7 +39,9 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout develop
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the su3_rhmd_hisq application `ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh`.  Editing this script as appropriate and executing it should (hopefully) result in a full build of MILC with QUDA acceleration.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the su3_rhmd_hisq application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing it should (hopefully) result in a full build of MILC with QUDA acceleration for the desired application.
+
+
 ### Running MILC with QUDA
 
 Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.
