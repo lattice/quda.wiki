@@ -48,13 +48,7 @@ Typically, running MILC with QUDA is exactly like running MILC without QUDA.  Th
 
 For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips).  
 
-In summary though:
-* You should not enable GPUDirect support as enabling does not yet improve performance (yet).
-* Set the following environment variable: `export CUDA_DEVICE_MAX_CONNECTIONS=1`
-* Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.
-* Use `nvidia-smi` to increase the GPU clock speed.  
-  * For a K40, you should set the application clocks to maximum (`nvidia-smi -ac 3004,875`)
-  * On a K80, in general optimum performance is obtained when disabling autoboost (`nvidia-smi --auto-boost-default=DISABLED`), and setting the clock speed to ~750 MHz (`nvidia-smi -ac 2505,745`)
+Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.
 
 Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning step.  Without it you will get most of the performance.
 
