@@ -133,6 +133,49 @@ As a final caveat, please be aware that the random lattices used in these tests 
 
 One can see the solver in action when it is used in the [multigrid+lanczos solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#multigrid-inverter--lanczos)
 
+## Staggered Eigensolver ##
+
+There are a few subtle differences involved in using the staggered eigensolver, accessible for reference via the test executable `staggered_eigensolve_test`. The following discussion assumes QUDA has been compiled with support for staggered fermions and HISQ link construction enabled, as well as with bindings to QMP and QIO.
+
+A representative command for calculating the low eigenvalues of the Schur-preconditioned HISQ operator (here, `4m^2 – D_eo D_oe`) from a provided gauge field, taking advantage of polynomial acceleration, is:
+
+```
+./staggered_eigensolve_test --dim [dimensions] --gridsize [node decomposition] --load-gauge [field] \
+--dslash-type asqtad --mass [mass] --compute-fat-long true --tadpole-coeff [tadpole] --test 3 \
+--prec double --recon 18 \
+--eig-nConv 16 --eig-nEv 18 --eig-nKr 32 --eig-tol 1e-4 --eig-use-normop false --eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2 --eig-amax 24 
+```
+
+Breaking down the command further:
+
+First line:
+* `--dim` and `--gridsize` correspond to the local volume and grid topology, as is standard for the QUDA test routines.
+* `--load-gauge [field]`: `field` corresponds to the absolute or relative path to a gauge field you want to load.
+
+Second line:
+* `--dslash-type asqtad`: this labeling is a bit legacy, in nearly all cases now this corresponds to HISQ links.
+* `--mass`: mostly self-explanatory, but of note QUDA has the convention that the mass in the staggered operator is 2x the input mass (thus the 4 m^2 in the Schur operator noted above).
+* `--compute-fat-long true`: specifies that the HISQ fat and long links should be constructed.
+* `--tadpole-coeff [tadpole]`: self-explanatory
+* `--test 3`: This specifies that you want to deflate the even-even Schur operator (`4 m^2 - D_eo D_oe`). For completeness, `--test 4` is the odd-odd operator. `--test 0` is the full operator (in which case some other options need to be tweaked, but deflating the full operator is generally not relevant). There is no test 1 or 2; the numbering convention here is just for consistency with other tests.
+* Deflation and non-relativistic quarks generally don't intersect, but for completeness one can specify the `epsilon` correction to the Naik term via `--epsilon-naik [value]`.
+
+Third line:
+* `--prec double`: double precision operator
+* `--recon 18`: no reconstruction
+
+Fourth line (the meat and potatoes of deflation, more details above):
+* `--eig-nConv 16`: the desired number of eigenvalues, 16 being representative.
+* `--eig-nEv 18`: details of the Lanczos process, this is the number of candidate vectors preserved per restart. Empirically we’ve found making this slightly bigger than `--eig-nConv` is sufficient.
+* `--eig-nKr 32`: details of the Lanczos process, this is the total size of the Krylov space generated before a restart. Empirically we’ve found making this 1.5x to 2x the desired number of eigenvalues works well.
+* `--eig-tol 1e-4`: The desired tolerance for the final eigenvectors
+* `--eig-use-normop false`: _This one’s important for deflating the staggered Schur operator in particular_: the default is true, which makes sense for any operator besides the staggered Schur preconditioned operator, but here we want to set it to false.
+`--eig-use-poly-acc true`: Take advantage of polynomial acceleration
+`--eig-poly-deg 100`: Degree of polynomial to use, higher order = fewer Lanczos restarts but more operator applications, so there’s a time to solution trade-off. That said, regardless this needs to be high enough to “pull” the low eigenvalues “far enough apart”, otherwise some intermediate eigenvalues might be missed by the Lanczos process. A baseline diagnostic of this is to monitor the number of converged eigenvalues per restart, which can be seen by setting the verbosity to `--verbosity verbose`: if the number of converged eigenvalues doesn’t monotonically increase, you need a higher order polynomial. This scales with volume more than condition number, which follows from a density of states-style argument. All that said, empirically we’ve found 100 is more than sufficient for ~32^4, and 300 is well more than sufficient for ~48^. These haven't been tuned aggressively.
+* `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-nConv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
+* `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can modify these flags to exactly compute the largest eigenvalue as a first step.
+
+
 ## ARPACK interafce ##
 
 In order to use the ARPACK library to solve eigen problems in QUDA, one first needs a working installation of ARPACK, which can be downloaded [here](http://www.caam.rice.edu/software/ARPACK/download.html). If you wish to use multi-GPU QUDA, ensure that both `libparpack.a` and `libarpack.a` are linked to QUDA. This will be requested of you in the `CMake` configuration screen. You must also set the fortran compiler to either gfortran/mpifort for single/multi GPU respectively (This may require a make reconfiguration.) Naturally, your ARPACK build should have used these compilers too. The performance critical step of the mat-vec operation is done on the GPU and the rest of the algorithm is performed on the host. The MPI partitioning of the host arrays is taken care of by ARPACK, and the native structures in QUDA do the same device side.
