@@ -312,6 +312,7 @@ There are two ways in which one can use Lanczos to accelerate the multigrid inve
     --mg-eig-nKr <level> <n>                          # The size of the Krylov subspace to use in the eigensolver
     --mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
     --mg-eig-max-restarts <level> <n>                 # Perform a maximun of n restarts in eigensolver (default 100)
+    --mg-eig-require-convergence <level> <true/false> # If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
     --mg-eig-use-normop <level> <true/false>          # Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
     --mg-eig-use-dagger <level> <true/false>          # Solve the MMdag problem instead of M (MMdag if eig-use-normop == true) (default false)
     --mg-eig-tol <level> <tol>                        # The tolerance to use in the eigensolver (default 1e-6)
@@ -350,19 +351,60 @@ We here give a series of example commands that demonstrate the usage of the two 
 
 #### Reference MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --niter 100 --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 --nsrc 10 --mg-setup-inv 0 cg --mg-setup-inv 1 cg
+./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half \
+--solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
+--mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
+--mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
+--nsrc 10 --verify false \
+--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
+--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
+--tol 1e-10 --niter 100 \
+--mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 \
+--mg-setup-inv 0 cg --mg-setup-inv 1 cg
 ```
 This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
 #### Lanczos MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 --nsrc 1 --verify false --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr --tol 1e-10 --niter 100 --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 --mg-eig 0 true --mg-eig 1 true --mg-eig 2 true --mg-low-mode-check false --mg-nvec 2 32 --mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 --mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 --mg-eig-nEv 1 32 --mg-eig-nKr 1 64  --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 --mg-eig-nEv 2 32 --mg-eig-nKr 2 64  --mg-eig-tol 2 1e-6 --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 --mg-eig-max-restarts 0 100 --mg-eig-max-restarts 1 100 --mg-eig-max-restarts 2 100 --nsrc 10 --mg-eig-use-dagger 0 false --mg-eig-use-dagger 1 false --mg-eig-use-dagger 2 false --mg-eig-use-normop 0 true --mg-eig-use-normop 1 true --mg-eig-use-normop 2 true --nsrc 10 --verbosity verbose --mg-verbosity 2 verbose --mg-verbosity 1 verbose --mg-verbosity 0 verbose
+./multigrid_invert_test --prec double --prec-sloppy single \
+--prec-null half --prec-precondition half --solve-type direct-pc \
+--dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
+--mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
+--mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
+--nsrc 1 --verify false \
+--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
+--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
+--tol 1e-10 --niter 100 \
+--mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 \
+--mg-eig 0 true --mg-eig 1 true --mg-eig 2 true \
+--mg-low-mode-check false \
+--mg-nvec 2 32 \
+--mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 \
+--mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 \
+--mg-eig-nEv 1 32 --mg-eig-nKr 1 64  --mg-eig-tol 1 1e-6 \
+--mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 \
+--mg-eig-nEv 2 32 --mg-eig-nKr 2 64  --mg-eig-tol 2 1e-6 \
+--mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 \
+--mg-eig-max-restarts 0 100 \
+--mg-eig-max-restarts 1 100 \
+--mg-eig-max-restarts 2 100 \
+--nsrc 10 \
+--mg-eig-use-dagger 0 false \
+--mg-eig-use-dagger 1 false \
+--mg-eig-use-dagger 2 false \
+--mg-eig-use-normop 0 true \
+--mg-eig-use-normop 1 true \
+--mg-eig-use-normop 2 true \
+--nsrc 10 --verbosity verbose \
+--mg-verbosity 2 verbose \
+--mg-verbosity 1 verbose \
+--mg-verbosity 0 verbose
 ```
 This solves the same problem, with the same MG blocking scheme, but with the addition of Lanczos at every step.
 Good luck!
 ### MG+Lanczos To Do
 - [ ] Amalgamate the eigensolver code with the EigCG code as much as possible. E.g., use shared parameters, use a single deflation code path, check EicCG vectors with low prec Lanczos solves, make the `deflation.cpp` host routines faster with template instantiated sizes of `MatrixXcd`, such as 24, 32, 48, 64.
-- [ ] Ensure the solver variables `nEv`, `nKr`, and `nConv` are used sensibly throughout the eigensolver. E.g., only save/load `nConv` vectors, trim vector arrays where appropriate.
-- [ ] Make a staggered/Laplace eigensolve test script.
+- [X] Ensure the solver variables `nEv`, `nKr`, and `nConv` are used sensibly throughout the eigensolver. E.g., only save/load `nConv` vectors, trim vector arrays where appropriate.
+- [X] Make a staggered/Laplace eigensolve test script.
  
 
 ### To Do
