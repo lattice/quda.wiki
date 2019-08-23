@@ -355,7 +355,8 @@ We here give a series of example commands that demonstrate the usage of the two 
 --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
---nsrc 10 --verify false \
+--nsrc 10 \
+--verify false \
 --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
 --tol 1e-10 --niter 100 \
@@ -370,7 +371,8 @@ This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver 
 --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
---nsrc 1 --verify false \
+--nsrc 10 \
+--verify false \
 --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
 --mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
 --tol 1e-10 --niter 100 \
@@ -387,14 +389,13 @@ This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver 
 --mg-eig-max-restarts 0 100 \
 --mg-eig-max-restarts 1 100 \
 --mg-eig-max-restarts 2 100 \
---nsrc 10 \
 --mg-eig-use-dagger 0 false \
 --mg-eig-use-dagger 1 false \
 --mg-eig-use-dagger 2 false \
 --mg-eig-use-normop 0 true \
 --mg-eig-use-normop 1 true \
 --mg-eig-use-normop 2 true \
---nsrc 10 --verbosity verbose \
+--verbosity verbose \
 --mg-verbosity 2 verbose \
 --mg-verbosity 1 verbose \
 --mg-verbosity 0 verbose
