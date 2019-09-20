@@ -20,6 +20,7 @@ QUDA includes a number of internal tests, whose primary goal are correctness and
 * `dslash_test`: wilson, clover, twisted mass, twisted clover, domain wall, mobius 
 * `staggered_dslash_test`: staggered and improved staggered
 * `invert_test`: solver test for Wilson-like fermions
+* `multigrid_invert_test`: Multigrid solver test for Wilson-like fermions
 * `staggered_invert_test`: solver test for staggered-like fermions
 * `blas_test`:  test all blas functions for performance and correctness 
 * `deflation_test`: test for eigCG solver
