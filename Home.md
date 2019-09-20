@@ -11,7 +11,7 @@
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
-* [[QUDA eigensolver]]
+* [[Thick Restarted eigensolver]]
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
