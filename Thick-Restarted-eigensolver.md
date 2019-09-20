@@ -1,4 +1,4 @@
-# Lanczos Eigensolver #
+# Thick Restarted Lanczos Eigensolver #
 
 QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an example of how to call it from the host is given in `tests/eigensolver_test.cpp`. We display here an exhaustive list of command line variables one can pass to the test executable `eigensolver_test`. 
 
