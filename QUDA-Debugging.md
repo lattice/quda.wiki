@@ -9,4 +9,12 @@ To run with maximum checking enabled use
 ASAN_OPTIONS=protect_shadow_gap=0,strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1
 ```
 
-The use of these run-time sanitizers has been critical in finding bugs in QUDA, and should be complimentary to running with `valgrind` (but not at the same time).
+The use of these run-time sanitizers has been critical in finding bugs in QUDA, and should be complementary to running with `valgrind` (but not at the same time).
+
+# Linters
+
+One can configure cmake to use `clang-tidy` which will run on the non-CUDA files with this command
+```
+cmake "-DCMAKE_CXX_CLANG_TIDY=/usr/bin/clang-tidy-8;-checks=*" $PATH_TO_QUDA
+```
+When building, you be greeted with a slew of warnings, that may or may not be important.  At present this will do nothing for CUDA source code files (*.cu) though we may find a solution to this in the future.
