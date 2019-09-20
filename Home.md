@@ -3,7 +3,7 @@
 ## Using QUDA
 
 * [[QUDA Quick Start Guide]]
-* [[Building QUDA with cmake]] _(for QUDA >= 0.8)_
+* [[QUDA build with cmake]] _(for QUDA >= 0.8)_
 * [[QUDA dependencies]]
 * [[Multi GPU Support]]
 * [[Installing MVAPICH2 GDR]]
