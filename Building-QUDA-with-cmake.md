@@ -1,80 +1,56 @@
-# Building QUDA using cmake
+# QUDA and cmake
 
-Starting with version 0.8 QUDA can also be build using [cmake](https://cmake.org). For future version this will be the only supported way to build QUDA so we encourage you to give it a try.
-
-## Obtaining cmake
-
-To build quda with cmake you need to have cmake 3.1 or later.
-Try
+Starting with version 0.9, QUDA must be built using [cmake](https://cmake.org). To build QUDA with CMake you need to have cmake 3.12 or later. Try
 ```
 cmake --version
 ```
-to make sure you have cmake and your version is recent enough.
+to make sure you have cmake and your version is recent enough. If you do not have a `CMake` on your system, please follow the following instructions, else skip to the `Building QUDA using CMake` section.
 
-If you don't have cmake or your version is too old:
-* On many systems using the module system (like Titan at ORNL, BlueWaters, ...) you can get a recent enough module for cmake.
-* Ask your admin to install cmake on your preferred machine (**prefered**)
-* Get cmake from <https://cmake.org/download/>. The site offers precompiled binaries or you can build cmake from the source.
+## Obtaining CMake
 
-## Steps to build QUDA with cmake using the default configuration
-
-It is recommend to build QUDA in a separate folder (_out-of_source_). This has the advantage that you don't need to have different copies of QUDA on your disk to build separate configurations (e.g. for different GPU architectures) or need to trigger a full rebuild in your local QUDA copy to build it for a different GPU.
-
-After downloading QUDA from github create a build directory (name is arbitrary - here we use `build`):
+You are likely going to build QUDA on a remote machine with a module system. Try 
 ```
-mkdir build
+module avail cmake
 ```
-Then call cmake in that directory and tell cmake where to find the QUDA sources
+to see if the module loader has a `CMake` option. If it does not have a `CMake` module loaded, please ask the system administrator to add the module. In the meantime, you can download the source code [here](https://cmake.org). Once you've gone through the build steps of `CMake`, prepend your `PATH` so that your environment can access the binaries.
+
+## Building QUDA using CMake
+
+It is recommend to build QUDA in a separate folder (_out-of_source_). This has the advantage that you don't need to have different copies of the QUDA source code on your disk to build separate configurations (e.g. for different GPU architectures) or need to trigger a full rebuild in your local QUDA copy to build it for a different architecture. For example, suppose you have a machine with two GPU partitions. One has NVIDIA P100, and the other has NVIDIA V100. One can download one copy of the QUDA source code (typically named `quda`) and then have two build directories (say, `build_p100` and `build_v100`). The advantage here is that when the source code is updated or modified, one need only change the source code once, then update each build as required.
+
+## cmake Vs ccmake
+After downloading QUDA from github, create a build directory and cd into it (the name is arbitrary - here we use `build`):
 ```
-cd build;
-# replace ../quda with the path to your QUDA sources in the line below
-cmake ../quda 
-```
-
-That will configure QUDA with the default options. In the (unlikely) case that you are happy with them you can build quda by just calling 
-```
-make # use the -j option to build in parallel
-```
-
-## Specifying your desired configuration
-
-
-cmake provides various ways to change your configuration. None of them is preferred and you may choose your preferred way. 
-However the first two methods allow a convenient way to explore options. All options specific to QUDA are prefixed with 'QUDA_'. 
-
-2.    Change the options using the text mode interface by calling `ccmake` in your build directory. This will bring up an text mode interface that allows you to explore the build options and change them. After changing option press `c` to configure. As this will force cmake to find further tools / libraries (like locate mpi if you build using mpi) new variables may pop up here and may require you to run multiple times. As soon as the 'Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will create your configuration. 
-
-3. In the unlikely case that you are on a local machine you may also have a GUI for cmake. This behaves similar to `ccmake`
-
-1. Define the value of variables when calling cmake, e.g.:
-    ``` cmake ../quda -DQUDA_MPI=ON```
-    This is way is useful if you are scripting your build as you only need to call a single command.
-
-4. cmake creates a file called `CMakeCache.txt` in your build directory and you can edit it using your preferred editor. 
-
-After you configured QUDA just call make to build it in your build directory. In case cmake needs to figure out additional tools / libraries for you configuration it will rerun automatically when you call make, configure everything and then continue with the build.
-The source directory remains unchanged. This allows you to build different configurations using only once checkout and if you want to start fresh just delete your build directory. 
-
-
-## Notes for specific systems
-
-### Titan
-
-```
-# Example cmake script for building QUDA for MILC running on Titan
-# required modules: PrgEnv-gnu, cmake, cudatoolkit 
-CMAKE=cmake
-QUDASRC=..
 mkdir build
 cd build
-${CMAKE} ${QUDASRC} -DQUDA_GPU_ARCH=sm_35 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRACR_DOMAIN_WALL=OFF -DQUDA_HISQ_LINK=ON -DQUDA_GAUGE_FORCE=ON -DQUDA_HISQ_FORCE=ON -DQUDA_MPI=ON
 ```
+There are two methods one can use to build. The first is to use `ccmake`:
 
-### Blue Waters
+### ccmake
+```
+ccmake ../quda
+```
+This will bring up a text based GUI for all the QUDA CMake options. If you take this route, please take note that pressing the `t` key in the GIU will bring up extra CMAKE options. This, at first, can seem a little daunting, but the majority of the options you see here are automatically populated. Options are grouped into two main parts: CMAKE options (revealed by hitting `t`) and QUDA options, each prepended accordingly. CMAKE options are more to do with *HOW* to build QUDA, and `QUDA` options are more to do with *WHAT* parts to build.
 
-### JLab
+The CMAKE options `CMAKE_CUDA_HOST_COMPILER`, `CMAKE_CXX_COMPILER` and `CMAKE_C_COMPILER` dictate which host `C++` and `C` and compiler to use. If you want to use a specific compiler, you must set these manually.
 
-### FNAL
+The QUDA options, such as `QUDA_DIRAC_CLOVER` instruct `CMake` to build the wilson clover kernels. If you wish to use them, you must set them `ON`. If you do not wish to use a specific part of QUDA, it is strongly recommended that you turn `OFF` that QUDA option. That way QUDA will not compile unwanted parts of the code.
+
+After changing the options to your preferences, press `c` to configure. As this will force CMake to find further tools / libraries (like locate mpi if you build using mpi). New variables may pop up here and may require you to run multiple times. As soon as the 'Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will generate your configuration. 
+
+### cmake
+If using the text GUI is not to your liking, then you can configure QUDA directly using `cmake`. For example,
+``` 
+cmake ../quda -DQUDA_MPI=ON
+```
+This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.
+
+### building
+In either case, once QUDA has been configured, you can build with
+```
+make -j N
+```
+where N is the number of available CPU cores.
 
 ## Building with Intel compilers
 
