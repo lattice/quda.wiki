@@ -15,6 +15,7 @@
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
+* [[Staggered-Multigrid-Solver-(WIP)]]
 
 ## QUDA Development
 
