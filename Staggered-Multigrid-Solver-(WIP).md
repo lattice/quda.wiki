@@ -33,9 +33,7 @@ cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_DIRAC_WILSON=O
 -DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=6 ${QUDA_SRC_DIRECTORY}
 ```
 
-# Running
-
-## Command without deflation on the coarsest level
+# Running w/out deflation on the coarsest level
 
 In practice, there are plenty of values that are best kept fixed. Values that need to be tuned are given environment variables in the command and then discussed below.
 
@@ -61,3 +59,34 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
 --mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
 ```
+
+## Environment variables:
+
+### `${LOCAL_DIM}` and `${GRIDSIZE}`
+
+_On a 16 GB GPU_, a good goal is to have a local volume of around 24x24x24x24 or 32x32x24x16 (up to permutations). With managed memory support (i.e., `export QUDA_MANAGED_MEMORY="ON"`), we should be able to push this larger, but that's a work in progress.
+
+Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 4. Further, when using ASQTAD/HISQ (anything with a long link), the local dimension must be divisible by 8. (QUDA has the requirement that the local dimension for HISQ must be at least 6.)
+
+### `${GAUGE_PATH}`, `${MASS}`, `${TADPOLE_COEFF}`
+
+Self explanatory.
+
+### `${FIRST_AGGREGATE}` and `${SECOND_AGGREGATE}`
+
+These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As a note, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `2 2 2 2`, that is, a 2x2x2x2 aggregate.
+
+Some worked examples (up to permutations):
+
+Fine local volume `24x24x24x24` -> pseudo-fine volume `12x12x12x12`: `FIRST_AGGREGATE="3 3 3 2"`, `SECOND_AGGREGATE="2 2 2 3"`
+
+Fine local volume `16x32x32x24` -> pseudo-fine volume `8x16x16x12`: `FIRST_AGGREGATE="2 4 4 3"`, `SECOND_AGGREGATE="2 2 2 2"`
+
+Fine local volume `48 48 12 12` -> pseudo-fine volume `24x24x6x6`: `FIRST_AGGREGATE="2 4 3 3"`, `SECOND_AGGREGATE="6 3 1 1"`
+
+
+Some intuition to work with when setting your own:
+
+It's more instructive to first set the intermediate to coarsest aggregate, then work backwards to find the pseudo-fine to intermediate aggregate. On a 16 GB GPU, the coarsest level should have a local volume of 2x2x2x2 (odd dimensions are not allowed), and the intermediate to coarsest aggregate should be a site thinning of roughly a factor of 16. For this reason, `${SECOND_AGGREGATE}` should be (up to a permutation) something along the lines of `2 2 2 2`, `4 2 2 1`, `2 3 2 2`, etc. 
+
+Once `${SECOND_AGGREGATE}` has been determined, `${FIRST_AGGREGATE}` follows by figuring out what takes you from the pseudo-fine to intermediate level consistent to what the intermediate level local volume should be via the process above.
