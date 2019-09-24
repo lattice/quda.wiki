@@ -15,7 +15,7 @@
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
-* [[Staggered-Multigrid-Solver-(WIP)]]
+* [Staggered Multigrid Solver (WIP)](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29)
 
 ## QUDA Development
 
