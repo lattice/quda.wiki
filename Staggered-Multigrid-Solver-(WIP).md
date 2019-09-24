@@ -1,4 +1,10 @@
-This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_multigrid_invert_test` test routine, which currently resides in the `feature/multigrid-circlestag` branch. 
+This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_multigrid_invert_test` test routine, which currently resides in the `feature/multigrid-circlestag` branch:
+
+```
+git clone https://github.com/lattice/quda
+cd quda
+git checkout feature/multigrid-circlestag
+```
 
 # Compiling
 
