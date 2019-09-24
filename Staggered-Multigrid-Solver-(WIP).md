@@ -53,7 +53,7 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
 --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
 --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
---mg-setup-inv 2 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+--mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
 --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
 --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
 --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
