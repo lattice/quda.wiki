@@ -19,9 +19,10 @@ cmake -DCMAKE_BUILD_TYPE=DEVEL -DQUDA_BUILD_SHAREDLIB=OFF -DQUDA_DIRAC_WILSON=ON
 -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_DOWNLOAD_USQCD=ON \
 -DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=6 ${QUDA_SRC_DIRECTORY}
+cmake .
 ```
 
-Note that, for now, this doesn't disable Wilson-type fermions, for the sheer virtue that compiling staggered multigrid without Wilson-type fermions enabled just hasn't been tested yet. (The reason why this may make a difference is if something incidentally as a compile guard that shouldn't matter at this point.)
+Please note the second `cmake .` is intentional.
 
 ## Compiling with an explicit USQCD install
 
@@ -35,6 +36,7 @@ cmake -DCMAKE_BUILD_TYPE=DEVEL -DQUDA_BUILD_SHAREDLIB=OFF -DQUDA_DIRAC_WILSON=ON
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON \
 -DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
 -DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=6 ${QUDA_SRC_DIRECTORY}
+cmake .
 ```
 
 # Running w/out deflation on the coarsest level
@@ -44,7 +46,7 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 ```
 ./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --solve-type direct --compute-fat-long true \
---load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} \
+--load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
 --prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec single \
 --recon 13 --recon-sloppy 13 --recon-precondition 9 \
 --mg-levels 4 --mg-coarse-solve-type 0 direct \
@@ -72,7 +74,7 @@ _On a 16 GB GPU_, a good goal is to have a local volume of around 24x24x24x24 or
 
 Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 4. Further, when using ASQTAD/HISQ (anything with a long link), the local dimension must be divisible by 8. (QUDA has the requirement that the local dimension for HISQ must be at least 6.)
 
-### `${GAUGE_PATH}`, `${MASS}`, `${TADPOLE_COEFF}`
+### `${TOL}`, `${GAUGE_PATH}`, `${MASS}`, `${TADPOLE_COEFF}`
 
 Self explanatory.
 
@@ -94,3 +96,18 @@ Some intuition to work with when setting your own:
 It's more instructive to first set the intermediate to coarsest aggregate, then work backwards to find the pseudo-fine to intermediate aggregate. On a 16 GB GPU, the coarsest level should have a local volume of 2x2x2x2 (odd dimensions are not allowed), and the intermediate to coarsest aggregate should be a site thinning of roughly a factor of 16. For this reason, `${SECOND_AGGREGATE}` should be (up to a permutation) something along the lines of `2 2 2 2`, `4 2 2 1`, `2 3 2 2`, etc. 
 
 Once `${SECOND_AGGREGATE}` has been determined, `${FIRST_AGGREGATE}` follows by figuring out what takes you from the pseudo-fine to intermediate level consistent to what the intermediate level local volume should be via the process above.
+
+# Running with CG
+
+As a point of comparison, it's useful to also perform a solve on the staggered operator `{{m, D_eo},{D_oe,m}}` via a CG solve on the Schur preconditioned operator `m^2 - D_eo D_oe` (covered via `--test 1` in the command below). Since the staggered MG algorithm is a solve on the full operator, an MG solve to a relative residual tolerance `${TOL}` needs to be compared to a CG solve to a relative residual tolerance of `${TOL}` times `${MASS}`. In `bash`, this can be computed by `CGTOL=$(echo "$MASS $TOL" | awk ' { print $1*$2; } ')`, which we include below.
+
+```
+CGTOL=$(echo "$MASS $TOL" | awk ' { print $1*$2; } ')
+./staggered_invert_test --dim ${LOCALSIZE} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+--dslash-type asqtad --test 1 --compute-fat-long true \
+--load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${CGTOL} \
+--prec double --recon 18 --prec-sloppy half --recon-sloppy 13
+```
+
+Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particularly ill-conditioned operators it seems to not making much of a time-to-solution difference...
+
