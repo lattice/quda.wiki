@@ -45,12 +45,12 @@ cmake ../quda -DQUDA_MPI=ON
 ```
 This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.
 
-### building
+### Building
 In either case, once QUDA has been configured, you can build with
 ```
 make -j N
 ```
-where N is the number of available CPU cores.
+where N is the number of available CPU cores, or alternatively just `make -j`, when oversubscribe the CPU cores.  This latter approach has typically the shortest time to compile.
 
 ## Reducing QUDA's build time
 
@@ -73,6 +73,8 @@ The following are advanced options that can be specified directly to `cmake` wit
 * `QUDA_MAX_MULTI_BLAS_N=1` - disables some kernel fusion optimization for BLAS routines
 
 ** - signifies this option is post QUDA 1.0
+
+Finally to minimize linking overheads, both the actual link time, and final binary sizes, we recommend to build QUDA as a shared library (`QUDA_BUILD_SHAREDLIB=ON`).  If you do so, you must ensure that the path to the built QUDA library `libquda.so` is included in your `LD_LIBRARY_PATH`. 
 
 ## Building with Intel compilers
 
