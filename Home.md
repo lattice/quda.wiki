@@ -1,13 +1,21 @@
 # Welcome to the QUDA wiki!
 
-## Using QUDA
+## Building QUDA
 
+The following pages give information on QUDA's build system and dependencies
 * [[QUDA Quick Start Guide]]
 * [[QUDA build with cmake]] _(for QUDA >= 0.8)_
 * [[QUDA dependencies]]
+* [[QUDA Environment Variables]]
+
+## Multi-GPU QUDA
+
+These pages give information on how to build QUDA using MPI
 * [[Multi GPU Support]]
 * [[Installing MVAPICH2 GDR]]
-* [[QUDA Environment Variables]]
+* [[QIO and QMP]]
+## QUDA features
+
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
