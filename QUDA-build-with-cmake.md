@@ -52,6 +52,28 @@ make -j N
 ```
 where N is the number of available CPU cores.
 
+## Reducing QUDA's build time
+
+Due to QUDA's extensive use of templates, compiling QUDA can take a long time to complete.  For this reason, we have provided a variety of CMake options to constrain the compilation trajectory, which can dramatically reduce compilation time.
+
+First and foremost, only enable the Dirac operators that you intend to use.  By default all Dirac operators are enabled, so need to disable these.  The following is the list of Dirac operators that are present in QUDA, these can be disabled using  `cmake` with `-D` or can be set directly with `ccmake`
+* `QUDA_DIRAC_WILSON` - Wilson Dirac operators
+* `QUDA_DIRAC_CLOVER` - Wilson-clover operators (implies `QUDA_DIRAC_WILSON`)
+* `QUDA_DIRAC_TWISTED_MASS` - Twisted-mass Dirac operators
+* `QUDA_DIRAC_NDEG_TWISTED_MASS` - Non-degenerate twisted-mass operators
+* `QUDA_DIRAC_TWISTED_CLOVER` - Twisted-clover Dirac operators (implies `QUDA_DIRAC_CLOVER`)
+* `QUDA_DIRAC_CLOVER_HASENBUSH`** - Specialized operator for Hasenbusch preconditioning (implies `QUDA_DIRAC_CLOVER` and `QUDA_DIRAC_TWISTED_CLOVER`)
+* `QUDA_DIRAC_STAGGERED` - Naive staggered and improved (HISQ) staggered operators
+* `QUDA_DIRAC_DOMAIN_WALL` - Shamir Domain-wall (4-d and 5-d preconditioned) and Möbius operators 
+
+The following are advanced options that can be specified directly to `cmake` with `-D` or can be set using `ccmake` under advanced options: 
+* `QUDA_PRECISION=n` - where `n` is 4-bit number that specifies which precisions we will enable (8 - double, 4 - single, 2 - half, 1 - quarter).  Default value is 14, which corresponds to double/single/half enabled and quarter disabled.
+* `QUDA_RECONSTRUCT=n` - where `n` is 3-bit number that specifies which reconstructs we will enable (4 - reconstruct-no, 2 - reconstruct-12/13, 1 - reconstruct-8/9).  Default value is 7 which enables all reconstruct types.
+* `QUDA_REDUCE_SINGLE_WARP=ON`** - where this option only compiles reduction kernels with block-size = 32, dramatically accelerating of the reduction kernels (reduce_quda.cu, multi_reduce_quda.cu, etc.)  This will affect reduction performance, so should be used for fast debugging or development builds, hence the default value is `OFF`, 
+* `QUDA_MAX_MULTI_BLAS_N=1` - disables some kernel fusion optimization for BLAS routines
+
+** - signifies this option is post QUDA 1.0
+
 ## Building with Intel compilers
 
 When using icc or icpc (or some Intel cross compiler such as cray's cc, CC) builds will fail due to recursive includes of some of QUDA's header files. To sidestep this, simply set the CMake variable `CUDA_HOST_COMPILER` to some `g++`. This will eventually get baked into the `CMakeLists.txt` file so it's done automatically, with a warning issued at configuration time.
