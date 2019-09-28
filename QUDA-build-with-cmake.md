@@ -56,7 +56,7 @@ where N is the number of available CPU cores.
 
 Due to QUDA's extensive use of templates, compiling QUDA can take a long time to complete.  For this reason, we have provided a variety of CMake options to constrain the compilation trajectory, which can dramatically reduce compilation time.
 
-First and foremost, only enable the Dirac operators that you intend to use.  By default all Dirac operators are enabled, so need to disable these.  The following is the list of Dirac operators that are present in QUDA, these can be disabled using  `cmake` with `-D` or can be set directly with `ccmake`
+First and foremost, only enable the Dirac operators that you intend to use.  By default all Dirac operators are enabled, so need to disable these.  The following is the list of Dirac operators that are present in QUDA, these can be disabled using  `cmake` with `-D` or can be set directly with `ccmake`, e.g., -`-DQUDA_DIRAC_WILSON=OFF` would disable Wilson fermions.
 * `QUDA_DIRAC_WILSON` - Wilson Dirac operators
 * `QUDA_DIRAC_CLOVER` - Wilson-clover operators (implies `QUDA_DIRAC_WILSON`)
 * `QUDA_DIRAC_TWISTED_MASS` - Twisted-mass Dirac operators
