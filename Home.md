@@ -20,7 +20,6 @@ These pages give information on how to build QUDA using MPI
 * [[EigCG, GMRES-DR, and FGMRES-DR]]
 * [[Multigrid Solver]]
 * [[Thick Restarted Eigensolver]]
-** [[page]]
 * [[MILC with QUDA]]
 * [[Clover]]
 * [[Heatbath]]
