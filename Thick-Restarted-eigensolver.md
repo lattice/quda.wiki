@@ -175,6 +175,13 @@ Fourth line (the meat and potatoes of deflation, more details above):
 * `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-nConv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
 * `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can modify these flags to exactly compute the largest eigenvalue as a first step.
 
+## Initial Guess Deflation
+
+One can use the eigensolver to deflate the initial guess when using a `CG` or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eiegsolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed.
+
+And example command is given:
+
+```
 
 ## ARPACK interafce ##
 
