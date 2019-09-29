@@ -23,6 +23,17 @@ The following pages give information on QUDA's build system and dependencies
 
 These pages give information on how to build QUDA using MPI
 * [[Multi GPU Support]]
+    1. [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#compiling-for-multi-gpu)
+    2. [Running](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running)
+    3. [Running QUDA's Tests](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running-qudas-tests)
+    4. [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
+    5. [Peer-to-peer Communication](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
+    6. [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#gpu-direct-rdma-and-cuda-aware-mpi)
+    7. [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance)
+    8. [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
+    9. [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
+    10. [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
+    11. [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
 * [[Installing MVAPICH2 GDR]]
 * [[QIO and QMP]]
 
