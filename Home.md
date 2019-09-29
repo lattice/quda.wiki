@@ -26,6 +26,13 @@ These pages give information on how to build QUDA using MPI
 * [[HISQ Stencil]]
 * [Staggered Multigrid Solver (WIP)](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29)
 
+## Using QUDA In Your LQCD applications
+
+* [[QUDA Interface]]
+* [[QUDA Parameter Structures]]
+* [[QUDA Data Structures And Types]]
+* [[Best Practices]]
+
 ## QUDA Development
 
 ### Hacking QUDA
