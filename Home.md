@@ -14,7 +14,8 @@ These pages give information on how to build QUDA using MPI
 * [[Multi GPU Support]]
 * [[Installing MVAPICH2 GDR]]
 * [[QIO and QMP]]
-## QUDA features
+
+## QUDA Features
 
 * [[Deflated Solvers]]
 * [[Multigrid Solver]]
