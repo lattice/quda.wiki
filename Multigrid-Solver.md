@@ -2,6 +2,14 @@ The feature/multigrid branch contains the present work in progress on implementi
 
 **Note the QUDA Multigrid interface is experimental, and is evolving, and is thus subject to change.  For the most upto date interface semantics we refer to the canonical multigrid_invert_test example in the tests directory.**
 
+## Contents
+1. [Setting up the Multigrid solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#setting-up-the-multigrid-solver)
+2. [Running the Multigrid solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#running-the-multigrid-solver)
+3. [Example solve using Multigrid](https://github.com/lattice/quda/wiki/Multigrid-Solver#example)
+4. [Tuning the Multigrid solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#tuning-the-multigrid-solver)
+5. [Multigrid with coarse grid deflation](https://github.com/lattice/quda/wiki/Multigrid-Solver#multigrid-inverter--lanczos)
+
+
 ## Setting up the Multigrid Solver
 
 Before we can use the multigrid solver, we first must run the adaptive setup.  Here we describe the various parameters involved.
