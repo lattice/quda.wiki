@@ -179,7 +179,7 @@ Fourth line (the meat and potatoes of deflation, more details above):
 
 One can use the eigensolver to deflate the initial guess when using a `CG` or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eiegsolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed.
 
-And example command is given:
+An example command is given:
 
 ```
 ./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-nEv 32 --eig-nConv 32 --eig-nKr 96 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
