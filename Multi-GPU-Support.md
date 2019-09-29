@@ -21,6 +21,8 @@ QMP compilation instructions can be found [here](https://github.com/usqcd-softwa
 
 QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency.  This is most easily obtained using recursive cloning `git clone --recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, then `make` and finally `make install`.
 
+Alternatively, one can use QUDA's automated download and compile feature, documented [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp)
+
 ## Running
 
 Running on multiple GPUs is similar to running any other MPI application.  In general, one process will be assigned to each GPU, unless one is running with CUDA MPS enabled.  One important thing to note is to make sure that all of QUDA's environmental variables are propagated to all processes, since these control some of QUDA's internal control flow, each process should see the same variable settings.  Perhaps the easiest way to do this is to use a run script as given [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance). Alternatively one can set the broadcast of environment variables using the job launcher, e.g., with OpenMPI's mpirun using `-x QUDA_RESOURCE_PATH=/path/to/somewhere`.  
