@@ -37,7 +37,9 @@ These pages give information on how to build QUDA using MPI
 * [[Installing MVAPICH2 GDR]]
 * [[QIO and QMP]]
 
-## QUDA Features
+## QUDA Solver Acceleration Strategies
+
+QUDA has several features one can take advantage of to accelerate operator inversion. We list here some of the algorithms currently available.
 
 * [[EigCG, GMRES-DR, and FGMRES-DR]]
     1. [EigCG](https://github.com/lattice/quda/wiki/EigCG%2C-GMRES-DR%2C-and-FGMRES-DR#eigcg)
@@ -58,6 +60,13 @@ These pages give information on how to build QUDA using MPI
     2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#staggered-eigensolver)
     3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#initial-guess-deflation)
     4. [ARPACK Interafce](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#arpack-interafce)
+
+QUDA also offers the option to use mixed precision in its solvers
+
+* [[Mixed Precision]]
+
+Miscellaneous features
+
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
