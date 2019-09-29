@@ -17,7 +17,7 @@ These pages give information on how to build QUDA using MPI
 
 ## QUDA Features
 
-* [[Deflated Solvers]]
+* [[EigCG, GMRES-DR, and FGMRES-DR]]
 * [[Multigrid Solver]]
 * [[MILC with QUDA]]
 * [[Thick Restarted eigensolver]]
