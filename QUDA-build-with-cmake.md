@@ -1,4 +1,4 @@
-# QUDA and cmake
+## QUDA and CMake
 
 Starting with version 0.9, QUDA must be built using [cmake](https://cmake.org). To build QUDA with CMake you need to have cmake 3.12 or later. Try
 ```
