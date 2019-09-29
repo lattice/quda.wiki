@@ -182,6 +182,10 @@ One can use the eigensolver to deflate the initial guess when using a `CG` or `G
 And example command is given:
 
 ```
+./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-nEv 32 --eig-nConv 32 --eig-nKr 96 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
+```
+
+Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
 
 ## ARPACK interafce ##
 
