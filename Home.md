@@ -4,8 +4,17 @@
 
 The following pages give information on QUDA's build system and dependencies
 * [[QUDA Quick Start Guide]]
-* [[QUDA build with cmake]] _(for QUDA >= 0.8)_
-* [[QUDA dependencies]]
+    1. [Installation](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#installation)
+    2. [Internal Testing](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#internal-tests)
+    3. [Kernel Autotuning](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#kernel-autotuning)
+    4. [Debugging](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#debugging)
+* [[QUDA Build With CMake]] _(for QUDA >= 0.8)_
+    1. [QUDA and CMake](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#debugging)
+    2. [Obtaining CMake](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#obtaining-cmake)
+    3. [Building QUDA using CMake](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#building-quda-using-cmake)
+    4. [Reducing QUDA build time](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#reducing-qudas-build-time)
+    5. [QUDA and Intel Compilers](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#building-with-intel-compilers)
+* [[QUDA Dependencies]]
 * [[QUDA Environment Variables]]
 
 ## Multi-GPU QUDA
