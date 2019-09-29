@@ -19,12 +19,16 @@ These pages give information on how to build QUDA using MPI
 
 * [[EigCG, GMRES-DR, and FGMRES-DR]]
 * [[Multigrid Solver]]
+* [[Staggered Multigrid Solver (WIP)]]
 * [[Thick Restarted Eigensolver]]
-* [[MILC with QUDA]]
+    1. [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration)
+    2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#staggered-eigensolver)
+    3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#initial-guess-deflation)
+    4. [ARPACK Interafce](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#arpack-interafce)
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
-* [[Staggered Multigrid Solver (WIP)]]
+* [[MILC with QUDA]]
 
 ## Using QUDA In Your LQCD applications
 
