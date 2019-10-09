@@ -1,3 +1,7 @@
+# cuda-memcheck
+
+The CUDA toolkit include a valgrind-like tool `cuda-memcheck` which can be used to isolate memory errors.  However, due to QUDA's large number of kernels, the default patching behavior of the tool can result in the host system running out of CPU memory, resulting in virtual memory swapping causing a huge slowdown.  To rectify this issue, set the environment variable `CUDA_MEMCHECK_PATCH_MODULE=1`.  Note this setting requires an NVIDIA driver 418 or greater. 
+
 # Sanitizers
 
 QUDA supports address and undefined sanitizers to aid in finding subtle, difficult to find memory bugs.  To enable the use of sanitizers, ensure that you build with g++ or clang++, and set `-DCMAKE_BUILD_TYPE=SANITIZE`.  This will build QUDA with both the address and undefined sanitizers enabled (`-fsanitize=address,undefined`).
