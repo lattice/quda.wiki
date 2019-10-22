@@ -70,10 +70,10 @@ Miscellaneous features
 * [[Clover]]
 * [[Heatbath]]
 * [[HISQ Stencil]]
-* [[MILC with QUDA]]
 
 ## Using QUDA In Your LQCD applications
 
+* [[MILC with QUDA]]
 * [[QUDA Interface]]
 * [[QUDA Parameter Structures]]
 * [[QUDA Data Structures And Types]]
