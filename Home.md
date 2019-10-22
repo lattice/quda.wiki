@@ -74,6 +74,7 @@ Miscellaneous features
 ## Using QUDA In Your LQCD applications
 
 * [[MILC with QUDA]]
+* [[Chroma with QUDA]]
 * [[QUDA Interface]]
 * [[QUDA Parameter Structures]]
 * [[QUDA Data Structures And Types]]
