@@ -6,40 +6,35 @@ You can obtain QUDA using the following:
 ```
 git clone https://github.com/lattice/quda.git
 ```
-The current master branch of QUDA is known to work with MILC, however, at the moment it is recommended that you use the `develop` branch which contains further improvements that haeve been merged into the master branch.  The current head version of MILC is known to work this.
+At the time of writing, the current stable release of QUDA is the 1.0 pre-release, located in the `release/1.0.x` branch.  Further improvements are merged into the `develop` branch (which is the git default) so if you want to live on the bleeding edge, you can use this branch, else use the 1.0 branch.
 ```
 cd quda
-git checkout develop 
+git checkout release/1.0.x
+cd ..
 ```
 
-In case you run into any issues with the current `develop` branch try
-```
-git checkout master
-```
-to use the latest released version.
-
-QUDA uses `cmake` to set compilation options.  For running wtith HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should do something like the following
+QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should do something like the following
 ```
 mkdir build
-cmake ${PATH_TO_CUDA} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON
+cmake ${PATH_TO_QUDA} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON
 ```
-Where above we implcitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices inlude: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).
+Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices include: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).  Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.
 
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
 make -j N
 ```
-where `N` is the number of cores / threads that the compilation node has.
+where `N` is the number of cores / threads that the compilation node has.  We typically recommend setting this to the number of hardware threads (e.g., hyperthreads) in the system.
 
 ### Obtaining and compiling MILC
 
-For use with QUDA we recommend the present `develop` branch of MILC.  This enables the maximum benefit of QUDA acceleration
+For use with QUDA we recommend the present `develop` branch of MILC.  This enables the maximum benefit of QUDA acceleration.
 ```
 git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout develop
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the su3_rhmd_hisq application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing it should (hopefully) result in a full build of MILC with QUDA acceleration for the desired application.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.
 
 
 ### Running MILC with QUDA
