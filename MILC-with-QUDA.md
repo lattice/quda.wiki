@@ -69,7 +69,7 @@ to specify a partitioning of the X axis in `MX` equal segments, the Y axis into 
 ```
 mpirun -np 8 ./su3_rhmc_hisq -geom 1 1 2 4 ...(other options)
 ```
-would result in local volumes of 32x32x16x16 on a 1x1x2x4 grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
+would result in local volumes of `32x32x16x16` on a `1x1x2x4` grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
 
 If you have compiled your code with QMP support, use `-qmp-geom` instead of `-geom`.
 
