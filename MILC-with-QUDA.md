@@ -20,6 +20,11 @@ cmake ${PATH_TO_QUDA} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OF
 ```
 Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices include: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).  Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.
 
+If you desire to use MILC with QMP/QIO enabled, then this should be enabled in QUDA with the additional parameters to cmake,
+```
+-DQUDA_MPI=OFF -DQUDA_QMP=ON -DQUDA_QMPHOME=${PATH_TO_QMP}
+```
+
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
 make -j N
@@ -37,22 +42,26 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout develop
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that QMP is enabled for MILC then it must also have been enabled when building QUDA.
 
 
 ### Running MILC with QUDA
 
-Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.  An exception to this could be if running on a system with many CPU cores, and MPI performance is superior to OpenMP performance.  Otherwise just set `OMP_NUM_THREADS` (or equivalent) to the number of cores available per process (per GPU).
+Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  If you have followed the above instructions to build QUDA, then QUDA will have been built as a shared library, and so you will need to include the path to the QUDA library in the `LD_LIBRARY_PATH`.
 
-Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.  This path should be set to a location that is accessible by whichever nodes are running the executable.
+Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.  An exception to this could be if running on a system with many CPU cores, and MPI performance is superior to OpenMP performance.  Otherwise just set `OMP_NUM_THREADS` (or equivalent) to the number of cores available per process (per GPU).
+
+Set a location for QUDA to write out its autotuning cache: e.g.,
+```
+export QUDA_RESOURCE_PATH=/tmp
+```
+On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.  This path should be set to a location that is accessible by whichever nodes are running the executable.
 
 ### Performance Tuning
 
 For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips).  
 
-Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning step.  Without it you will get most of the performance.
-
-To do this, use the command-line option
+By default MILC will attempt to split the problem between processes in order to minimize the surface-to-volume ratio of the local problem size.  This is in general a good thing to do, however, MILC favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is bad for running on modern architectures since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this, using the command-line option
 ```
 -geom MX MY MZ MT
 ```
@@ -62,7 +71,7 @@ mpirun -np 8 ./su3_rhmc_hisq -geom 1 1 2 4 ...(other options)
 ```
 would result in local volumes of 32x32x16x16 on a 1x1x2x4 grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
 
-If you have compiled your code with the SciDAC QMP package, use `-qmp-geom` instead of `-geom`.
+If you have compiled your code with QMP support, use `-qmp-geom` instead of `-geom`.
 
 ### Using QMP 
 
