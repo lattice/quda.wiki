@@ -59,7 +59,7 @@ On the first run QUDA will dump the kernel launch parameters here, for use in la
 
 ### Performance Tuning
 
-For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips).  
+For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/Multi-GPU-Support).  
 
 By default MILC will attempt to split the problem between processes in order to minimize the surface-to-volume ratio of the local problem size.  This is in general a good thing to do, however, MILC favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is bad for running on modern architectures since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this, using the command-line option
 ```
