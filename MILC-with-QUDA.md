@@ -24,7 +24,10 @@ Then finally to build QUDA, you should use a parallel build as QUDA can take a l
 ```
 make -j N
 ```
-where `N` is the number of cores / threads that the compilation node has.  We typically recommend setting this to the number of hardware threads (e.g., hyperthreads) in the system.
+where `N` is the number of cores / threads that the compilation node has.  We typically recommend setting this to the number of hardware threads (e.g., hyperthreads) in the system.  If you have set an install path when running cmake, then to complete the installation
+```
+make install
+```
 
 ### Obtaining and compiling MILC
 
