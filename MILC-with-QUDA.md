@@ -42,11 +42,13 @@ To aid compilation of MILC with QUDA support, there is a provided helper script 
 
 ### Running MILC with QUDA
 
-Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.
+Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.  An exception to this could be if running on a system with many CPU cores, and MPI performance is superior to OpenMP performance.  Otherwise just set `OMP_NUM_THREADS` (or equivalent) to the number of cores available per process (per GPU).
+
+Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.  This path should be set to a location that is accessible by whichever nodes are running the executable.
+
+### Performance Tuning
 
 For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/QUDA-multi-GPU-Running-Tips).  
-
-Set a location for QUDA to write out its autotuning cache: e.g., `export QUDA_RESOURCE_PATH=/tmp`.  On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.
 
 Lastly, by default MILC will attempt to split the problem between processes in order to minimize the surface to volume ration of the local problem size.  This is in general a good thing to do, however, it favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is typically bad for running on GPU since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this behaviour.  This optimization is at the level of the final few percent, so should be considered as a final tuning step.  Without it you will get most of the performance.
 
