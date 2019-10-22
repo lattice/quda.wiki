@@ -1,6 +1,6 @@
 These instructions are intended to be a quick start guide to getting MILC running with GPUs using the QUDA library.
 
-### Obtaining and configuring QUDA
+### Obtaining and compiling QUDA
 
 You can obtain QUDA using the following:
 ```
