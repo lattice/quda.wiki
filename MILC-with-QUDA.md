@@ -42,7 +42,7 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout develop
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that QMP is enabled for MILC then it must also have been enabled when building QUDA.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that if QMP is enabled for MILC then it must also have been enabled when building QUDA.
 
 
 ### Running MILC with QUDA
