@@ -1,3 +1,15 @@
+## Obtaining the Benchmarks
+
+The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) should be placed in the relevant directory (the subdirectory inside the benchmarks directory).
+
+| Benchmark | Volume | File | Link |
+| ----- | ----- | ----- | ----- |
+| Small | 18x18x18x36 | 18x18x18x36.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/18x18x18x36.chklat) |
+| Medium | 36x36x36x72 | 36x36x36x72.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/36x36x36x72.chklat) |
+| Large | 72x72x72x144 | 72x72x72x72.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/72x72x72x144.chklat) |
+| Grand Challenge | 144x144x144x288 | 144x144x144x288.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/144x144x144x288.chklat) |
+
+
 ## Running the Benchmarks
 
 For general running tips when using QUDA, we refer to https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide and https://github.com/lattice/quda/wiki/Multi-GPU-Support.  Note that on first call to any given GPU kernel, QUDA will autotune the launch parameters for optimal performance, and saving out these parameters to disk for subsequent reuse.  This adds some overhead that should not be counted in benchmarking.  We recommend therefore doing an initial short tuning run (e.g., set the second steps_per_trajectory in the input to 2) before then rerunning with the original setting for a benchmarking run.
