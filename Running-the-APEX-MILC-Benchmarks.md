@@ -16,9 +16,9 @@ For general running tips when using QUDA, we refer to QUDA [start guide](https:/
 
 The expected performance from running the MILC benchmarks will depend greatly on the node topology of the system being run.  Optimal performance will be obtained on systems with first-class GPU Direct RDMA performance, and to a lesser degree, systems that have fully-connected peer-to-peer node topologies.  For example, Piz Daint can complete the large problem benchmark in around 6300 seconds on 96 nodes.  There the limiting factor is the lack of GPU Direct RDMA performance in the 100 KiB-2 MiB message size regime which is critical for scalable performance.  This compares to DGX-1 Pascal, which can complete the benchmark in around the same time on half the total number of GPUs owing to improved GPU Direct RDMA performance.
 
-Included with the APEX MILC tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in MILC-apex/benchmarks/medium/su3_rhmd_hisq and MILC-apex_BW/benchmarks/*/su3_rhmd_hisq to point to the binary in the mild_qcd/ks_imp_rhmc directory.
+Included with the APEX MILC tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
 
-Assuming the necessary input lattices have been fetched using the provided wget scripts in MILC-apex_BW/benchmarks/lattices, we are now in a position to run the benchmarks.
+Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.
 
 ## Single GPU / single CPU systems
 
