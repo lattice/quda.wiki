@@ -17,7 +17,7 @@ QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e
 ```
 mkdir build
 cd build
-cmake ../quda -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_QMP=ON -DQUDA_DOWNLOAD_USQCD=ON
+cmake ../quda -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON
 ```
 Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
@@ -25,7 +25,7 @@ Where above we implicitly assume that the CUDA and MPI compilers are present in 
 * `sm_60` for Pascal (Tesla P100, Quadro GP100)
 * `sm_70` for Volta (Tesla V100, Quadro V100)
 
-Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.
+Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.  The final three arguments concern the installation of the USQCD companion libraries QMP and QIO.  QUDA can automate their download and installation, and that is what we have enabled here.
 
 Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
@@ -44,8 +44,7 @@ git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout develop
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that if QMP is enabled for MILC then it must also have been enabled when building QUDA.
-
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that we need to point MILC to the installed QMP and QIO as part of the QUDA installation.
 
 ### Running MILC with QUDA
 
