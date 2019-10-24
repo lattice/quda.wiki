@@ -44,7 +44,7 @@ For reference, as of the time of writing, this benchmark should take less than 3
 
 For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
 
-The listings below show the modified milc_in.sh (in MILC_APEX/benchmarks directory) and run_large.sh (in MILC_APEX/benchmarks/large) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
+The listings below show the modified milc_in.sh (in `MILC_APEX/benchmarks` directory) and run_large.sh (in `MILC_APEX/benchmarks/large`) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
 
 Listing 1: Modified milc_in.sh script that parametrizes the process topology.  Additions are marked in green.
 ```diff
