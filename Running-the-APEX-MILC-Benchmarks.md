@@ -13,7 +13,7 @@ The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project
 
 For general running tips when using QUDA, we refer to QUDA [start guide](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-GPU guide](https://github.com/lattice/quda/wiki/Multi-GPU-Support).  Note that on first call to any given GPU kernel, QUDA will autotune the launch parameters for optimal performance, and saving out these parameters to disk for subsequent reuse.  This adds some overhead that should not be counted in benchmarking.  We recommend therefore doing an initial short tuning run (e.g., set the second steps_per_trajectory in the input to 2) before then rerunning with the original setting for a benchmarking run.
 
-The expected performance from running the MILC benchmarks will depend greatly on the node topology of the system being run.  Optimal performance will be obtained on systems with first-class GPU Direct RDMA performance, and to a lesser degree, systems that have fully-connected peer-to-peer node topologies.  For example, Piz Daint can complete the large problem benchmark in around 6300 seconds on 96 nodes.  There the limiting factor is the lack of GPU Direct RDMA performance in the 100 KiB-2 MiB message size regime which is critical for scalable performance.  This compares to DGX-1 Pascal, which can complete the benchmark in around the same time on half the total number of GPUs owing to improved GPU Direct RDMA performance.
+The expected performance from running the MILC benchmarks will depend greatly on the node topology of the system being run.  Optimal performance will be obtained on systems with first-class GPU Direct RDMA performance, and to a lesser degree, systems that have fully-connected peer-to-peer node topologies.  For example, Piz Daint can complete the large problem benchmark in around ~6300~ (update this old number) seconds on 96 nodes.  There the limiting factor is the lack of GPU Direct RDMA performance in the 100 KiB-2 MiB message size regime which is critical for scalable performance.  This compares to DGX-1 Pascal, which can complete the benchmark in around the same time on half the total number of GPUs owing to improved GPU Direct RDMA performance.
 
 ## Running the Benchmarks
 
@@ -35,6 +35,7 @@ export LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib # set path to QUDA lib
 export QUDA_RESOURCE_PATH=.                        # set path to write out tunecache.tsv
 export QUDA_MILC_HISQ_RECONSTRUCT=13               # set QUDA-MILC solver optimization
 export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9         # set QUDA-MILC solver optimization
+export OMP_NUM_THREADS=2                           # two threads per process
 ./run_small.sh
 ```
 For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
