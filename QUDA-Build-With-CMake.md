@@ -36,14 +36,15 @@ The CMAKE options `CMAKE_CUDA_HOST_COMPILER`, `CMAKE_CXX_COMPILER` and `CMAKE_C_
 
 The QUDA options, such as `QUDA_DIRAC_CLOVER` instruct `CMake` to build the wilson clover kernels. If you wish to use them, you must set them `ON`. If you do not wish to use a specific part of QUDA, it is strongly recommended that you turn `OFF` that QUDA option. That way QUDA will not compile unwanted parts of the code.
 
-After changing the options to your preferences, press `c` to configure. As this will force CMake to find further tools / libraries (like locate mpi if you build using mpi). New variables may pop up here and may require you to run multiple times. As soon as the 'Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will generate your configuration. 
+After changing the options to your preferences, press `c` to configure. As this will force CMake to find further tools / libraries (like locate mpi if you build using mpi). New variables may pop up here and may require you to run multiple times. As soon as the `Press [g] to generate and exit` option is shown at the bottom of the screen you may use it and cmake will generate your configuration. 
 
 ### cmake
 If using the text GUI is not to your liking, then you can configure QUDA directly using `cmake`. For example,
 ``` 
 cmake ../quda -DQUDA_MPI=ON
+cmake .
 ```
-This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.
+This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.  The second `cmake .` (and no other arguments) command is often required to ensure that all configuration by `cmake` is completed.  Without this second step, some configuration may not be complete (this is equivalent to `ccmake` requiring multiple configuration passes.
 
 ### Building
 In either case, once QUDA has been configured, you can build with
