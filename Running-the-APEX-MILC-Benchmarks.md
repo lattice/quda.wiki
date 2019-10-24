@@ -28,7 +28,7 @@ In Tables 1 and 2 below we show the modified milc_in.sh and run_large.sh scripts
 
 
 Table 1 Modified milc_in.sh script that parametrizes the process topology.  Changes and additions are marked in red.
-```
+```diff
 #!/bin/bash
 #
 # The follwoing need to be defined before calling run_milc
