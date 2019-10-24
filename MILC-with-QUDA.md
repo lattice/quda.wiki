@@ -18,7 +18,13 @@ QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e
 mkdir build
 cmake ${PATH_TO_QUDA_SRC} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON
 ```
-Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Other choices include: sm_35 for Kepler (Tesla K20 / K40 / K80), sm_52 for Maxwell (Tesla M40 / Quadro M6000), and sm_60 for Pascal (Tesla P100, Quadro GP100).  Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.
+Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
+* `sm_35` for Kepler (Tesla K20 / K40 / K80)
+* `sm_52` for Maxwell (Tesla M40 / Quadro M6000)
+* `sm_60` for Pascal (Tesla P100, Quadro GP100)
+* `sm_70` for Volta (Tesla V100, Quadro V100)
+
+Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.
 
 If you desire to use MILC with QMP/QIO enabled, then this should be enabled in QUDA with the additional parameters to cmake,
 ```
