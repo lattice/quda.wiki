@@ -24,9 +24,9 @@ Assuming the necessary input lattices have been fetched using the instructions w
 
 For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
 
-In Tables 1 and 2 below we show the modified milc_in.sh (in MILC_APEX/benchmarks directory) and run_large.sh (in MILC_APEX/benchmarks/large) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
+The listings below show the modified milc_in.sh (in MILC_APEX/benchmarks directory) and run_large.sh (in MILC_APEX/benchmarks/large) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
 
-Table 1 Modified milc_in.sh script that parametrizes the process topology.  Additions are marked in green.
+Listing 1: Modified milc_in.sh script that parametrizes the process topology.  Additions are marked in green.
 ```diff
 #!/bin/bash
 #
@@ -139,7 +139,7 @@ EOI
 }
 ```
 
-Table 2 Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
+Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
 ```
 #!/bin/bash -l
 #SBATCH --partition=regular
@@ -236,11 +236,11 @@ module load daint-gpu
   echo -n "$0: End time: "; date
 ```
 
-### Multi GPU and / or multi dual-socket systems
+### Multi-GPU and / or multi-GPU dual-socket systems
 
 On systems with multiple GPUs and / or multiple NICs, it is important to bind each process to the correct CPU core, and to ensure that a given GPU uses the correct NIC to minimize on-node memory traffic and maximize inter-node bandwidth.  Peer-to-peer communication and GPU Direct RDMA performance are critical for the scalability of MILC.
 
-In order to achieve correct NUMA placement we have found numactl to be most robust method on systems with multiple GPUs and CPUs.  To this end, we found it easier to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file).  We thus use the run.sh script (Table 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
+In order to achieve correct NUMA placement we have found numactl to be most robust method on systems with multiple GPUs and CPUs.  To this end, we found it easier to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file).  We thus use the run.sh script (Listing 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
 
 As an example, we now consider running the medium benchmark using 8 GPUs.  With a global problem size 36x36x36x72, we decompose the problem onto 8 processes.  In general, we seek a local volume that minimizes surface area (e.g., symmetric decompositions), while also minimizing the splitting of the fastest running X dimension.  E.g., 1x1x2x4 is superior to 2x2x1x2, although they have equal volumes, the former does not split the X dimension and so there are no strided memory access patterns when updating the halos.  We set the node topology with the node_geometry option in the sixth line of the input.  With a topology 1x1x2x4 this gives each GPU a problem of size 36x36x18x18.  
 
@@ -250,7 +250,7 @@ Similarly, for optimal GPU Direct RDMA performance, we need to ensure that the M
 
 The following is an example script that was used to launch an 8 GPU job running on a DGX-1 system using numactl to achieve the correct binding.  This system has 8 GPUs in a node, with pairs of GPUs connected to a common NIC.
 
-Table 3 job launch script (e.g., for slurm)
+Listing 3 job launch script (e.g., for slurm)
 ```
 #!/bin/bash
 module purge
@@ -324,7 +324,7 @@ export OMPI_MCA_btl_openib_if_include=mlx5_3
 esac
 ```
 
-Table 5 Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
+Listing 5 Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 36
