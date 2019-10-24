@@ -16,7 +16,8 @@ cd ..
 QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should do something like the following
 ```
 mkdir build
-cmake ${PATH_TO_QUDA_SRC} -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON
+cd build
+cmake ../quda -DQUDA_GPU_ARCH=sm_70 -DQUDA_MPI=ON -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON
 ```
 Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
