@@ -27,7 +27,7 @@ For running on systems with one GPU and one CPU per node, e.g., Cray systems, we
 In Tables 1 and 2 below we show the modified milc_in.sh and run_large.sh scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
 
 
-Table 1 Modified milc_in.sh script that parametrizes the process topology.  Changes and additions are marked in red.
+Table 1 Modified milc_in.sh script that parametrizes the process topology.  Additions are marked in green.
 ```diff
 #!/bin/bash
 #
@@ -44,10 +44,10 @@ function run_milc() {
     if [ "$run_type" == "srun" ]; then
       command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq"
     elif [ "$run_type" == "aprun" ]; then
-#      command="aprun -l node_list -n $N -d $threads_per_rank -cc depth -S $S ./su3_rhmd_hisq"
-      command="aprun -n $N -d $threads_per_rank -cc depth -S $S ./su3_rhmd_hisq"
+      command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq"
     else
-      command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq"
+-     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq"
++     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq -geom $px $py $pz $pt"
     fi
     echo "$0: Running \"${command}\" "
     if [ "$debug" == "true" ]; then
@@ -60,7 +60,6 @@ function run_milc() {
     ny $ny
     nz $nz
     nt $nt
-    node_geometry $px $py $pz $pt
     iseed 4563421
     n_pseudo 5
     load_rhmc_params rationals_m001m05m5.test1
