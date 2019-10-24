@@ -1,6 +1,6 @@
 ## Obtaining the Benchmarks
 
-For details on compiling both QUDA and MILC see [here](https://github.com/lattice/quda/wiki/MILC-with-QUDA).  The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed in the `MILC-apex/benchmarks/lattices` directory.
+For details on compiling both QUDA and MILC see [here](https://github.com/lattice/quda/wiki/MILC-with-QUDA).  The NERSC MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed in the `MILC-apex/benchmarks/lattices` directory.
 
 | Benchmark | Volume | File | Link |
 | ----- | ----- | ----- | ----- |
@@ -17,7 +17,7 @@ The expected performance from running the MILC benchmarks will depend greatly on
 
 ## Running the Benchmarks
 
-The benchmarks are located in the `MILC-apex/benchmarks` directory.  Included with the APEX MILC tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
+The benchmarks are located in the `MILC-apex/benchmarks` directory.  Included with the tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
 
 Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.  For quick testing, only minimal changes to the run scripts should be needed.  The changes below are intended for performance tuning, especially with respect to strong scaling and minimizing communication overhead.
 
