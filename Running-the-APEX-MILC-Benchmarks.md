@@ -1,6 +1,6 @@
 ## Obtaining the Benchmarks
 
-The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed in the MILC-apex/benchmarks/lattices directory.
+The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed in the `MILC-apex/benchmarks/lattices` directory.
 
 | Benchmark | Volume | File | Link |
 | ----- | ----- | ----- | ----- |
