@@ -37,6 +37,7 @@ export QUDA_MILC_HISQ_RECONSTRUCT=13               # set QUDA-MILC solver optimi
 export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9         # set QUDA-MILC solver optimization
 ./run_small.sh
 ```
+For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
 
 ## Single GPU / single CPU systems
 
