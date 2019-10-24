@@ -18,8 +18,9 @@ QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e
 mkdir build
 cd build
 cmake ../quda -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_LINK_HISQ=ON -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON
+cmake .
 ```
-Where above we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
+The final `cmake` command above is often required to ensure that cmake completes its configuration fully, and is a known issue.  Above, we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
 * `sm_52` for Maxwell (Tesla M40 / Quadro M6000)
 * `sm_60` for Pascal (Tesla P100, Quadro GP100)
