@@ -9,14 +9,15 @@ The APEX MILC benchmarks can be obtained [here](https://portal.nersc.gov/project
 | Large | 72x72x72x144 | 72x72x72x72.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/72x72x72x144.chklat) |
 | Grand Challenge | 144x144x144x288 | 144x144x144x288.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/144x144x144x288.chklat) |
 
-
-## Running the Benchmarks
+## Background
 
 For general running tips when using QUDA, we refer to QUDA [start guide](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-GPU guide](https://github.com/lattice/quda/wiki/Multi-GPU-Support).  Note that on first call to any given GPU kernel, QUDA will autotune the launch parameters for optimal performance, and saving out these parameters to disk for subsequent reuse.  This adds some overhead that should not be counted in benchmarking.  We recommend therefore doing an initial short tuning run (e.g., set the second steps_per_trajectory in the input to 2) before then rerunning with the original setting for a benchmarking run.
 
 The expected performance from running the MILC benchmarks will depend greatly on the node topology of the system being run.  Optimal performance will be obtained on systems with first-class GPU Direct RDMA performance, and to a lesser degree, systems that have fully-connected peer-to-peer node topologies.  For example, Piz Daint can complete the large problem benchmark in around 6300 seconds on 96 nodes.  There the limiting factor is the lack of GPU Direct RDMA performance in the 100 KiB-2 MiB message size regime which is critical for scalable performance.  This compares to DGX-1 Pascal, which can complete the benchmark in around the same time on half the total number of GPUs owing to improved GPU Direct RDMA performance.
 
-Included with the APEX MILC tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
+## Running the Benchmarks
+
+The benchmarks are located in the `MILC-apex/benchmarks` directory.  Included with the APEX MILC tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
 
 Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.
 
