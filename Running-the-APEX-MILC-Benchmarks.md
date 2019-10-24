@@ -22,16 +22,15 @@ Assuming the necessary input lattices have been fetched using the instructions w
 
 ## Single GPU / single CPU systems
 
-For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We add the node_geometry option to the input, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
+For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
 
-In Tables 1 and 2 below we show the modified milc_in.sh and run_large.sh scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
-
+In Tables 1 and 2 below we show the modified milc_in.sh (in MILC_APEX/benchmarks directory) and run_large.sh (in MILC_APEX/benchmarks/large) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
 
 Table 1 Modified milc_in.sh script that parametrizes the process topology.  Additions are marked in green.
 ```diff
 #!/bin/bash
 #
-# The follwoing need to be defined before calling run_milc
+# The following need to be defined before calling run_milc
 # nx, ny, nz, nt - problem dimensions
 # warms - # of warmups to peform
 # trajecs - # of trajectories to run
@@ -42,9 +41,11 @@ Table 1 Modified milc_in.sh script that parametrizes the process topology.  Addi
 # choose which command to execute by setting run_type before calling
 function run_milc() {
     if [ "$run_type" == "srun" ]; then
-      command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq"
+-     command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq"
++     command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq -geom $px $py $pz $pt"
     elif [ "$run_type" == "aprun" ]; then
-      command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq"
+-     command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq"
++     command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq -geom $px $py $pz $pt"
     else
 -     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq"
 +     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq -geom $px $py $pz $pt"
@@ -138,7 +139,7 @@ EOI
 }
 ```
 
-Table 2 Modifed run_large.sh script, suitable for 96 nodes of Piz Daint. Changes and additions are marked in red.
+Table 2 Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
 ```
 #!/bin/bash -l
 #SBATCH --partition=regular
