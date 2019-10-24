@@ -12,7 +12,7 @@ Here we just describe a quick start, assuming you clone the latest development v
 4. Select options `ccmake .` This will show all options and you can modify them. A short description of the options is included as well.
 5. Run make using a parallel build `make -j 16`. In general the number of processes to use in parallel for building should match or slightly exceed the number of cores on your system,
 
-More details can be found at [[Building QUDA with cmake]].
+More details can be found at [[QUDA-Build-With-CMake]].
 
 ## Internal Tests
 
