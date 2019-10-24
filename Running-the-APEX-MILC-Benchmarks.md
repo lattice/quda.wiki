@@ -29,7 +29,14 @@ For example, to run the small benchmark on a 3x GPU node using MPI, with a host 
   threads_per_rank=2         # two threads per rank
   run_type=mpirun            # launch job using mpirun     
 ```
-Then simply running with `LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib QUDA_RESOURCE_PATH=. ./run_small.sh` should work.
+Then simply running with the following should work
+```
+export LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib # set path to QUDA lib
+export QUDA_RESOURCE_PATH=.                        # set path to write out tunecache.tsv
+export QUDA_MILC_HISQ_RECONSTRUCT=13               # set QUDA-MILC solver optimization
+export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9         # set QUDA-MILC solver optimization
+./run_small.sh
+```
 
 ## Single GPU / single CPU systems
 
@@ -165,6 +172,7 @@ Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
 
 export QUDA_ENABLE_DEVICE_MEMORY_POOL=1 # to fit large problem on 32 nodes set this to 0
 export QUDA_MILC_HISQ_RECONSTRUCT=13 # set QUDA-MILC solver optimization
+export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
 export QUDA_RESOURCE_PATH=. # set path for storing tunecache file
 export QUDA_ENABLE_GDR=1 # enable GPU Direct RDMA (no benefit on Cray)
 export CUDA_DEVICE_MAX_CONNECTIONS=1
@@ -288,7 +296,8 @@ export QUDA_RESOURCE_PATH=.
 export QUDA_ENABLE_GDR=1
 
 # set QUDA-MILC solver optimization
-export QUDA_MILC_HISQ_RECONSTRUCT=13
+export QUDA_MILC_HISQ_RECONSTRUCT=13 # set QUDA-MILC solver optimization
+export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
 
 lrank=$OMPI_COMM_WORLD_LOCAL_RANK
 case ${lrank} in
