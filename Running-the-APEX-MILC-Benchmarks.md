@@ -42,13 +42,13 @@ Table 1 Modified milc_in.sh script that parametrizes the process topology.  Addi
 function run_milc() {
     if [ "$run_type" == "srun" ]; then
 -     command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq"
-+     command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq -geom $px $py $pz $pt"
++     command="srun -n $N --ntasks-per-socket=$S ./su3_rhmd_hisq -qmp-geom $px $py $pz $pt"
     elif [ "$run_type" == "aprun" ]; then
 -     command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq"
-+     command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq -geom $px $py $pz $pt"
++     command="aprun -n $N -S $S -d $threads_per_rank -cc numa_node ./su3_rhmd_hisq -qmp-geom $px $py $pz $pt"
     else
 -     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq"
-+     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq -geom $px $py $pz $pt"
++     command="mpirun -n $N -env I_MPI_PIN_DOMAIN socket -env OMP_NUM_THREADS=$threads_per_rank ./su3_rhmd_hisq -qmp-geom $px $py $pz $pt"
     fi
     echo "$0: Running \"${command}\" "
     if [ "$debug" == "true" ]; then
