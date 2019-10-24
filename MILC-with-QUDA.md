@@ -70,15 +70,13 @@ For guidelines in how to improve strong scaling performance (fixed problem size 
 
 By default MILC will attempt to split the problem between processes in order to minimize the surface-to-volume ratio of the local problem size.  This is in general a good thing to do, however, MILC favours partitioning the fastest running X dimension rather than that slowest running T dimension first.  This is bad for running on modern architectures since it leads to strided memory accesses when doing the X-face halo update.  The process grid topology can be set manually making it easy to override this, using the command-line option
 ```
--geom MX MY MZ MT
+-qmp-geom MX MY MZ MT
 ```
 to specify a partitioning of the X axis in `MX` equal segments, the Y axis into `MY` segments, etc.  So, for example, with a lattice size 32x32x32x64 and 8 MPI ranks the command
 ```
-mpirun -np 8 ./su3_rhmc_hisq -geom 1 1 2 4 ...(other options)
+mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 ...(other options)
 ```
 would result in local volumes of `32x32x16x16` on a `1x1x2x4` grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
-
-If you have compiled your code with QMP support, use `-qmp-geom` instead of `-geom`.
 
 ### Using QMP 
 
