@@ -78,6 +78,8 @@ mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 ...(other options)
 ```
 would result in local volumes of `32x32x16x16` on a `1x1x2x4` grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
 
+See also the [APEX-MILC](https://github.com/lattice/quda/wiki/Running-the-APEX-MILC-Benchmarks) page for further details about launching large-scale jobs.
+
 ### Using QMP 
 
 With [QMP-2.5.1](https://github.com/usqcd-software/qmp) commit `8af923d97149caae8b45c569c3ee1bbb2585afbd` and beyond, users can control the logical topology, helping improve inter/intra node layout.  This is already enabled in Chroma and will be enabled in a patch to MILC coming soon.  In addition to the regular QMP args (-geom x y z t), one can now also pass two new args, for example:
