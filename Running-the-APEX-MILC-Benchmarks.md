@@ -324,7 +324,7 @@ export OMPI_MCA_btl_openib_if_include=mlx5_3
 esac
 ```
 
-Listing 5 Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
+Listing 4: Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 36
@@ -408,7 +408,7 @@ Listing 5 Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
     forget
 ```
 
-Table 6  Large input file: the only difference from the medium input file above are the problem sizes (nx,ny,nz,nt) and the name of the checkpoint file to use (reload_parallel).  A minimum of 32x (16 GiB) GPUs are required.
+Listing 5: Large input file: the only difference from the medium input file above are the problem sizes (nx,ny,nz,nt) and the name of the checkpoint file to use (reload_parallel).  A minimum of 32x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 72
