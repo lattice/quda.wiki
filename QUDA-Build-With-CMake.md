@@ -44,7 +44,7 @@ If using the text GUI is not to your liking, then you can configure QUDA directl
 cmake ../quda -DQUDA_MPI=ON
 cmake .
 ```
-This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.  The second `cmake .` (and no other arguments) command is often required to ensure that all configuration by `cmake` is completed.  Without this second step, some configuration may not be complete (this is equivalent to `ccmake` requiring multiple configuration passes.
+This will configure QUDA with the default options, except `QUDA_MPI` will be turned `ON`.  The second `cmake .` (and no other arguments) command is often required to ensure that all configuration is completed.  Without this second step, some configuration may not be complete (this is equivalent to `ccmake` requiring multiple configuration passes.
 
 ### Building
 In either case, once QUDA has been configured, you can build with
