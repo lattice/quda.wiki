@@ -324,7 +324,7 @@ export OMPI_MCA_btl_openib_if_include=mlx5_3
 esac
 ```
 
-Table 5 Medium input file.  A minimum of 4x (16 GiB) GPUs are required.
+Table 5 Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 36
