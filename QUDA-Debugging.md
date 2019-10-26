@@ -9,10 +9,15 @@ QUDA supports address and undefined sanitizers to aid in finding subtle, difficu
 Due to conflicts with running the CUDA driver with address sanitizer, it is necessary to set the run-time environment variable `ASAN_OPTIONS="protect_shadow_gap=0"` when running.  Memory leak checking can be disable if desired with `detect_leaks=0` (default is enabled).
 
 To run with maximum checking enabled use 
-```
+```bash
 ASAN_OPTIONS=protect_shadow_gap=0,strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1
 ```
 
+When using the clang compiler (as opposed to gcc), to ensure that stack traces are correctly printed, you will also need to set the additional environment variable `ASAN_SYMBOLIZER_PATH` to point to the appropriate llvm-symbolizer.  In doing so, it appears you need to set this to be the absolute path and not using any soft links.  E.g., when using clang-6 on nvsocal2:
+
+```bash
+ASAN_SYMBOLIZER_PATH=export=/usr/lib/llvm-6.0/bin/llvm-symbolizer
+```
 The use of these run-time sanitizers has been critical in finding bugs in QUDA, and should be complementary to running with `valgrind` (but not at the same time).
 
 # Linters
