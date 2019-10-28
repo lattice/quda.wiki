@@ -74,9 +74,18 @@ By default MILC will attempt to split the problem between processes in order to 
 -qmp-geom MX MY MZ MT
 ```
 to specify a partitioning of the X axis in `MX` equal segments, the Y axis into `MY` segments, etc.  So, for example, with a lattice size 32x32x32x64 and 8 MPI ranks the command
-```
+```bash
 mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 ...(other options)
 ```
 would result in local volumes of `32x32x16x16` on a `1x1x2x4` grid of virtual processors.  Without this additional flag, the process topology would default to local problem size `16x16x32x32` (partitioning in T first since it has length 64, then split from the X dimension upwards) which leads to strided memory accesses.
+
+With [QMP-2.5.1](https://github.com/usqcd-software/qmp) and above, users can control the logical topology, helping improve inter/intra node layout.  In addition to the regular QMP args (`-qmp-geom x y z t`), one can also pass two new args, `-qmp-logic-map` and `-qmp-alloc-map`, which control the process coordinate to rank mapping, for the following two examples
+
+```bash
+mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 -qmp-logic-map 0 1 2 3 -qmp-alloc-map 0 1 2 3 ...(other options)
+mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 -qmp-logic-map 3 2 1 0 -qmp-alloc-map 3 2 1 0 ...(other options)
+```
+
+If we assume that the MPI launcher packs adjacent ranks onto the same node, the first invocation would result in the `T` process coordinate equal to `rank/2` and the `Z` coordinate equal to `rank%2`.  Conversely, the second invocation would have time as `T = rank%4` and `Z = rank/4`.  In general the user should ensure that the two map arguments have identical parameters.
 
 See also the [NERSC-MILC](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks) page for further details about launching large-scale jobs.
