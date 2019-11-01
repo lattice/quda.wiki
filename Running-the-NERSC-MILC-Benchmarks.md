@@ -29,7 +29,7 @@ For example, to run the small benchmark on a 3x GPU node using MPI, with a host 
   threads_per_rank=2         # two threads per rank
   run_type=mpirun            # launch job using mpirun     
 ```
-Then simply running with the following should work
+Then simply running with the following should work** 
 ```
 export LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib # set path to QUDA lib
 export QUDA_RESOURCE_PATH=.                        # set path to write out tunecache.tsv
@@ -39,6 +39,8 @@ export OMP_NUM_THREADS=2                           # two threads per process
 ./run_small.sh
 ```
 For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
+
+** Note changes to the mpirun launch syntax may be required to the `milc_in.sh` script depending on which MPI is used.  For example, the script uses `-env` to pass environment variables to mpirun, whereas OpenMPI uses `-x`.
 
 ## Single GPU / single CPU systems
 
