@@ -200,7 +200,7 @@ The ARPACK routines work in exactly the same way as the QUDA eigensolver routine
 
 In ARPACK, the `--eig-type` is always Arnoldi, hence the name ARnoldiPACKage. If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge... 
 
-## Memory saving Ritz Rotations ##
+## Memory Saving Ritz Rotations ##
 
 The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden on when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, this suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, from the command line, set
 ```
