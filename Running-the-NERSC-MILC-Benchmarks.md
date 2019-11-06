@@ -19,7 +19,7 @@ The expected performance from running the MILC benchmarks will depend greatly on
 
 The benchmarks are located in the `MILC-apex/benchmarks` directory.  Included with the tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
 
-Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.  For quick testing, only minimal changes to the run scripts should be needed.  The changes below are intended for performance tuning, especially with respect to strong scaling and minimizing communication overhead.
+Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.  For quick testing, only these minimal changes to the run scripts should be needed.  On the other hand, the guide in the sections below are intended for performance tuning, especially with respect to strong scaling and minimizing communication overhead.
 
 For example, to run the small benchmark on a 3x GPU node using MPI, with a host 6-core process, one need only change the the following lines from the top of run_small.sh
 ```
