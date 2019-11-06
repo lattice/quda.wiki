@@ -60,7 +60,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
     2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#staggered-eigensolver)
     3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#initial-guess-deflation)
     4. [ARPACK Interafce](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#arpack-interafce)
-
+    5. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#memory-saving-ritz-rotations)
 QUDA also offers the option to use mixed precision in its solvers
 
 * [[Mixed Precision]]
