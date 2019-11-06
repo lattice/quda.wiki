@@ -200,6 +200,20 @@ The ARPACK routines work in exactly the same way as the QUDA eigensolver routine
 
 In ARPACK, the `--eig-type` is always Arnoldi, hence the name ARnoldiPACKage. If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge... 
 
+## Memory saving Ritz Rotations ##
+
+The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden on when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, this suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, from the command line, set
+```
+--eig-batched-rotate <in>
+```
+or the value
+```
+eig_param.batched_rotate = <int>
+```
+in the `QudaEigParam` structure. In preliminary testing, very little performance loss is seen when using 20 or so extra vectors. Tuning runs will take up more time for larger values of the batch size because there is usually a remainder batch to perform which can take on arbitrary values from 1 to the batch size. Each new instance will trigger a tune.
+
+As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is less than the extra space needed for that restart.
+
 ## Future Work ##
 
 We are working on a full Arnoldi implementation for non-symmetric matrices. We will also implement block-solvers which utilise multiple starting guesses (and therefore multiple, mutually orthogonal Krylov search spaces) and exploit GPU parallelism even further.
