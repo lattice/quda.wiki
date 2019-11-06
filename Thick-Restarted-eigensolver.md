@@ -202,11 +202,11 @@ In ARPACK, the `--eig-type` is always Arnoldi, hence the name ARnoldiPACKage. If
 
 ## Memory Saving Ritz Rotations ##
 
-The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden on when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, this suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, from the command line, set
+The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, thus suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, set the following to maximum desired number of extra vectors
 ```
---eig-batched-rotate <in>
+--eig-batched-rotate <int>
 ```
-or the value
+for command line, or
 ```
 eig_param.batched_rotate = <int>
 ```
