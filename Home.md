@@ -79,7 +79,7 @@ Miscellaneous features
     2. [Compiling MILC](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-milc)
     3. [Running](https://github.com/lattice/quda/wiki/MILC-with-QUDA#running-milc-with-quda)
     4. [Performance Tuning](https://github.com/lattice/quda/wiki/MILC-with-QUDA#performance-tuning)
-    5. [APEX MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-APEX-MILC-Benchmarks)
+    5. [NERSC MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks)
 * [[Chroma with QUDA]]
 * [[QUDA Interface]]
 * [[QUDA Parameter Structures]]
