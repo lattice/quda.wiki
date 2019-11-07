@@ -40,7 +40,7 @@ export OMP_NUM_THREADS=2                           # two threads per process
 ```
 For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
 
-** Note changes to the mpirun launch syntax may be required to the `milc_in.sh` script depending on which MPI is used.  For example, the script uses `-env` to pass environment variables to mpirun, whereas OpenMPI uses `-x`.
+** Note changes to the mpirun launch syntax may be required to the `milc_in.sh` script depending on which MPI is used.  For example, the script uses `-env` to pass environment variables to mpirun, whereas OpenMPI expects `-x`.  Moreover the `I_MPI_PIN_DOMAIN socket` setting in the script is for MPICH-based MPI, so when running on OpenMPI, this command should not be included since otherwise this will cause a runtime error.
 
 ## Single GPU / single CPU systems
 
