@@ -67,11 +67,10 @@ QUDA also offers the option to use mixed precision in its solvers
 
 Below we have included some case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases. 
 
-* [[Solver Case Studies]]
-    1. [[Wilson multigrid]]
-    2. [[Twisted-clover deflated multigrid]]
-    3. [[HISQ mixed-precision deflation]]
-    4. [[Möbius mixed-precision deflation]] 
+* [[Wilson multigrid]]
+* [[Twisted-clover deflated multigrid]]
+* [[HISQ mixed-precision deflation]]
+* [[Möbius mixed-precision deflation]] 
 
 Miscellaneous features
 
