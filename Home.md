@@ -70,7 +70,7 @@ Below we have included some case studies, designed to be guides on how to get th
 * [[Wilson multigrid]]
 * [[Twisted-clover deflated multigrid]]
 * [[HISQ mixed-precision deflation]]
-* [[Möbius mixed-precision deflation]] 
+* [[Möbius minimal-memory deflation]] 
 
 Miscellaneous features
 
