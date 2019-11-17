@@ -1,14 +1,22 @@
-# QUDA Code Style
+## Function definition conventions
 
-Since April 2019 we use [clang-format](https://clang.llvm.org/docs/ClangFormat.html) to enforce some coding styles.
+We have the convention whereby the output variables from a function are ordered first, with inputs and constants coming after these.  E.g., we prefer
+```c++
+template <typename T> void foo(T &out, const T &in);
+```
+as opposed to
+```c++
+template <typename T> void foo(const T &in, T &out);
+```
 
+## Coding Style and ClangFormat
 
-## Style
+For coding style we use [clang-format](https://clang.llvm.org/docs/ClangFormat.html) to enforce our preferred coding formatting style.
+
 
 The file [`.clang-format`](https://github.com/lattice/quda/blob/develop/.clang-format) defines our style. Please check this file together with the [documentation of the options](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) if you want to know more. 
 
-
-## Applying clang-format 
+### Applying clang-format 
 
 Applying `clang-format` globally will introduce a lot of changes that may result in merge conflicts and render diffs quite useless. 
 
@@ -48,7 +56,7 @@ To apply `clang-format` to these changes use
 git diff -U0  --no-color  develop...feature/format-me ':(exclude)tests/googletest/*' ':(exclude)lib/generate/*' ':(exclude)lib/dslash_core/*' | clang-format-diff.py -i -p1
 ```
 
-## Applying clang-format to selected regions of your code
+### Applying clang-format to selected regions of your code
 
 For this it is recommended to rely on `clang-format` support in your editor. Check https://clang.llvm.org/docs/ClangFormat.html for some editors or search for clang-format integration for you preferred editor on the web.
 
