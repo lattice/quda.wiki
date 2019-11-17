@@ -100,7 +100,7 @@ Miscellaneous features
 * [[Writing QUDA Kernels]]
 * [[Checking that new QUDA features preserve Dslash behavior]]
 * [[Adding new Nc to Multigrid]]
-* [[Using clang-format for QUDA code]]
+* [[Coding Conventions and Style]]
 
 ### Resources
 
