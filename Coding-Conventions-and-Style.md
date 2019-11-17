@@ -9,7 +9,7 @@ as opposed to
 template <typename T> void foo(const T &in, T &out);
 ```
 
-## Coding Style and ClangFormat
+## Coding Style and Clang Format
 
 For coding style we use [clang-format](https://clang.llvm.org/docs/ClangFormat.html) to enforce our preferred coding formatting style.
 
