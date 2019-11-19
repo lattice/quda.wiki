@@ -127,3 +127,4 @@ Miscellaneous features
 ## Miscellaneous
 
 [Algorithm Ideas](https://github.com/lattice/quda/wiki/Algorithm-Ideas)
+[[Tensor Cores]]
