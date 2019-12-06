@@ -71,4 +71,7 @@ Note we also change the reliable-delta parameter such that the true residual is 
 | 0.02672 | 759 | 1.09941 | 1100 | 759 | 0.677756 | 1790 | 900 | 0.570441 | 2540 |
 | 0.05344 | 400 | 0.593991 | 1090 | 400 | 0.374092 | 1730 | 487 | 0.324537 | 2440 |
 
-These results demonstrate that more GFLOPS doesn't mean reduced time to solution.  In particular we see that the  double-quarter solver is not numerically stable as we reduce the quark mass.  At the light quark mass we more than double the iteration count for a solve time similar to the double-single solver.  On the other hand the double-single solver has almost identical iteration count to the pure double solver, and as a result has the expected 2x speedup.  While the double-half shows increased iteration count at small quark mass, overall it is stable and represents the sweet spot with a 2.6x speedup over the pure double solver at the light quark mass and 3.1x speedup at the heavy quark mass.
+These results demonstrate that more GFLOPS doesn't mean reduced time to solution.  In particular we see that
+* the **double-single** solver has almost identical iteration count to the pure double solver, and as a result has the expected ideal 2x speedup
+* while the **double-half** shows increased iteration count at small quark mass, overall it is stable and represents the sweet spot with a 2.6x speedup over the pure double solver at the light quark mass and 3.1x speedup at the heavy quark mass
+* the **double-quarter** solver is not numerically stable as we reduce the quark mass.  At the light quark mass we more than double the iteration count for a solve time similar to the double-single solver, though at heavy quark masses we achieve a 4.3x speedup
