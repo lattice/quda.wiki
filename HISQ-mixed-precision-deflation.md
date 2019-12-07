@@ -50,7 +50,7 @@ where we only use the maximal reconstruct-9 compression on the sloppy updates to
 ### Mixed-Precision CG
 
 The first significant performance boost is to enable mixed-precision CG.  To do so, we simple set the sloppy precision to a lower precision than the outer solver precision.  Valid values are `single`, `half` and `quarter`, with the latter two formats being QUDA's custom block-fixed-point formats.  E.g.,
-```
+```bash
 SOLVER="--inv-type cg --tol 1e-10 --reliable-delta 0.1 --niter 10000"
 PREC="--prec double --prec-sloppy single"
 ```
@@ -69,4 +69,37 @@ Note we also change the reliable-delta parameter such that the true residual is 
 These results demonstrate that more GFLOPS doesn't mean reduced time to solution.  In particular we see that
 * the **double-single** solver has almost identical iteration count to the pure double solver, and as a result has the expected ideal 2x speedup
 * while the **double-half** shows increased iteration count at small quark mass, overall it is stable and represents the sweet spot with a 2.6x speedup over the pure double solver at the light quark mass and 3.1x speedup at the heavy quark mass
-* the **double-quarter** solver is not numerically stable as we reduce the quark mass.  At the light quark mass we more than double the iteration count for a solve time similar to the double-single solver, though at heavy quark masses we achieve a 4.3x speedup
+* the **double-quarter** solver is not numerically stable as we reduce the quark mass.  At the light quark mass we more than double the iteration count for a solve time similar to the double-single solver, though at heavy quark masses we achieve a 3.6x speedup
+
+### Considering Deflation
+
+We now consider adding deflation to accelerate the solver with the goal of removing the critical slowing down with quark mass of the solver.  For this we shall use the thick-restarted Lanczos eigensolver implemented in QUDA, the usage of which requires some consideration with respect to the parameters to use.
+
+* The number of eigenvectors to deflate with.  This will of course be problem dependent, a greater deflation space will result in a better conditioned system to solve with, but increases the setup time, memory costs and deflation overhead.  There are actually two parameters exposed in QUDA: the number of eigenvectors we attempt to converge and the number of eigenvectors that are required to converge.  The number of deflation modes we will use corresponds to the latter.
+* The size of the Krylov space the eigen-solver should construct before triggering a restart.  Typically this is 1.2-2x larger than the number of the desired eigenvalues.
+* Polynomial acceleration parameters: for finding the low eigenvalues of an operator it is usually optima to use polynomial acceleration to isolate the part of the eigen-spectrum one is interested in.
+* The precision of the eigensolver.  In principle we can run the eigensolver in any of the precisions possible in QUDA, however, as we shall see below, in practice it probably only makes sense to consider running in single or half precision.
+* How often to re-deflate the residual.  In infinite precision, the deflation need only be applied once prior to the solver, however, in finite precision, and especially with mixed-precision, we will need to re-deflate the residual vector to ensure optimal convergence.
+
+Before we consider the full mass sweep we initially focus on getting the eigenvectors for the light quark mass only.  To enable deflation in QUDA's solver we use the following options
+```bash
+--prec-precondition # precision of the eigensolver and subsequent deflation"
+--inv-deflate       # enable initial eigen-solver and deflation
+--eig-poly-deg      # use polynomial acceleration of degree n
+--eig-amax          # sets the upper bound for the polynomial acceleration
+--eig-amin          # set the lower bound of the polynomial acceleration
+--eig-nEv           # number of eigenvectors to find
+--eig-nConv         # number of converged eigenvectors required
+--eig-nKr           # size of Krylov search space
+--eig-tol           # tolerance of the eigensolver
+--df-tol-restart    # how often to re-deflate the residual
+```
+
+The part that can require some tuning and care is deciding how many eigenvectors to deflate and picking the polynomial acceleration parameters.  The former will likely require some per problem tuning.  For the latter we recommend point the reader [here](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration).
+
+```bash
+PREC="--prec double --prec-sloppy half --prec-precondition single"
+EIG="--inv-deflate false --eig-amax 22 --eig-amin 0.01 --eig-poly-deg 80 --eig-nEv 256 --eig-nConv 256 --eig-nKr 512 --eig-tol 1e-6 --df-tol-restart 1e-1 "
+```
+
+These options will 
