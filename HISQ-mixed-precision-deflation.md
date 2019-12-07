@@ -12,7 +12,7 @@ For this case study we are using a 48x48x48x12 configuration as provided by the 
 Here were are going to examine the quark mass dependence of the solve time as we scale from the light to strange quark masses and progressively optimize the solver with mixed precision and deflation.  For this study we are using the `staggered_invert_test` example code that is included with QUDA and run on a workstation using 2x Quadro GV100 GPUs.  All of these runs are done using a launch syntax of the form
 ```bash
 export QUDA_RESOURCE_PATH.
-ARGS="--dim 48 48 24 12 --gridsize 1 1 2 1 --load-gauge /scratch/mathias/l4812f21b6794m00167m0450c_130.quda --compute-fat-long true --test 1"
+ARGS="--dim 48 48 24 12 --gridsize 1 1 2 1 --load-gauge l4812f21b6794m00167m0450c_130.quda --compute-fat-long true --test 1"
 
 mpirun -np 2 tests/staggered_invert_test $ARGS $RECON $PREC $SOLVER $EIG --mass 0.00167 --verbosity verbose
 ```
@@ -32,7 +32,7 @@ With HISQ fermions we can also use compression on the long-link field to reduce 
 ```bash
 RECON="--recon 13 --recon-sloppy 9"
 ```
-where we only use the maximal reconstruct-9 compression on the sloppy updates to ensure stability.  In doing so we that the iteration count is constant, and we improve the overall solve time by around 1.2x.  From now on, we will assume that gauge compression is always used.
+where we only use the maximal reconstruct-9 compression on the sloppy updates to ensure stability.  In doing so we see that the iteration count is constant, and we improve the overall solve time by around 1.2x.  From now on, we will assume that gauge compression is always used.
 
 
 |         | no-recon | | | recon 13/9 | | |
@@ -68,7 +68,7 @@ Note we also change the reliable-delta parameter such that the true residual is 
 
 These results demonstrate that more GFLOPS doesn't mean reduced time to solution.  In particular we see that
 * the **double-single** solver has almost identical iteration count to the pure double solver, and as a result has the expected ideal 2x speedup
-* while the **double-half** shows increased iteration count at small quark mass, overall it is stable and represents the sweet spot with a 2.6x speedup over the pure double solver at the light quark mass and 3.1x speedup at the heavy quark mass
+* while **double-half** shows increased iteration count at small quark mass, overall it is stable and represents the sweet spot with a 2.6x speedup over the pure double solver at the light quark mass and 3.1x speedup at the heavy quark mass
 * the **double-quarter** solver is not numerically stable as we reduce the quark mass.  At the light quark mass we more than double the iteration count for a solve time similar to the double-single solver, though at heavy quark masses we achieve a 3.6x speedup
 
 ## Deflation
@@ -79,9 +79,9 @@ We now consider adding deflation to accelerate the solver with the goal of remov
 
 * The number of eigenvectors to deflate with.  This will of course be problem dependent, a greater deflation space will result in a better conditioned system to solve with, but increases the setup time, memory costs and deflation overhead.  There are actually two parameters exposed in QUDA: the number of eigenvectors we attempt to converge and the number of eigenvectors that are required to converge.  The number of deflation modes we will use corresponds to the latter.
 * The size of the Krylov space the eigen-solver should construct before triggering a restart.  Typically this is 1.2-2x larger than the number of the desired eigenvalues.
-* Polynomial acceleration parameters: for finding the low eigenvalues of an operator it is usually optima to use polynomial acceleration to isolate the part of the eigen-spectrum one is interested in.
-* The precision of the eigensolver.  In principle we can run the eigensolver in any of the precisions possible in QUDA, however, as we shall see below, in practice it probably only makes sense to consider running in single or half precision.
-* How often to re-deflate the residual.  In infinite precision, the deflation need only be applied once prior to the solver, however, in finite precision, and especially with mixed-precision, we will need to re-deflate the residual vector to ensure optimal convergence.
+* Polynomial acceleration parameters: for finding the low eigenvalues of an operator it is usually optimal to use polynomial acceleration to isolate the part of the eigen-spectrum one is interested in.
+* The precision of the eigensolver.  In principle we can run the eigensolver in any of the precisions possible in QUDA, however, as we shall see below, in practice it makes most sense to consider single or half precision.
+* How often to re-deflate the residual.  In infinite precision, the deflation need only be applied once prior to the solver, however, in finite precision, and especially with mixed-precision solvers, we will need to re-deflate the residual vector to ensure optimal convergence.
 
 Before we consider the full mass sweep we initially focus on getting the eigenvectors for the light quark mass only.  To enable deflation in QUDA's solver we use the following options
 ```bash
@@ -97,9 +97,9 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 --df-tol-restart    # how often to re-deflate the residual
 ```
 
-The part that can require some tuning and care is deciding how many eigenvectors to deflate and picking the polynomial acceleration parameters.  Both of these require per problem, or at least per fermion action tuning.  While we cover the basics of the tuning here, for more through details we refer the reader [here](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration).
+Tuning an eigen-solver can require per-problem tuning, or at least per-fermion-action and per-physics-parameter tuning.  While we cover the basics of the tuning here, for more through details we refer the reader [here](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration).
 
-Needing to start somewhere, we pick a Chebyshev polynomial of degree 50.  Next we need to set the part of the spectrum we desired to be excluded in order to accelerate the eigensolver.  The `--eig-amax` parameter should correspond to a value greater than the largest eigenvalue of the operator.  We can quickly get this value using a Raleigh quotient.  This in turn can be quickly obtained if we run the CA-CG solver in the Chebyshev basis - if the user has not specified the bounds of the operator the solver will first approximate the largest eigenvalue bound using a Raleigh quotient:
+Needing to start somewhere, we pick a Chebyshev polynomial of degree 50.  Next we need to set the part of the spectrum we desire to be excluded in order to accelerate the eigensolver for the low mode.  The `--eig-amax` parameter should correspond to a value greater than the largest eigenvalue of the operator.  We can quickly get this value using a Raleigh quotient.  This in turn can be quickly obtained if we run the CA-CG solver in the Chebyshev basis - if the user has not specified the bounds of the operator the solver will first approximate the largest eigenvalue bound using a Raleigh quotient:
 ```bash
 SOLVER="--inv-type ca-cg --ca-basis-type chebyshev..."
 ```
@@ -128,7 +128,7 @@ As an example, we run with the following parameters
 PREC="--prec double --prec-sloppy half --prec-precondition single"
 EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-nEv 16 --eig-nConv 16 --eig-nKr 32 --eig-tol 1e-6"
 ```
-to obtain the lowest 16 eigenvectors of the operator and use these to deflate the operator.  Here we are running the eigensolver in single precision.
+to obtain the lowest 16 eigenvectors of the operator, in single precision, and then use these to deflate the operator.
 
 | poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
 | -- | -- | -- | -- | -- | -- |
@@ -137,12 +137,13 @@ to obtain the lowest 16 eigenvectors of the operator and use these to deflate th
 | 50 | 0.01 | 22 | 23 | 350 | 22.6
 | 80 | 0.01 | 22 | 15 | 238 | 24.6
 | 80 | 0.001 | 22 | 12 | 191 | 19.6
+| 80 | 0.0001 | 22 | - | - | -
 
 Pushing the lower bound to 0.0001 resulted in lack of convergence, indicating that we had encroached on the desired eigen spectrum.  At this point we conclude that we have reasonable parameters to obtain the lowest 16 eigen vectors.
 
 The goal now is to find a suitable number of eigenvectors for an optimal deflation to minimize the time to solution of the final solver.  Note as we increase the number of eigenvectors, the upper bound of the deflation spectrum will increase; this in turn will require that we increase the lower bound of the polynomial acceleration.
 
-Below we give results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased code, the cost is milder than linear scaling.  
+Below we give the parameters and results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased code, the cost is milder than linear scaling.  Note that the TLRM method becomes more efficient as we increase the size of the Krylov space and less restarts are required, even as we request more eigenvectors.
 
 | nConv | nEig | nKr | poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
 | -- | -- | -- | -- | -- | -- | -- | -- | -- |
