@@ -142,11 +142,13 @@ Pushing the lower bound to 0.0001 resulted in lack of convergence, indicating th
 
 The goal now is to find a suitable number of eigenvectors for an optimal deflation to minimize the time to solution of the final solver.  Note as we increase the number of eigenvectors, the upper bound of the deflation spectrum will increase; this in turn will require that we increase the lower bound of the polynomial acceleration.
 
-| poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
-| -- | -- | -- | -- | -- | -- |
-| 80 | 0.001 | 22 | 12 | 191 | 19.6
-| 80 | 0.005 | 22 | 24.8
-| 80 | 0.005 | 22 | 28.3
-| 80 | 0.01  | 22 | 37.6
-| 80 | 0.01  | 22 | 55.8
+Below we give results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased code, the cost is milder than linear scaling.  
+
+| nConv | nEig | nKr | poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
+| -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| 32 | 32 | 64 | 80 | 0.001 | 22 | 12 | 191 | 19.6 |
+| 64 | 64 | 128 |  80 | 0.005 | 22 |  8 | 240 | 24.8 |
+| 128 | 128 | 256 | 80 | 0.005 | 22 |  4 | 271 | 28.3 | 
+| 256 | 256 | 512 | 80 | 0.01  | 22 |  2 | 353 | 37.6 | 
+| 512 | 512 | 1024 | 80 | 0.01  | 22 |  1 | 512 | 55.8 |
 
