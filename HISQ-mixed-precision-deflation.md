@@ -23,19 +23,10 @@ where we will adjust the variables `SOLVER`, `PREC`, and `RECON` according to th
 Our initial starting point is using a standard double precision CG solver.  This uses the parameters:
 
 ```bash
-SOLVER="--inv-type cg --tol 1e-10 --reliable-delta 0.001 --niter 10000"
+SOLVER="--inv-type cg --tol 1e-10 --reliable-delta 0.001 --niter 20000"
 PREC="--prec double"
 ```
-which means we run a CG solver to a relative residual tolerance of 1e-10, reliably updating the true residual every time the iterated residual drops by 3 orders of magnitude, with a maximum iteration count of 10000 using double precision only.  
-
-| Mass | Iterations | Time | GFLOPS |
-| -- | -- | -- | -- |
-|0.00167 | 6178 | 20.8658 | 468|
-|0.00334 | 4551 | 15.4005 | 467|
-|0.00668 | 2621 | 8.88522 | 467|
-|0.01336 | 1431 | 4.8658 | 467|
-|0.02672 | 759 | 2.59715 | 467|
-|0.05344 | 400 | 1.38505 | 467|
+which means we run a CG solver to a relative residual tolerance of 1e-10, reliably updating the true residual every time the iterated residual drops by 3 orders of magnitude, with a maximum iteration count of 20000 using double precision only.  
 
 With HISQ fermions we can also use compression on the long-link field to reduce the memory traffic.  We do so with these parameters
 ```bash
@@ -43,14 +34,18 @@ RECON="--recon 13 --recon-sloppy 9"
 ```
 where we only use the maximal reconstruct-9 compression on the sloppy updates to ensure stability.  In doing so we that the iteration count is constant, and we improve the overall solve time by around 1.2x.  From now on, we will assume that gauge compression is always used.
 
-| Mass | Iterations | Time | GFLOPS |
-| -- | -- | -- | -- |
-| 0.00167 | 6178 | 17.5381 | 556 |
-| 0.00334 | 4551 | 12.9228 | 557 |
-| 0.00668 | 2621 | 7.45696 | 556 |
-| 0.01336 | 1431 | 4.08501 | 556 |
-| 0.02672 | 759 | 2.18148 | 556 |
-| 0.05344 | 400 | 1.16466 | 556 |
+
+|         | no-recon | | | recon 13/9 | | |
+| -- | -- | -- | -- | -- | -- | -- |
+| Mass | Iterations | Time | GFLOPS | Iterations | Time | GFLOPS |
+|0.00167 | 6178 | 20.9 | 468| 6178 | 17.5 | 556 |
+|0.00334 | 4551 | 15.4 | 467| 4551 | 12.9 | 557 |
+|0.00668 | 2621 | 8.89 | 467| 2621 | 7.46 | 556 |
+|0.01336 | 1431 | 4.87 | 467| 1431 | 4.09 | 556 |
+|0.02672 | 759 | 2.60 | 467| 759 | 2.18 | 556 |
+|0.05344 | 400 | 1.39 | 467| 400 | 1.16 | 556 |
+
+
 
 ### Mixed-Precision CG
 
@@ -64,12 +59,12 @@ Note we also change the reliable-delta parameter such that the true residual is 
 |         | double-single | | | double-half | | | double-quarter | | |
 | --      | -- | -- | -- | -- | -- | -- | -- | -- | -- |
 | Mass    | Iterations | Time | GFLOPS | Iterations | Time | GFLOPS | Iterations | Time | GFLOPS |
-| 0.00167 | 6179 | 8.73093 | 1120 | 7710 | 6.65217 | 1830 | 14973 | 8.58425 | 2760 |
-| 0.00334 | 4552 | 6.43182 | 1120 | 5118 | 4.4089 | 1830 | 7786 | 4.51143 | 2730 |
-| 0.00668 | 2621 | 3.71859 | 1120 | 2884 | 2.5061 | 1820 | 3790 | 2.23699 | 2690 |
-| 0.01336 | 1431 | 2.04482 | 1110 | 1456 | 1.28795 | 1800 | 1869 | 1.13276 | 2640 |
-| 0.02672 | 759 | 1.09941 | 1100 | 759 | 0.677756 | 1790 | 900 | 0.570441 | 2540 |
-| 0.05344 | 400 | 0.593991 | 1090 | 400 | 0.374092 | 1730 | 487 | 0.324537 | 2440 |
+| 0.00167 | 6179 | 8.73 | 1120 | 7710 | 6.65 | 1830 | 14973 | 8.59 | 2760 |
+| 0.00334 | 4552 | 6.43 | 1120 | 5118 | 4.40 | 1830 | 7786 | 4.51 | 2730 |
+| 0.00668 | 2621 | 3.72 | 1120 | 2884 | 2.51 | 1820 | 3790 | 2.24 | 2690 |
+| 0.01336 | 1431 | 2.04 | 1110 | 1456 | 1.29 | 1800 | 1869 | 1.13 | 2640 |
+| 0.02672 | 759 | 1.01 | 1100 | 759 | 0.678 | 1790 | 900 | 0.570 | 2540 |
+| 0.05344 | 400 | 0.594 | 1090 | 400 | 0.374 | 1730 | 487 | 0.325 | 2440 |
 
 These results demonstrate that more GFLOPS doesn't mean reduced time to solution.  In particular we see that
 * the **double-single** solver has almost identical iteration count to the pure double solver, and as a result has the expected ideal 2x speedup
