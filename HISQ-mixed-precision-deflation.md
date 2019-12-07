@@ -73,7 +73,7 @@ These results demonstrate that more GFLOPS doesn't mean reduced time to solution
 
 ## Deflation
 
-### Parameter Tuning
+### Introduction
 
 We now consider adding deflation to accelerate the solver with the goal of removing the critical slowing down with quark mass of the solver.  For this we shall use the [thick-restarted Lanczos eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver) implemented in QUDA, the usage of which requires some consideration with respect to the parameters to use.
 
@@ -96,6 +96,8 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 --eig-tol           # tolerance of the eigensolver
 --df-tol-restart    # how often to re-deflate the residual
 ```
+
+### Parameter Tuning
 
 Tuning an eigen-solver can require per-problem tuning, or at least per-fermion-action and per-physics-parameter tuning.  While we cover the basics of the tuning here, for more through details we refer the reader [here](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration).
 
@@ -128,7 +130,7 @@ As an example, we run with the following parameters
 PREC="--prec double --prec-sloppy half --prec-precondition single"
 EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-nEv 16 --eig-nConv 16 --eig-nKr 32 --eig-tol 1e-6"
 ```
-to obtain the lowest 16 eigenvectors of the operator, in single precision, and then use these to deflate the operator.
+to obtain the lowest 16 eigenvectors of the operator, in single precision, and then use these to deflate the operator.  Here we have set the tolerance to 1e-6 which is more than sufficient to achieve a good deflation.  
 
 | poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
 | -- | -- | -- | -- | -- | -- |
@@ -139,17 +141,21 @@ to obtain the lowest 16 eigenvectors of the operator, in single precision, and t
 | 80 | 0.001 | 22 | 12 | 191 | 19.6
 | 80 | 0.0001 | 22 | - | - | -
 
-Pushing the lower bound to 0.0001 resulted in lack of convergence, indicating that we had encroached on the desired eigen spectrum.  At this point we conclude that we have reasonable parameters to obtain the lowest 16 eigen vectors.
+Pushing the lower bound to 0.0001 resulted in lack of convergence, indicating that we had encroached on the desired eigen spectrum.  At this point we conclude that we have reasonable parameters to obtain the lowest 16 eigenvectors.
+
+### Optimizing the Solver
 
 The goal now is to find a suitable number of eigenvectors for an optimal deflation to minimize the time to solution of the final solver.  Note as we increase the number of eigenvectors, the upper bound of the deflation spectrum will increase; this in turn will require that we increase the lower bound of the polynomial acceleration.
 
-Below we give the parameters and results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased code, the cost is milder than linear scaling.  Note that the TLRM method becomes more efficient as we increase the size of the Krylov space and less restarts are required, even as we request more eigenvectors.
+Below we give the parameters and results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased cost, the initial cost is milder than linear scaling, however, as we increase the size of the Krylov space and less restarts are required, the cost scaling trends towards linear, and beyond.
 
-| nConv | nEig | nKr | poly-deg | eig-min | eig-max | restarts | OP*x | setup time |
-| -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| 32 | 32 | 64 | 80 | 0.001 | 22 | 12 | 191 | 19.6 |
-| 64 | 64 | 128 |  80 | 0.005 | 22 |  8 | 240 | 24.8 |
-| 128 | 128 | 256 | 80 | 0.005 | 22 |  4 | 271 | 28.3 | 
-| 256 | 256 | 512 | 80 | 0.01  | 22 |  2 | 353 | 37.6 | 
-| 512 | 512 | 1024 | 80 | 0.01  | 22 |  1 | 512 | 55.8 |
+| nConv | nEig | nKr | poly-deg | eig-min | eig-max | restarts | OP*x | setup time | solve time |
+| -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| 16 | 16 | 32 | 80 | 0.001 | 22 | 12 | 191 | 19.6 | 2.33
+| 32 | 32 | 64 | 80 | 0.005 | 22 | 8 | 240 | 24.8 | 1.59
+| 64 | 64 | 128 |  80 | 0.005 | 22 |  4 | 271 | 28.3 | 1.03
+| 128 | 128 | 256 | 80 | 0.01 | 22 |  2 | 353 | 37.6 | 0.663
+| 256 | 256 | 512 | 80 | 0.01  | 22 |  1 | 512 | 55.8 | 0.457
+| 512 | 512 | 1024 | 80 | 0.05  | 22 |  1 | 1024 | 126 | 0.343
 
+We also show the solve time for the resulting deflated solve.  Since the actual solver being subsequently run is double-half here, we expect that we will need to re-deflate the residual each time it is reduced by three orders of magnitude which is around the accuracy possible with half precision: hence we set `--df-tol-restart 1e-3`.  It is clear to see that increasing the size of the deflation space leads to a clear speedup in the final solver time, though the actual sweet spot for the deflation space will depend on the number of right hands sides, and whether the cost of the initial deflation can be amortized.
