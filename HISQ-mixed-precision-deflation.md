@@ -149,13 +149,42 @@ The goal now is to find a suitable number of eigenvectors for an optimal deflati
 
 Below we give the parameters and results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased cost, the initial cost is milder than linear scaling, however, as we increase the size of the Krylov space and less restarts are required, the cost scaling trends towards linear, and beyond.
 
-| nConv | nEig | nKr | poly-deg | eig-min | eig-max | restarts | OP*x | setup time | solve time |
+| nConv | nEig | nKr | eig-min | eig-max | restarts | OP*x | setup time | solver iteration | solve time |
 | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| 16 | 16 | 32 | 80 | 0.001 | 22 | 12 | 191 | 19.6 | 2.33
-| 32 | 32 | 64 | 80 | 0.005 | 22 | 8 | 240 | 24.8 | 1.59
-| 64 | 64 | 128 |  80 | 0.005 | 22 |  4 | 271 | 28.3 | 1.03
-| 128 | 128 | 256 | 80 | 0.01 | 22 |  2 | 353 | 37.6 | 0.663
-| 256 | 256 | 512 | 80 | 0.01  | 22 |  1 | 512 | 55.8 | 0.457
-| 512 | 512 | 1024 | 80 | 0.05  | 22 |  1 | 1024 | 126 | 0.343
+| 16 | 16 | 32 | 0.001 | 22 | 12 | 191 | 19.6 | 2671 | 2.33 |
+| 32 | 32 | 64 | 0.005 | 22 | 8 | 240 | 24.8 | 1812 | 1.59 |
+| 64 | 64 | 128 |  0.005 | 22 |  4 | 271 | 28.3 | 1153 | 1.03 |
+| 128 | 128 | 256 | 0.01 | 22 |  2 | 353 | 37.6 | 691 | 0.663 |
+| 256 | 256 | 512 | 0.01  | 22 |  1 | 512 | 55.8 | 448 | 0.457 |
+| 512 | 512 | 1024 | 0.05  | 22 |  1 | 1024 | 126 | 295 | 0.343 |
 
-We also show the solve time for the resulting deflated solve.  Since the actual solver being subsequently run is double-half here, we expect that we will need to re-deflate the residual each time it is reduced by three orders of magnitude which is around the accuracy possible with half precision: hence we set `--df-tol-restart 1e-3`.  It is clear to see that increasing the size of the deflation space leads to a clear speedup in the final solver time, though the actual sweet spot for the deflation space will depend on the number of right hands sides, and whether the cost of the initial deflation can be amortized.
+In the final column the solve time for the resulting deflated solve is given.  Since the actual solver being subsequently run is double-half here, we expect that we will need to re-deflate the residual each time it is reduced by three orders of magnitude which is around the accuracy possible with half precision: hence we set `--df-tol-restart 1e-3`.  It is clear to see that increasing the size of the deflation space leads to a clear speedup in the final solver time, though the actual sweet spot for the deflation space will depend on the number of right hands sides, and whether the cost of the initial deflation can be amortized.  With a deflation space of size we 512, the light quark solve time of 0.343 seconds represents a speedup of around 19x over the regular double-half solver.
+
+We now consider running the eigensolver in half precision, with all other parameters identical.  Now when we run the eigensolver in half precision, we of course lose precision in the generated eigenvectors.  This can have a significant effect on the quality of the deflation.  As a result, in order to maintain optimal convergence rate we require to re-deflate the solver with increasing frequency.  We show results for three different values of `--df-tol-restart`: at small deflation space, we see significant dependence on the frequency of the deflation space, and re-deflating for every order of magnitude residual drop is optimal.  However, as we increase the deflation space size, the dependence on the deflation frequency weakens, and we see identical convergence as with single-precision deflation for both 0.1 and 0.01 deflation restarts.  Hence, when properly tuned, there is no disadvantage from running the eigensolver in half precision.
+
+| | | 0.001 | | 0.01 | | 0.1 | |
+| -- | ---- | --- | -- | -- | -- | -- | -- |
+| nConv | setup time | solver iteration | solve time | solver iteration | solve time |
+| 16 | 8.90 | 5935 | 2.33 | 5045 | 4.47 | 3604 | 3.23 |
+| 32 | 12.9 | 2806 | 1.59 | 2181 | 1.97 | 1890 | 1.69 |
+| 64 | 15.9 | 2359 | 1.03 | 1679 | 1.53 | 1225 | 1.11 |
+| 128 | 21.7 | 791 | 0.663 | 691 | 0.843 | 691 | 0.676 |
+| 256 | 33.2 | 507 | 0.457 | 448 | 0.458 | 448 | 0.491 |
+| 512 | 72.2 | 334 | 0.343 | 295 | 0.346 | 295 | 0.407 |
+
+If we compare the eigensolver setup times, we see a significant reduction in time from running in single precision.  This represents one of the main motivations from running the eigensolver in half precision (reduce memory overheads being the other).
+
+Finally we consider the combination of a half precision eigensolver together with a double-quarter CG solver.
+
+| | | 0.001 | | 0.01 | | 0.1 | |
+| -- | ---- | --- | -- | -- | -- | -- | -- |
+| nConv | setup time | solver iteration | solve time | solver iteration | solve time | solver iteration | solve time |
+| 16 | 8.90 | 10509 | 6.11 | 9883 | 5.91 | 7595 | 4.66 |
+| 32 | 12.9 | 4163 | 2.52 | 2629 | 1.62 | 2416 | 1.54 |
+| 64 | 15.9 | 4936 | 2.97 | 2635 | 1.63 | 1425 | 0.937 |
+| 128 | 21.7 | 809 | 0.549 | 814 | 0.564 | 805 | 0.574 |
+| 256 | 33.2 | 515 | 0.381 | 515 | 0.390 | 517 | 0.425 |
+| 512 | 72.2 | 381 | 0.300 | 405 | 0.342 | 359 | 0.372 |
+| 1024 | 167 | 286 | 0.283 | 241 | 0.284 | 254 | 0.356 |
+
+### Mass scaling and reusing the Deflation space
