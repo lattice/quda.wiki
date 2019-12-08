@@ -65,9 +65,9 @@ QUDA has several features one can take advantage of to accelerate operator inver
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
 
-## Case Studies: Pedagogical instructions on using QUDA's Features
+## Case Studies: Pedagogical Instructions On Using Some Of QUDA's Features
 
-Below we have included some case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases. 
+Below we have included some important case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases in modern LQCD.
 
 * [[Clover HMC evolution with multigrid]]
 Here we use the Multigrid solver to accelerate inversions during the HMC evolution. As the HMC algorithm evolves the operator, the Multigrid preconditioner loses coherence with the target. We demonstrate here how to set up the problem, and how to tune the parameters to minimise this decoherence.
