@@ -65,14 +65,22 @@ QUDA has several features one can take advantage of to accelerate operator inver
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
 
+## Case Studies: Pedagogical instructions on using QUDA's Features
+
 Below we have included some case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases. 
 
-* [[Wilson multigrid]]
+* [[Clover HMC evolution with multigrid]]
+Here we use the Multigrid solver to accelerate inversions during the HMC evolution. As the HMC algorithm evolves the operator, the Multigrid preconditioner loses coherence with the target. We demonstrate here how to set up the problem, and how to tune the parameters to minimise this decoherence.
 * [[Twisted-clover deflated multigrid]]
+Here we recognise that the Twisted-clover operator is pathologically ill conditioned, to the extent that even with an aggressive three level multgrid solve, these low eigenmodes remain on the coarse grid. Previous attempts to avoid these low modes involved artificially adjusting the coarse grid operator to have a large vale on mu, known colloquially as `mu scaling`. In this case study, we demonstrate that one can avoid `mu scaling` completely by explicitly deflating the offending low modes on the coarse grid, and also acquire significant speed up over the previous method.
+* [[Persistent deflation spaces for multi-mass/flavor problems]]
+In this case study we show how one can use the deflated multigrid solver (as expounded on in the [Twisted-clover deflated multigrid](https://github.com/lattice/quda/wiki/Twisted-clover-deflated-multigrid) study) for one mass/flavour of quark, keep the eigenvectors used in deflation, and recompute the eigenvalues for different masses. This gives significant speed-up over recomputing the multigrid preconditioner for each mass/flavor.
 * [[HISQ mixed-precision deflation]]
-* [[Möbius minimal-memory deflation]] 
 
-Miscellaneous features
+* [[Möbius minimal-memory deflation]] 
+Here we show a simple, yet powerful trick to minimise the amount of device memory needed to perform deflation of the Möbius operator when using the [Thick Restarted eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver). We employ an LU decomposition of the dense rotation matrix used in the Krlyov space compression to break up the rotation into small chunks. This reduction allows for an approximately 50% reduction in the partition size needed for a given problem with very degradation of performance. 
+
+### Miscellaneous features
 
 * [[Clover]]
 * [[Heatbath]]
