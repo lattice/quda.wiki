@@ -65,6 +65,20 @@ QUDA has several features one can take advantage of to accelerate operator inver
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
 
+## Using QUDA In Your LQCD applications
+
+* [[MILC with QUDA]]
+    1. [Compiling QUDA](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-quda)
+    2. [Compiling MILC](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-milc)
+    3. [Running](https://github.com/lattice/quda/wiki/MILC-with-QUDA#running-milc-with-quda)
+    4. [Performance Tuning](https://github.com/lattice/quda/wiki/MILC-with-QUDA#performance-tuning)
+    5. [NERSC MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks)
+* [[Chroma with QUDA]]
+* [[QUDA Interface]]
+* [[QUDA Parameter Structures]]
+* [[QUDA Data Structures And Types]]
+* [[Best Practices]]
+
 ## Case Studies: Pedagogical Instructions On Using Some Of QUDA's Features
 
 Below we have included some important case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases in modern LQCD.
@@ -86,19 +100,7 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 * [[Heatbath]]
 * [[HISQ Stencil]]
 
-## Using QUDA In Your LQCD applications
 
-* [[MILC with QUDA]]
-    1. [Compiling QUDA](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-quda)
-    2. [Compiling MILC](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-milc)
-    3. [Running](https://github.com/lattice/quda/wiki/MILC-with-QUDA#running-milc-with-quda)
-    4. [Performance Tuning](https://github.com/lattice/quda/wiki/MILC-with-QUDA#performance-tuning)
-    5. [NERSC MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks)
-* [[Chroma with QUDA]]
-* [[QUDA Interface]]
-* [[QUDA Parameter Structures]]
-* [[QUDA Data Structures And Types]]
-* [[Best Practices]]
 
 ## QUDA Development
 
