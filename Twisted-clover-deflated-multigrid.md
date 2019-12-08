@@ -82,18 +82,18 @@ These are the multigrid specific parameters. Notice that we are using the standa
        --niter 250 \
        --verbosity verbose \
 ```
-Here we simply instruct QUDA to perform 10 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section. 
-
+Here we simply instruct QUDA to perform 10 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section. For the time being, we show the spectrum of the coarse grid operator in its natural state, and after mu-scaling. We see that the mu-scaling does indeed add a constant shift to a vast majority of the spectrum, but at the very low end there are some irregularities.
 
 ![100](https://i.imgur.com/Fn0aCy0.png)
 
 ![1500](https://i.imgur.com/Ni8KFJl.png)
 
-
-
 ## IMPROVEMENT 1: Using CA Solvers
 
 We shall now utilise the communication avoiding variants of CG and GCR throughout the multigrid solve. This replacement is straightforward, simply switch `cg` and `gcr` for `ca-cg` and `ca-gcr`. This does come with some extra parameters that we must be aware of. One such important parameter is the number of 'inner iterations' to perform in the communication avoiding routines before initiating a communication to perform a correction.
+
+[Explain CA method, Add Commands]
+
 ![CA](https://i.imgur.com/nOcERlS.png)
 
 ## IMPROVEMENT 2: Using Coarse Level Deflation
@@ -102,5 +102,9 @@ The reason behind using a large `mu` value on the coarsest level is to push the 
 need not be too tight.
 
 There are two portions to this strategy to be aware of. The first is the setup time of the solver, which is largely dependent of the number of eigenmodes one requests. The second is the amount of time it takes to deflate the coarse solve, which is wholly dependent of the requested number of eigenmodes. With this in mind, we shall deflate the coarse grid with a several values of requested eigenmodes which will demonstrate the diminishing returns.
+
+Throughout we shall employ the CA-CG and CA-GCR solvers.
+
+[Add Commands]
 
 ![Deflation](https://i.imgur.com/UC1oIMA.png)
