@@ -82,7 +82,14 @@ These are the multigrid specific parameters. Notice that we are using the standa
        --niter 250 \
        --verbosity verbose \
 ```
-Here we simply instruct QUDA to perform 10 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section.
+Here we simply instruct QUDA to perform 10 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section. 
+
+
+![100](https://i.imgur.com/Fn0aCy0.png)
+
+![1500](https://i.imgur.com/Ni8KFJl.png)
+
+
 
 ## IMPROVEMENT 1: USING CA SOLVERS
 
