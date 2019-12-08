@@ -78,7 +78,7 @@ In this case study we show how one can use the deflated multigrid solver (as exp
 * [[HISQ mixed-precision deflation]]
 
 * [[Möbius minimal-memory deflation]] 
-Here we show a simple, yet powerful trick to minimise the amount of device memory needed to perform deflation of the Möbius operator when using the [Thick Restarted eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver). We employ an LU decomposition of the dense rotation matrix used in the Krlyov space compression to break up the rotation into small chunks. This reduction allows for an approximately 50% reduction in the partition size needed for a given problem with very degradation of performance. 
+Here we show a simple, yet powerful trick to minimise the amount of device memory needed to perform deflation of the Möbius operator when using the [Thick Restarted eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver). We employ an LU decomposition of the dense rotation matrix used in the Krlyov space compression to break up the rotation into small chunks. This reduction allows for an approximately 50% reduction in the partition size needed for a given problem with very little degradation of performance. 
 
 ### Miscellaneous features
 
