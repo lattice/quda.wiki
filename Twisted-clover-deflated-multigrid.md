@@ -91,12 +91,12 @@ Here we simply instruct QUDA to perform 10 inversions so that we can get a good 
 
 
 
-## IMPROVEMENT 1: USING CA SOLVERS
+## IMPROVEMENT 1: Using CA Solvers
 
 We shall now utilise the communication avoiding variants of CG and GCR throughout the multigrid solve. This replacement is straightforward, simply switch `cg` and `gcr` for `ca-cg` and `ca-gcr`. This does come with some extra parameters that we must be aware of. One such important parameter is the number of 'inner iterations' to perform in the communication avoiding routines before initiating a communication to perform a correction.
 ![CA](https://i.imgur.com/nOcERlS.png)
 
-## IMPROVEMENT 2: USING COARSE LEVEL DEFLATION
+## IMPROVEMENT 2: Using Coarse Level Deflation
 
 The reason behind using a large `mu` value on the coarsest level is to push the real, low eigenvalues away from zero. This improves the condition number of the coarse grid operator to some degree, but at the same time this artificially transformed operator loses coherence with the finer grid. A simple solution to this problem is to explicitly deflate the low eigenmodes on the coarse grid. This is a surprisingly inexpensive strategy as the coarse grid solves are always done in low precision, hence the FLOPS are high, and the tolerance of the eigenmodes
 need not be too tight.
