@@ -158,7 +158,7 @@ Below we give the parameters and results from generating 32-512 eigenvectors.  W
 | 256 | 256 | 512 | 0.01  | 22 |  1 | 512 | 55.8 | 448 | 0.457 |
 | 512 | 512 | 1024 | 0.05  | 22 |  1 | 1024 | 126 | 295 | 0.343 |
 
-In the final column the solve time for the resulting deflated solve is given.  Since the actual solver being subsequently run is double-half here, we expect that we will need to re-deflate the residual each time it is reduced by three orders of magnitude which is around the accuracy possible with half precision: hence we set `--df-tol-restart 1e-3`.  It is clear to see that increasing the size of the deflation space leads to a clear speedup in the final solver time, though the actual sweet spot for the deflation space will depend on the number of right hands sides, and whether the cost of the initial deflation can be amortized.  With a deflation space of size we 512, the light quark solve time of 0.343 seconds represents a speedup of around 19x over the regular double-half solver.
+In the final column the solve time for the resulting deflated solve is given.  Since the actual solver being subsequently run is double-half here, we expect that we will need to re-deflate the residual each time it is reduced by three orders of magnitude which is around the accuracy possible with half precision: hence we set `--df-tol-restart 1e-3`.  It is clear to see that increasing the size of the deflation space leads to a clear speedup in the final solver time, though the actual sweet spot for the deflation space will depend on the number of right hands sides, and whether the cost of the initial deflation can be amortized.  With a deflation space of size 512, the light quark solve time of 0.343 seconds represents a speedup of around 19x over the regular double-half solver.
 
 We now consider running the eigensolver in half precision, with all other parameters identical.  Now when we run the eigensolver in half precision, we of course lose precision in the generated eigenvectors.  This can have a significant effect on the quality of the deflation.  As a result, in order to maintain optimal convergence rate we require to re-deflate the solver with increasing frequency.  We show results for three different values of `--df-tol-restart`: at small deflation space, we see significant dependence on the frequency of the deflation space, and re-deflating for every order of magnitude residual drop is optimal.  However, as we increase the deflation space size, the dependence on the deflation frequency weakens, and we see identical convergence as with single-precision deflation for both 0.1 and 0.01 deflation restarts.  Hence, when properly tuned, there is no disadvantage from running the eigensolver in half precision.
 
@@ -171,8 +171,9 @@ We now consider running the eigensolver in half precision, with all other parame
 | 128 | 21.7 | 791 | 0.663 | 691 | 0.843 | 691 | 0.676 |
 | 256 | 33.2 | 507 | 0.457 | 448 | 0.458 | 448 | 0.491 |
 | 512 | 72.2 | 334 | 0.343 | 295 | 0.346 | 295 | 0.407 |
+| 1024 | 167 | 228 | 0.300 | 199 | 0.300 | 199 | 0.421 |
 
-If we compare the eigensolver setup times, we see a significant reduction in time from running in single precision.  This represents one of the main motivations from running the eigensolver in half precision (reduce memory overheads being the other).
+If we compare the eigensolver setup times, we see a significant reduction in time from running in single precision.  This represents one of the main motivations from running the eigensolver in half precision (reduce memory overheads being the other).  For a fixed setup cost and memory overhead, we can generate a more effective deflation in half precision than we can with single precision.
 
 Finally we consider the combination of a half precision eigensolver together with a double-quarter CG solver.
 
