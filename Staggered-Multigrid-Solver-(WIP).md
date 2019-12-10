@@ -150,3 +150,15 @@ When running with deflation on the coarsest level, most of the command line argu
 
 Before digging into the details of coarsest level deflation, I've found that a good goal is to deflate enough singular vectors such that CA-GCR hits a residual tolerance of 0.25 in one pass, i.e., a single hit of CA-GCR(16). This can ultimately be verified by changing `--mg-coarse-solver-maxiter 3 16` to `--mg-coarse-solver-maxiter 3 1024` and confirming the coarsest solve generally converges in one pass.
 
+From there, assuming severe ill-conditioning, I've found that a good heuristic for determining the number of eigenvectors to deflate is using `COARSEST_NVEC=128` for a 48^3 x 96 volume, and taking advantage of naive density of states scaling to modify that number of other volumes (i.e., scale by the volume: use roughly `COARSEST_NVEC=384` for a 64^3 x 128 volume, etc). Your mileage may vary, though, especially if the operator isn't painfully ill-conditioned.
+
+Once you've determined `COARSEST_NVEC`, setting `COARSEST_NEV` to `COARSEST_NVEC+2` and `COARSEST_NKR` to `1.5*COARSEST_NVEC` tends to work empirically.
+
+The last step is determining parameters for Chebyshev polynomial acceleration. Pending the merge of #933, a good way to determine `COARSEST_AMAX` is performing a non-accelerated Lanczos, looking for the largest singular value, then rescaling that by a factor of 1.1 to be safe. This constitutes replacing the bottom 3 lines of the command above with `--mg-nvec 3 64 --mg-eig-nEv 3 66 --mg-eig-nKr 3 198 --mg-eig-tol 3 1e-4 --mg-eig-use-poly-acc 3 false --mg-eig-max-restarts 3 1000 --mg-eig-spectrum 3 LR`. 
+
+A good value for `COARSEST_AMIN` depends on the number of eigenvalues you intend to deflate. The eigensolver will not converge if the largest of the `COARSEST_NVEC` smallest singular values of the operator in question is larger than `COARSEST_AMIN`. In general, `COARSEST_AMIN=1e-1` is a good conservative estimate, though 1e-2 is a bit more ideal.
+
+The last step is setting the order of the Chebyshev polynomial via `COARSEST_POLY_DEG`. This parameter has two effects: first, it reduces the number of restarts in the TRLM (at the expense of increasing the number of linear operator applications per restart). Second, it increases the ability of the TRLM to resolve near-degenerate eigenvalues. As a rough heuristic, a TRLM will struggle to resolve two eigenvalues of the polynomial accelerated operator which differ by less than the target residual of the eigensolve. The larger the order of the polynomial, the more near-degenerate eigenvalues get "pulled apart". This has an implication with the volume dependence of the eigensolver: due to an increase of the density of states, larger volumes generally require a higher order polynomial.
+
+A further indicator that you should increase the order of your Chebyshev polynomial is monitoring the rate of convergence of the TRLM. If the number of converged eigenvalues monotonically increases per restart, your Chebyshev polynomial is high enough order. If it stalls, or does not increase monotonically, you should increase the order of the polynomial.
+
