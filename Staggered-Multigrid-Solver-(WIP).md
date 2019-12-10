@@ -13,12 +13,12 @@ This compile command assumes a machine with Volta GPUs---if you're running on a 
 This command assumes the source directory lives in the environment variable `${QUDA_SRC_DIRECTORY}`. 
 
 ```
-cmake -DCMAKE_BUILD_TYPE=DEVEL -DQUDA_BUILD_SHAREDLIB=OFF -DQUDA_DIRAC_WILSON=ON \
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_CLOVER_HASENBUSCH=OFF \
 -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
 -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_DOWNLOAD_USQCD=ON \
--DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=6 ${QUDA_SRC_DIRECTORY}
+-DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
 cmake .
 ```
 
@@ -29,13 +29,13 @@ Please note the second `cmake .` is intentional.
 This command assumes the QMP and QIO install directories are stored in the environment variables `QMP_INSTALL` and `QIO_INSTALL`, respectively.
 
 ```
-cmake -DCMAKE_BUILD_TYPE=DEVEL -DQUDA_BUILD_SHAREDLIB=OFF -DQUDA_DIRAC_WILSON=ON \
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
 -DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_CLOVER_HASENBUSCH=OFF \
 -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
 -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON \
 -DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
--DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=6 ${QUDA_SRC_DIRECTORY}
+-DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
 cmake .
 ```
 
@@ -65,6 +65,8 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
 --mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
 ```
+
+This setup takes advantage of recursive preconditioning on each level. In contrast to the 2-d paper, this was found to be ideal. The choice of 8 iterations of post-smoother on the outermost level as opposed to only 2 iterations on coarser levels was intentional: HISQ MG drops the Naik (long link) term on going from the fine to pseudo-fine level, so the additional smoothing is needed to address this perturbative correction. 
 
 ## Environment variables:
 
@@ -110,4 +112,41 @@ CGTOL=$(echo "$MASS $TOL" | awk ' { print $1*$2; } ')
 ```
 
 Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particularly ill-conditioned operators it seems to not making much of a time-to-solution difference...
+
+# Running with deflation on the coarsest level
+
+When running with deflation on the coarsest level, most of the command line arguments remain unchanged. The primary difference is the CGNR solve on the lowest level is replaced with an SVD-deflated CA-GCR solve, which is described in more detail below.
+
+```
+./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+--dslash-type asqtad --solve-type direct --compute-fat-long true \
+--load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+--prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec single \
+--recon 13 --recon-sloppy 13 --recon-precondition 9 \
+--mg-levels 4 --mg-coarse-solve-type 0 direct \
+--mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
+--mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
+--mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 5e-2 \
+--mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
+--mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+--mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
+--mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+--mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
+--mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
+--mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+--mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
+--mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
+--mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 0.25 \
+--mg-coarse-solver 3 ca-gcr --mg-coarse-solver-ca-basis-size 3 16 --mg-coarse-solver-maxiter 3 16 \
+--mg-eig 3 true --mg-eig-type 3 trlm --mg-eig-use-dagger 3 false --mg-eig-use-normop 3 true \
+--mg-nvec 3 ${COARSEST_NVEC} --mg-eig-nEv 3 ${COARSEST_NEV} --mg-eig-nKr 3 ${COARSEST_NKR} --mg-eig-tol 3 1e-4 \ 
+--mg-eig-poly-deg 3 ${COARSEST_POLY_DEG} --mg-eig-amin 3 ${COARSEST_AMIN} --mg-eig-amax 3 ${COARSEST_AMAX} \
+--mg-eig-max-restarts 3 1000
+```
+
+## Environment variables:
+
+### `${COARSEST_NVEC}`, `${COARSEST_NEV}`, `${COARSEST_NKR}`, `${COARSEST_POLY_DEG}`, `${COARSEST_AMIN}`, `${COARSEST_AMAX}`
+
+Before digging into the details of coarsest level deflation, I've found that a good goal is to deflate enough singular vectors such that CA-GCR hits a residual tolerance of 0.25 in one pass, i.e., a single hit of CA-GCR(16). This can ultimately be verified by changing `--mg-coarse-solver-maxiter 3 16` to `--mg-coarse-solver-maxiter 3 1024` and confirming the coarsest solve generally converges in one pass.
 
