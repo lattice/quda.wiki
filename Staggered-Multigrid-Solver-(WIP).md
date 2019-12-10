@@ -6,6 +6,8 @@ cd quda
 git checkout feature/multigrid-circlestag
 ```
 
+The content on this page generally assumes you've read the page on Wilson-type multigrid so you have a familiarity with the vocabulary used here.
+
 # Compiling
 
 This compile command assumes a machine with Volta GPUs---if you're running on a Pascal, etc, modify the `-DQUDA_GPU_ARCH` flag appropriately. It also assumes you want to take advantage of the automated USQCD software download and compile. (I hit some issues using that with OpenMPI 4.0.1, so I've also provided an alternative script below.)
