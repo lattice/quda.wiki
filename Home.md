@@ -54,7 +54,8 @@ QUDA has several features one can take advantage of to accelerate operator inver
 * [[Staggered Multigrid Solver (WIP)]]
     1. [Compiling](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#compiling)
     2. [Running without deflation on the coarsest level](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#running-wout-deflation-on-the-coarsest-level)
-    3. [Running with CG](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#running-with-cg)    
+    3. [Running with deflation on the coarsest level](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-(WIP)#running-with-deflation-on-the-coarsest-level)
+    4. [Running with CG](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#running-with-cg)    
 * [[Thick Restarted Eigensolver]]
     1. [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration)
     2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#staggered-eigensolver)
