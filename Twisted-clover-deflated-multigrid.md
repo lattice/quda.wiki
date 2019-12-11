@@ -90,9 +90,13 @@ Here we simply instruct QUDA to perform 10 inversions so that we can get a good 
 
 ## IMPROVEMENT 1: Using CA Solvers
 
-We shall now utilise the communication avoiding variants of CG and GCR throughout the multigrid solve. This replacement is straightforward, simply switch `cg` and `gcr` for `ca-cg` and `ca-gcr`. This does come with some extra parameters that we must be aware of. One such important parameter is the number of 'inner iterations' to perform in the communication avoiding routines before initiating a communication to perform a correction.
+QUDA's CA solvers are based on the work in [this paper](https://research.nvidia.com/sites/default/files/pubs/2016-04_S-Step-and-Communication-Avoiding/nvr-2016-003.pdf).
 
-[Explain CA method, Add Commands]
+We shall now utilise the communication avoiding variants of CG and GCR throughout the multigrid solve. This replacement is straightforward to use in QUDA, simply switch `cg` and `gcr` for `ca-cg` and `ca-gcr`. This does come with some extra parameters that we must be aware of. One such important parameter is the number of 'inner iterations' to perform in the communication avoiding routines before initiating a communication to perform a correction, or the number of `s-steps`.
+
+In the case of standard CG, one requires new, orthogonal steps at each iteration of the solver. This requires a matrix-vector product and, on a multi GPU partition, will involve some data communication. This can pose a serious bottleneck to wall clock time to solution. To combat this, one can make good approximations to the new, orthogonal directions using only the data on the node. One can do this `s` number of times before the orthogonality of the space (and therefore the effectiveness of the algorithm) is lost. When employing these communication avoiding algorithms, the size of the `s` basis is an important parameter to tune. In QUDA, one controls this parameter via the `QudaInvertParam` structure element `inv_param.gcrNkrylov` which it passed via the command line flag `--ngcrkrylov`. Below we give a commands and a plot. The command shows how to invoke the communication avoiding variants of CA and GCR, and the plot shows the effect of various values of `inv_param.gcrNkrylov`. Remember, it is important to tune this number for each problem, _and_ each partition size.
+
+
 
 ![CA](https://i.imgur.com/nOcERlS.png)
 
