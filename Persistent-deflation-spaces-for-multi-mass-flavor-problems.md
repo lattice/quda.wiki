@@ -1,3 +1,0 @@
-When working with various quark masses on an ensemble, one will notice that the parameters that change when switching from one mass to the next are purely diagonal. For Wilson and Wilson clover fermions, that parameter is the mass. For Twisted and Twisted clover fermions, it is an admixture of the real mass term and imaginary `mu` value.
-
-Consider then a computation of various twists and masses that employ a multigrid preconditioner. 
