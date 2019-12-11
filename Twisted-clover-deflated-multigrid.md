@@ -76,7 +76,7 @@ These are simply problem parameters and the GPU partitioning. Notice that the `-
        --mg-coarse-solver 2 gcr --mg-coarse-solver-tol 2 0.01 --mg-coarse-solver-maxiter 2 20 \
        --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose 
 ```
-These are the multigrid specific parameters. Notice that we are using the standard CG, and we increase the value of `mu` on the coarsest level by a factor of 70. On the coarse levels we use the standard GCR and, as can be seen, the coarsest level solver must be performed to relatively tight tolerance compared to the intermediate level.
+These are the multigrid specific parameters. Notice that we are using the standard CG, and we increase the value of `mu` on the coarsest level by a factor of 70. On the coarse levels we use the standard GCR and, as can be seen, the coarsest level solve must be performed to relatively tight tolerance compared to the intermediate level.
 ``` 
        --nsrc 16 \
        --niter 250 \
