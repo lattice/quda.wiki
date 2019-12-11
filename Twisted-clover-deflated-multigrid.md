@@ -12,7 +12,7 @@ For this case study we are using a 64x64x64x128 configuration as provided by the
 
 We will start with a plain Twisted Clover Multigrid solve and use this as a yard stick by which all subsequent improvements shall be compared. Said improvements are:
 
-1. Using Communication avoiding versions of the CG solvers used on the coarse levels
+1. Using Communication avoiding version of the CG/GCR solver on the coarse levels
 2. Deflating the coarsest level using a Hermitian eigensolver
 
 Each of these steps requires some judicious tuning, which we will demonstrate explicitly with example commands. Please not that throughout this exercise, we will be working with the QUDA develop branch and the following performance critical CMake options:
@@ -66,7 +66,7 @@ These are simply problem parameters and the GPU partitioning. Notice that the `-
 ```
        --recon 12 --recon-sloppy 8 --recon-precondition 8 \
 ```
-`recon` parameters govern how the SU(3) gauge field elements are treated. 18 instructs QUDA to communicate the entire 18 real element of SU(3) to the registers. 12 and 8 use different reconstruction strategies to communicate fewer real numbers, and reconstruct the full 18 reals of SU(3) on the fly.
+`recon` parameters govern how the SU(3) gauge field elements are treated. 18 instructs QUDA to communicate all 18 real elements of SU(3) to the registers. 12 and 8 use different reconstruction strategies to communicate fewer real numbers, and reconstruct the full 18 reals of SU(3) on the fly.
 ```                                                          
        --mg-levels 3 --mg-block-size 1 4 4 4 8 --mg-block-size 0 2 2 2 2 \
        --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cg --mg-setup-inv 1 cg \
@@ -76,13 +76,13 @@ These are simply problem parameters and the GPU partitioning. Notice that the `-
        --mg-coarse-solver 2 gcr --mg-coarse-solver-tol 2 0.01 --mg-coarse-solver-maxiter 2 20 \
        --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose 
 ```
-These are the multigrid specific parameters. Notice that we are using the standard CG, and we increase the value of `mu` on the coarsest level by a factor of 70. On the coarse levels we use the standard GCR and, as can be seen, the coarsest level solver must be performed to relatively tight tolerance.
+These are the multigrid specific parameters. Notice that we are using the standard CG, and we increase the value of `mu` on the coarsest level by a factor of 70. On the coarse levels we use the standard GCR and, as can be seen, the coarsest level solver must be performed to relatively tight tolerance compared to the intermediate level.
 ``` 
-       --nsrc 10 \
+       --nsrc 16 \
        --niter 250 \
        --verbosity verbose \
 ```
-Here we simply instruct QUDA to perform 10 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section. For the time being, we show the spectrum of the coarse grid operator in its natural state, and after mu-scaling. We see that the mu-scaling does indeed add a constant shift to a vast majority of the spectrum, but at the very low end there are some irregularities.
+Here we simply instruct QUDA to perform 16 inversions so that we can get a good average, to error out at 250 outer iteration of the solver, and to give verbose output. Data from this command is shown in comparison to the improvements gained from using CA solver variants in the next section. For the time being, we show the spectrum of the coarse grid operator in its natural state, and after mu-scaling. We see that the mu-scaling does indeed add a constant shift to a vast majority of the spectrum, but at the very low end there are some irregularities.
 
 ![100](https://i.imgur.com/Fn0aCy0.png)
 
@@ -96,7 +96,7 @@ We shall now utilise the communication avoiding variants of CG and GCR throughou
 
 In the case of standard CG, one requires new, orthogonal steps at each iteration of the solver. This requires a matrix-vector product and, on a multi GPU partition, will involve some data communication. This can pose a serious bottleneck to wall clock time to solution. To combat this, one can make good approximations to the new, orthogonal directions using only the data on the node. One can do this `s` number of times before the orthogonality of the space (and therefore the effectiveness of the algorithm) is lost. When employing these communication avoiding algorithms, the size of the `s` basis is an important parameter to tune.
 
-In QUDA, one controls this parameter via the `QudaInvertParam` structure element `inv_param.gcrNkrylov` which it passed via the command line flag `--ngcrkrylov`. However, when using `ca-cg` or `ca-gcr` as the coarse solver in a multigrid solver, one used the special parameter `mg_param.setup_ca_basis_size[level]` or command line flag `--mg-setup-ca-basis-size <level> N`. This each case, `level` is the coarse level value, and `N` is the basis size. Below we give a commands and two plots. The command shows how to invoke the communication avoiding variants of CA and GCR. The first plot shows the wall clock converge times when using various values of `N`. The second plot shows the overall effect of using a CA solvers when using well chosen value of `N`. In this particular case that value was 10. Remember, it is important to tune this number not only for your problem but also each different MPI partition size you use.
+In QUDA, one controls this parameter via the `QudaInvertParam` structure element `inv_param.gcrNkrylov` which is passed via the command line flag `--ngcrkrylov`. However, when using `ca-cg` or `ca-gcr` as the coarse solver in a multigrid solver, one used the special parameter `mg_param.setup_ca_basis_size[level]` or command line flag `--mg-setup-ca-basis-size <level> N`. This each case, `level` is the coarse level value, and `N` is the basis size. Below we give a commands and two plots. The command shows how to invoke the communication avoiding variants of CA and GCR. The first plot shows the wall clock converge times when using various values of `N`. The second plot shows the overall effect of using a CA solvers when using well chosen value of `N`. In this particular case that value was 10. Remember, it is important to tune this number not only for your problem but also each different MPI partition size you use.
 
 ```
 command="jsrun -n16 -r1 -g4 -a4 -c4 -l gpu-gpu ./multigrid_invert_test --recon 12 --recon-sloppy 12 \
