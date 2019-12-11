@@ -21,7 +21,7 @@ QUDA_MULTIBLAS_N=4
 QUDA_DYNAMIC_CLOVER=ON
 ```
 
-The entire exercise will be performed of 32 Nodes of SUMMIT. We will utilise only 4 of the 6 available GPUs per node, which is a total of 128 NVIDIA V100.
+The computation will be performed on 16, 32, and 64 Nodes of SUMMIT. We will utilise only 4 of the 6 available GPUs per node, which is a total of 64, 128, and 256  NVIDIA V100 GPUs respectively.
 
 ## BASELINE: Twisted Clover Multigrid
 
@@ -94,21 +94,62 @@ QUDA's CA solvers are based on the work in [this paper](https://research.nvidia.
 
 We shall now utilise the communication avoiding variants of CG and GCR throughout the multigrid solve. This replacement is straightforward to use in QUDA, simply switch `cg` and `gcr` for `ca-cg` and `ca-gcr`. This does come with some extra parameters that we must be aware of. One such important parameter is the number of 'inner iterations' to perform in the communication avoiding routines before initiating a communication to perform a correction, or the number of `s-steps`.
 
-In the case of standard CG, one requires new, orthogonal steps at each iteration of the solver. This requires a matrix-vector product and, on a multi GPU partition, will involve some data communication. This can pose a serious bottleneck to wall clock time to solution. To combat this, one can make good approximations to the new, orthogonal directions using only the data on the node. One can do this `s` number of times before the orthogonality of the space (and therefore the effectiveness of the algorithm) is lost. When employing these communication avoiding algorithms, the size of the `s` basis is an important parameter to tune. In QUDA, one controls this parameter via the `QudaInvertParam` structure element `inv_param.gcrNkrylov` which it passed via the command line flag `--ngcrkrylov`. Below we give a commands and a plot. The command shows how to invoke the communication avoiding variants of CA and GCR, and the plot shows the effect of various values of `inv_param.gcrNkrylov`. Remember, it is important to tune this number for each problem, _and_ each partition size.
+In the case of standard CG, one requires new, orthogonal steps at each iteration of the solver. This requires a matrix-vector product and, on a multi GPU partition, will involve some data communication. This can pose a serious bottleneck to wall clock time to solution. To combat this, one can make good approximations to the new, orthogonal directions using only the data on the node. One can do this `s` number of times before the orthogonality of the space (and therefore the effectiveness of the algorithm) is lost. When employing these communication avoiding algorithms, the size of the `s` basis is an important parameter to tune.
 
+In QUDA, one controls this parameter via the `QudaInvertParam` structure element `inv_param.gcrNkrylov` which it passed via the command line flag `--ngcrkrylov`. However, when using `ca-cg` or `ca-gcr` as the coarse solver in a multigrid solver, one used the special parameter `mg_param.setup_ca_basis_size[level]` or command line flag `--mg-setup-ca-basis-size <level> N`. This each case, `level` is the coarse level value, and `N` is the basis size. Below we give a commands and two plots. The command shows how to invoke the communication avoiding variants of CA and GCR. The first plot shows the wall clock converge times when using various values of `N`. The second plot shows the overall effect of using a CA solvers when using well chosen value of `N`. In this particular case that value was 10. Remember, it is important to tune this number not only for your problem but also each different MPI partition size you use.
 
+```
+command="jsrun -n16 -r1 -g4 -a4 -c4 -l gpu-gpu ./multigrid_invert_test --recon 12 --recon-sloppy 12 \
+       --prec double --nsrc 16 --dslash-type twisted-clover --compute-clover true --niter 30000 --verify true \
+       --dim 64 32 16 16 --gridsize 1 2 4 8 --load-gauge /ccs/proj/lgt104/howarth/configs/conf_latest.0500 \
+       --kappa 0.1394265 --mu 0.00072 --clover-coeff 0.235630785 --rank-order row --verbosity verbose --tol 1e-9 \
+       --prec-sloppy single --prec-precondition half --prec-null half --recon-precondition 12 \
+       --pipeline 16 --reliable-delta 1e-5 --ngcrkrylov 30 \
+       --mg-levels 3 --mg-block-size 0 4 4 4 4 --mg-block-size 1 2 2 2 2 \
+       --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cg \
+       --mg-setup-inv 1 cg --mg-nvec 0 24 --mg-nvec 1 24 --mg-coarse-solver 1 gcr \
+       --mg-verbosity 0 summarize --mg-verbosity 1 summarize --mg-verbosity 2 summarize --mg-mu-factor 2 70.0 \
+       --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr \
+       --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-nu-pre 1 2 --mg-nu-post 1 2 \
+       --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-ca-basis-size 2 4 \
+       --mg-coarse-solver-maxiter 1 8 --mg-coarse-solver-maxiter 2 8 \
+       --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-tol 2 0.1 "
+```
 
-![CA](https://i.imgur.com/nOcERlS.png)
+In this first plot we see that good convergence starts to appear when we use a basis size of 10-16. Outside of these values, convergence suffers.
+![CA1](https://i.imgur.com/ZFsfXYY.png)
+
+Here we see the effect of using a CA solver on the coarse grid. The speed up is significant, at around 1.5x for the 16 node partition, and 1.8x for the 64 node partition. Evidently, when using large partitions, it pays to avoid communication!
+![CA2](https://i.imgur.com/nOcERlS.png)
 
 ## IMPROVEMENT 2: Using Coarse Level Deflation
 
 The reason behind using a large `mu` value on the coarsest level is to push the real, low eigenvalues away from zero. This improves the condition number of the coarse grid operator to some degree, but at the same time this artificially transformed operator loses coherence with the finer grid. A simple solution to this problem is to explicitly deflate the low eigenmodes on the coarse grid. This is a surprisingly inexpensive strategy as the coarse grid solves are always done in low precision, hence the FLOPS are high, and the tolerance of the eigenmodes
 need not be too tight.
 
-There are two portions to this strategy to be aware of. The first is the setup time of the solver, which is largely dependent of the number of eigenmodes one requests. The second is the amount of time it takes to deflate the coarse solve, which is wholly dependent of the requested number of eigenmodes. With this in mind, we shall deflate the coarse grid with a several values of requested eigenmodes which will demonstrate the diminishing returns.
+There are two portions to this strategy to be aware of. The first is the setup time of the solver, which is largely dependent of the number of eigenmodes one requests. It is also highly dependent on the Cheyshev parameters one chooses. A [worked example on Chebyshev acceleration of Restarted Lanczos](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#chebyshev-acceleration-a-worked-example) is given so that the use can familiarise themselves if needed. The second is the amount of time it takes to deflate the coarse solve, which is wholly dependent on the requested number of eigenmodes. With this in mind, we shall deflate the coarse grid with a several values of requested eigenmodes which will demonstrate the diminishing returns. Throughout we shall employ the CA-CG and CA-GCR solvers and use as few nodes (16) as possible to alleviate strong scaling violations.
 
-Throughout we shall employ the CA-CG and CA-GCR solvers and use as few nodes (16) as possible to alleviate strong scaling violations.
+```
+command="jsrun -n16 -r1 -g4 -a4 -c4 -l gpu-gpu ./multigrid_invert_test --recon 12 --recon-sloppy 12 \
+       --prec double --nsrc 16 --dslash-type twisted-clover --compute-clover true --niter 30000 --verify true \
+       --dim 64 32 16 16 --gridsize 1 2 4 8 --load-gauge /ccs/proj/lgt104/howarth/configs/conf_latest.0500 \
+       --kappa 0.1394265 --mu 0.00072 --clover-coeff 0.235630785 --rank-order row --verbosity verbose --tol 1e-9 \
+       --prec-sloppy single --prec-precondition half --prec-null half --recon-precondition 12 \
+       --pipeline 16 --reliable-delta 1e-5 --ngcrkrylov 30 \
+       --mg-levels 3 --mg-block-size 0 4 4 4 4 --mg-block-size 1 2 2 2 2 \
+       --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cg \
+       --mg-setup-inv 1 cg --mg-nvec 0 24 --mg-nvec 1 24 --mg-coarse-solver 1 gcr \
+       --mg-verbosity 0 summarize --mg-verbosity 1 summarize --mg-verbosity 2 summarize --mg-mu-factor 2 70.0 \
+       --mg-smoother 0 ca-gcr --mg-smoother 1 ca-gcr \
+       --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-nu-pre 1 2 --mg-nu-post 1 2 \
+       --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-ca-basis-size 2 4 \
+       --mg-coarse-solver-maxiter 1 8 --mg-coarse-solver-maxiter 2 8 \
+       --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-tol 2 0.1 \
+       --mg-eig 2 false --mg-eig-type 2 trlm --mg-nvec 2 1536 --mg-eig-nEv 2 1536 --mg-eig-nKr 2 3072 \
+       --mg-eig-batched-rotate 2 100 --mg-eig-tol 2 1e-4 \
+       --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 8.0 \
+       --mg-eig-max-restarts 2 25 --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "
+```
 
-[Add Commands]
-
+In the plot we see a clear winner: 512 deflation vectors. When we use more that 512 vectors we deflate more of the low modes, which helps algorithmically (the coarse solver iteration count will decrease.) However, as we increase the size of the deflation space, it takes more and more time to perform the deflation. As a result, using 1024 and 2048 vectors decreases the performance of the solver.
 ![Deflation](https://i.imgur.com/UC1oIMA.png)
