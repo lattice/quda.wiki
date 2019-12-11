@@ -55,7 +55,7 @@ SUMMIT specific commands and the executable
 ```
        --prec double --prec-sloppy single --prec-null half --prec-precondition half \
 ```
-These are the precisions used by the various stages of the solver. The final result `prec` is computed in double precision. The `sloppy` precision is used to perform globals sums or computations in which only a goos estimate is
+These are the precisions used by the various stages of the solver. The final result `prec` is computed in double precision. The `sloppy` precision is used to perform globals sums or computations in which only a good estimate is
 sufficient. `null` and `precondition` are the precisions used by the multigrid solver. This already represents a significant part of QUDA's total acceleration strategy, as is documented [here](https://github.com/lattice/quda/wiki/Mixed-Precision).
 ```
        --dim 64 32 16 16 --gridsize 1 2 4 4 --load-gauge /gpfs/alpine/scratch/howarth/lgt104/conf_latest.0500 \
