@@ -120,14 +120,13 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 * [[QUDA Release Testing]]
 * [[QUDA Debugging]]
 * [[Timing QUDA build]]
-
+* [[External QUDA mods]]
 
 ### QUDA calls
 
 * [[QUDA calls]]
 
 ## CodeFests
-*[CodeFest 3](https://github.com/lattice/quda/wiki/CodeFest-3-Agenda)
 
 *[[CodeFest 5]]
 
@@ -137,5 +136,5 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 
 ## Miscellaneous
 
-[Algorithm Ideas](https://github.com/lattice/quda/wiki/Algorithm-Ideas)
-[[Tensor Cores]]
+* [Algorithm Ideas](https://github.com/lattice/quda/wiki/Algorithm-Ideas)
+* [[Tensor Cores]]
