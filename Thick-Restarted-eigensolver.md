@@ -212,7 +212,7 @@ eig_param.batched_rotate = <int>
 ```
 in the `QudaEigParam` structure. In preliminary testing, very little performance loss is seen when using 20 or so extra vectors. Tuning runs will take up more time for larger values of the batch size because there is usually a remainder batch to perform which can take on arbitrary values from 1 to the batch size. Each new instance will trigger a tune.
 
-As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is less than the extra space needed for that restart.
+As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is greater than the extra space needed for that restart.
 
 ## Future Work ##
 
