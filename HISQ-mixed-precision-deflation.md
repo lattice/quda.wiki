@@ -11,7 +11,7 @@ For this case study we are using a 48x48x48x12 configuration as provided by the 
 
 Here were are going to examine the quark mass dependence of the solve time as we scale from the light to strange quark masses and progressively optimize the solver with mixed precision and deflation.  For this study we are using the `staggered_invert_test` example code that is included with QUDA and run on a workstation using 2x Quadro GV100 GPUs.  All of these runs are done using a launch syntax of the form
 ```bash
-export QUDA_RESOURCE_PATH.
+export QUDA_RESOURCE_PATH = .
 ARGS="--dim 48 48 24 12 --gridsize 1 1 2 1 --load-gauge l4812f21b6794m00167m0450c_130.quda --compute-fat-long true --test 1"
 
 mpirun -np 2 tests/staggered_invert_test $ARGS $RECON $PREC $SOLVER $EIG --mass 0.00167 --verbosity verbose
