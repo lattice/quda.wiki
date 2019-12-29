@@ -199,16 +199,13 @@ Notice that we instruct the eigensolver to compute the deflation space in single
 
 ## ARPACK interafce ##
 
-In order to use the ARPACK library to solve eigen problems in QUDA, one first needs a working installation of ARPACK, which can be downloaded [here](http://www.caam.rice.edu/software/ARPACK/download.html). If you wish to use multi-GPU QUDA, ensure that both `libparpack.a` and `libarpack.a` are linked to QUDA. This will be requested of you in the `CMake` configuration screen. You must also set the fortran compiler to either gfortran/mpifort for single/multi GPU respectively (This may require a make reconfiguration.) Naturally, your ARPACK build should have used these compilers too. The performance critical step of the mat-vec operation is done on the GPU and the rest of the algorithm is performed on the host. The MPI partitioning of the host arrays is taken care of by ARPACK, and the native structures in QUDA do the same device side.
-
-The ARPACK routines work in exactly the same way as the QUDA eigensolver routines, and as such accepts the same command line flags and QUDA parameters in the `QudaEigParam` structure. The parameters to note here are:
+In order to use the ARPACK library to solve eigen problems in QUDA, follow the instructions given [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#arpack). The ARPACK routines work in exactly the same way as the QUDA eigensolver routines, and as such accepts the same command line flags and QUDA parameters in the `QudaEigParam` structure. The only extra parameter of note is:
 
 ```
---eig-type <eigensolver>                  # The type of eigensolver to use (lanczos, irlm, arnoldi, iram, trlm,...)
---eig-arpack-check <true/false>           # Cross check the device data against ARPACK (requires ARPACK, default false)
+--eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
 ```
 
-In ARPACK, the `--eig-type` is always Arnoldi, hence the name ARnoldiPACKage. If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge... 
+If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge...
 
 ## Memory Saving Ritz Rotations ##
 
