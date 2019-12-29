@@ -15,7 +15,7 @@ We will start with a plain Twisted Clover Multigrid solve and use this as a yard
 1. Using Communication avoiding version of the CG/GCR solver on the coarse levels
 2. Deflating the coarsest level using a Hermitian eigensolver
 
-Each of these steps requires some judicious tuning, which we will demonstrate explicitly with example commands. Please not that throughout this exercise, we will be working with the QUDA develop branch and the following performance critical CMake options:
+Each of these steps requires some judicious tuning, which we will demonstrate explicitly with example commands. Please note that throughout this exercise, we will be working with the QUDA develop branch and the following performance critical CMake options:
 ```
 QUDA_MULTIBLAS_N=4
 QUDA_DYNAMIC_CLOVER=ON
