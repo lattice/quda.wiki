@@ -72,8 +72,8 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 
 * [[Gauge Measurements]]
     1. [Wilson (Plaquette) Action](https://github.com/lattice/quda/wiki/Gauge-Measurements#wilson-plaquette-action)
-    2. [clover Action]
-    3. [Topological Charge and Density]
+    2. [clover Action](https://github.com/lattice/quda/wiki/Gauge-Measurements/_edit#clover-action)
+    3. [Topological Charge and Density](https://github.com/lattice/quda/wiki/Gauge-Measurements/_edit#topological-charge-and-density)
 * [[Gauge Smearing]]
     1. APE smearing
     2. Stout and Over-Improved Stout smearing
