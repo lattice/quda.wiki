@@ -3,23 +3,33 @@
 QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an example of how to call it from the host is given in `tests/eigensolver_test.cpp`. We display here an exhaustive list of command line variables one can pass to the test executable `eigensolver_test`. 
 
 ```
---eig-nEv <n>                             # The size of eigenvector search space in the eigensolver
---eig-nKr <n>                             # The size of the Krylov subspace to use in the eigensolver
---eig-nConv <n>                           # The number of converged eigenvalues requested
---eig-check-interval <n>                  # Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver. TRLM checks every iteration.
---eig-max-restarts <n>                    # Perform n iterations of the restart in the eigensolver
---eig-tol <tol>                           # The tolerance to use in the eigensolver
---eig-use-poly-acc <true/false>           # Use Chebyshev polynomial acceleration in the eigensolver
---eig-poly-deg <n>                        # Set the degree of the Chebyshev polynomial acceleration in the eigensolver
---eig-amin <Float>                        # The minimum in the polynomial acceleration
---eig-amax <Float>                        # The maximum in the polynomial acceleration
---eig-use-normop <true/false>             # Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
---eig-use-dagger <true/false>             # Solve the Mdag  problem instead of M (MMdag if eig-use-normop == true) (default false)
---eig-compute-svd <true/false>            # Solve the MdagM problem, use to compute SVD of M (default false)
---eig-spectrum <SR/LR/SM/LM/SI/LI>        # The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary
---eig-type <eigensolver>                  # The type of eigensolver to use (lanczos, irlm, arnoldi, iram, trlm,...)
---eig-QUDA-logfile <file_name>            # The filename storing the stdout from the QUDA eigensolver
---eig-arpack-check <true/false>           # Cross check the device data against ARPACK (requires ARPACK, default false)
+[Option Group: Eigensolver]
+  Options controlling eigensolver
+  Options:
+    --eig-amax FLOAT:POSITIVE   The maximum in the polynomial acceleration
+    --eig-amin FLOAT:POSITIVE   The minimum in the polynomial acceleration
+    --eig-ARPACK-logfile TEXT   The filename storing the log from arpack
+    --eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
+    --eig-check-interval INT    Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
+    --eig-compute-svd BOOL      Solve the MdagM problem, use to compute SVD of M (default false)
+    --eig-max-restarts INT      Perform n iterations of the restart in the eigensolver
+    --eig-nConv INT             The number of converged eigenvalues requested
+    --eig-nEv INT               The size of eigenvector search space in the eigensolver
+    --eig-nKr INT               The size of the Krylov subspace to use in the eigensolver
+    --eig-batched-rotate INT    The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
+    --eig-poly-deg INT          TODO
+    --eig-require-convergence BOOL
+                                If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
+    --eig-save-vec TEXT         Save eigenvectors to <file> (requires QIO)
+    --eig-load-vec TEXT:FILE    Load eigenvectors to <file> (requires QIO)
+    --eig-spectrum ENUM:value in {SR,LR,SM,LM,SI,LI}
+                                The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary
+    --eig-tol FLOAT             The tolerance to use in the eigensolver
+    --eig-type ENUM:value in {trlm,irlm,iram}
+                                The type of eigensolver to use (default trlm)
+    --eig-use-dagger BOOL       Solve the Mdag  problem instead of M (MMdag if eig-use-normop == true) (default false)
+    --eig-use-normop BOOL       Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
+    --eig-use-poly-acc BOOL     Use Chebyshev polynomial acceleration in the eigensolver
 ```
 
 Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `MdagM`. If you want the left eigenvectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get nEv/2 right and left singular vectors.
