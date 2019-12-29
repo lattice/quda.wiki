@@ -32,7 +32,7 @@ QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an ex
     --eig-use-poly-acc BOOL     Use Chebyshev polynomial acceleration in the eigensolver
 ```
 
-Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `MdagM`. If you want the left eigenvectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get nEv/2 right and left singular vectors.
+Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `M`. If you want the left singular vectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get nEv/2 right and left singular vectors.
 
 ## Polynomial Acceleration ##
 
