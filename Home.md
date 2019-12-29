@@ -71,7 +71,7 @@ QUDA also offers the option to use mixed precision in its solvers
 QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are needed for LQCD studies.
 
 * [[Gauge Measurements]]
-    1. [Wilson (Plaquette) Action]
+    1. [Wilson (Plaquette) Action](https://github.com/lattice/quda/wiki/Gauge-Measurements#wilson-plaquette-action)
     2. [clover Action]
     3. [Topological Charge and Density]
 * [[Gauge Smearing]]
