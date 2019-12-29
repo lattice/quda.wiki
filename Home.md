@@ -66,6 +66,22 @@ QUDA has several features one can take advantage of to accelerate operator inver
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
 
+## QUDA Gauge Algorithms and Utilities
+
+QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are needed for LQCD studies.
+
+* [[Gauge Measurements]]
+    1. [Wilson (Plaquette) Action]
+    2. [clover Action]
+    3. [Topological Charge and Density]
+* [[Gauge Smearing]]
+    1. APE smearing
+    2. Stout and Over-Improved Stout smearing
+    3. Wilson Flow
+* [[Gauge Fixing]]
+    1. Over-Improved
+    2. Steepest Descent FFT
+
 ## Using QUDA In Your LQCD applications
 
 * [[MILC with QUDA]]
