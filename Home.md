@@ -81,6 +81,7 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 * [[Gauge Fixing]]
     1. Over-Improved
     2. Steepest Descent FFT
+* [[Heatbath]]
 
 ## Using QUDA In Your LQCD applications
 
@@ -114,7 +115,6 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 ### Miscellaneous features
 
 * [[Clover]]
-* [[Heatbath]]
 * [[HISQ Stencil]]
 
 ## QUDA Development
