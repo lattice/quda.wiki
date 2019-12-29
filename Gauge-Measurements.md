@@ -24,7 +24,7 @@ plaq[2] = plaq3.z; //Purely temporal plaquette average
 Another action definition is the clover action. This is similar to the Wilson action in that it is made up of plaquettes, but now there are 4:
 ```
 F_{mu,nu}(x) = 1/8[U_{mu,nu}(x)+U_{mu,nu}(x-mu)+U_{mu,nu}(x-nu)+U_{mu,nu}(x-mu-nu) -
-                   U_{mu,nu}^dag(x)+U_{mu,nu}^dag(x-mu)+U_{mu,nu}^dag(x-nu)+U_{mu,nu}^dag(x-mu-nu)]
+                   (U_{mu,nu}^dag(x)+U_{mu,nu}^dag(x-mu)+U_{mu,nu}^dag(x-nu)+U_{mu,nu}^dag(x-mu-nu))]
 ```
 To compute a lattice observable such as the energy from the clover action, simply call the QUDA interface function
 ```C++
