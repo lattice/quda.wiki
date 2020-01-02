@@ -43,7 +43,7 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 ./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --solve-type direct --compute-fat-long true \
 --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
---prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec single \
+--prec double --prec-sloppy single --prec-precondition half --prec-null half \
 --recon 13 --recon-sloppy 13 --recon-precondition 9 \
 --mg-levels 4 --mg-coarse-solve-type 0 direct \
 --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
@@ -117,7 +117,7 @@ When running with deflation on the coarsest level, most of the command line argu
 ./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --solve-type direct --compute-fat-long true \
 --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
---prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec single \
+--prec double --prec-sloppy single --prec-precondition half --prec-null half \
 --recon 13 --recon-sloppy 13 --recon-precondition 9 \
 --mg-levels 4 --mg-coarse-solve-type 0 direct \
 --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
