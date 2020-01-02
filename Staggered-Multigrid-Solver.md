@@ -1,10 +1,4 @@
-This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_multigrid_invert_test` test routine, which currently resides in the `feature/multigrid-circlestag` branch:
-
-```
-git clone https://github.com/lattice/quda
-cd quda
-git checkout feature/multigrid-circlestag
-```
+This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_multigrid_invert_test` test routine.
 
 The content on this page generally assumes you've read the page on Wilson-type multigrid so you have a familiarity with the vocabulary used here.
 
@@ -20,7 +14,7 @@ cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
 -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
 -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_DOWNLOAD_USQCD=ON \
--DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
+-DQUDA_MULTIGRID=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
 cmake .
 ```
 
@@ -37,7 +31,7 @@ cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
 -DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
 -DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON \
 -DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
--DQUDA_MULTIGRID=ON -DQUDA_LINK_HISQ=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
+-DQUDA_MULTIGRID=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
 cmake .
 ```
 
