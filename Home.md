@@ -51,7 +51,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
     3. [Example solve using Multigrid](https://github.com/lattice/quda/wiki/Multigrid-Solver#example)
     4. [Tuning the Multigrid solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#tuning-the-multigrid-solver)
     5. [Multigrid with coarse grid deflation](https://github.com/lattice/quda/wiki/Multigrid-Solver#multigrid-inverter--lanczos)
-* [[Staggered Multigrid Solver (WIP)]]
+* [[Staggered Multigrid Solver]]
     1. [Compiling](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#compiling)
     2. [Running without deflation on the coarsest level](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-%28WIP%29#running-wout-deflation-on-the-coarsest-level)
     3. [Running with deflation on the coarsest level](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver-(WIP)#running-with-deflation-on-the-coarsest-level)
