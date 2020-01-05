@@ -75,9 +75,9 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
     2. [Clover Action](https://github.com/lattice/quda/wiki/Gauge-Measurements#clover-action)
     3. [Topological Charge and Density](https://github.com/lattice/quda/wiki/Gauge-Measurements#topological-charge-and-density)
 * [[Gauge Smearing]]
-    1. APE smearing
-    2. Stout and Over-Improved Stout smearing
-    3. Wilson Flow
+    1. [APE smearing](https://github.com/lattice/quda/wiki/Gauge-Smearing#APE-smearing)
+    2. Stout and Over-Improved Stout smearing(https://github.com/lattice/quda/wiki/Gauge-Smearing#stout-gauge-smearing)
+    3. Wilson Flow(https://github.com/lattice/quda/wiki/Gauge-Smearing#wilson-flow)
 * [[Gauge Fixing]]
     1. Over-Improved
     2. Steepest Descent FFT
