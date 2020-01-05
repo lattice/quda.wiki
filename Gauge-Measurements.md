@@ -2,11 +2,11 @@
 
 The Wilson plaquette action is defined as the averaged sum of the real part of the trace of all 1x1 plaquettes, and a plaquette `U_{mu,nu}(x)` is an ordered and oriented product of gauge links `U_{mu}(x)` defined at a lattice point `x`.
 ```
-              x+nu-<---x+mu+nu
-               |        |
-               v        ^
-               |        |
-U_{mu,nu}(x) = x--->---x+mu
+          x+nu--<--x+mu+nu
+            |        |
+            v        ^
+            |        |
+C_{mu}(x) = x--->---x+mu
 ```
 
 Computing this number using QUDA is trivial. After properly initialising and configuring QUDA to your specifications,  pass a 3 dimensional double to the interface function:
