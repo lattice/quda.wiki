@@ -108,7 +108,7 @@ Legend:
 ```
 We see that there are eight GPUs and four NICs as expected.  The critical point is that GPU0 and GPU1 are both connected directly to mlx5_0 on the same PCIe switch, with GPU2 and GPU3 on mlx5_1, etc.  So when launching our job on multiple nodes we need to ensure that processes mapped to the these GPUs are instructed to use these NICs.
 
-### Open MPI
+### Open MPI <= 3 (without UCX)
 
 The script below (for OpenMPI) achieves that.  To use this script with QUDA's dslash_test, running on 16 nodes of DGX-1, it would be launched with something like
 ```
@@ -247,6 +247,75 @@ export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
 
 numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
 
+```
+
+### OpenMPI 4 with UCX
+
+While the general discussion given for OpenMPI 3 still applies the scriptsneed to be slightly modified to use the correct environment variables for UCX when using OpenMPI 4 with UCX. The `run.sh` script for UCX looks like:
+
+```bash
+#!/bin/bash
+
+# QUDA specific-environment variables
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+export QUDA_ENABLE_TUNING=1
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+# this is the list of GPUs we have
+GPUS=(0 1 2 3 4 5 6 7)
+
+# This is the list of NICs we should use for each GPU
+# e.g., associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3
+NICS=(mlx5_0:1 mlx5_0:1 mlx5_1:1 mlx5_1:1 mlx5_2:1 mlx5_2:1 mlx5_3:1 mlx5_3:1)
+
+# This is the list of CPU cores we should use for each GPU
+# e.g., 2x20 core CPUs split into 4 threads per process with correct NUMA assignment
+CPUS=(1-4 5-8 10-13 15-18 21-24 25-28 30-33 35-38)
+
+# Number of physical CPU cores per GPU
+export OMP_NUM_THREADS=4
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)
+REORDER=(0 1 2 3 4 5 6 7)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping
+export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]},${GPUS[${REORDER[6]}]},${GPUS[${REORDER[7]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]} ${NICS[${REORDER[6]}]} ${NICS[${REORDER[7]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]} ${CPUS[${REORDER[6]}]} ${CPUS[${REORDER[7]}]})
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export UCX_NET_DEVICES=${NIC_REORDER[lrank]}
+
+numactl --physcpubind=${CPU_REORDER[$lrank]} \
+        $APP
+
+```
+
+The corresponding MPI launch command is then
+
+```
+export UCX_TLS=rc,sm,cuda_copy,gdr_copy,cuda_ipc                           # select transports
+export UCX_MEMTYPE_CACHE=n                                                 # see https://github.com/openucx/ucx/wiki/NVIDIA-GPU-Support
+export UCX_RNDV_SCHEME=get_zcopy                                           # improves GPUDirectRDMA performance
+export UCX_RNDV_THRESH=131304                                              # your mileage may vary
+
+mpirun
+ -np 48                                                                     # total number of processes
+ -npernode 6                                                                # number of processes per node
+ --bind-to none                                                             # lets the user overrule binding using numactl
+ -hostfile ./hostfile                                                       # list of hosts we want to run on
+ --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
+ --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
+ --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
+ -x EXE="./dslash_test"                                                     # executable
+ -x ARGS="--gridsize 2 2 2 6 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
+ ./run.sh
 ```
 
 ### MVAPICH2
