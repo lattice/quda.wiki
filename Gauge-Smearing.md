@@ -33,4 +33,4 @@ which defines the `alpha` parameter in APE smearing, and the number of steps to 
 
 ## STOUT gauge smearing
 
-## Wilson Flow
+## Wilson and Symanzik Flow
