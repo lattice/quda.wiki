@@ -310,9 +310,6 @@ mpirun
  -npernode 6                                                                # number of processes per node
  --bind-to none                                                             # lets the user overrule binding using numactl
  -hostfile ./hostfile                                                       # list of hosts we want to run on
- --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
- --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
- --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
  -x EXE="./dslash_test"                                                     # executable
  -x ARGS="--gridsize 2 2 2 6 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
  ./run.sh
