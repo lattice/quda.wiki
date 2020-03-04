@@ -6,7 +6,7 @@ The CUDA toolkit include a valgrind-like tool `cuda-memcheck` which can be used 
 
 QUDA supports address and undefined sanitizers to aid in finding subtle, difficult to find memory bugs.  To enable the use of sanitizers, ensure that you build with g++ or clang++, and set `-DCMAKE_BUILD_TYPE=SANITIZE`.  This will build QUDA with both the address and undefined sanitizers enabled (`-fsanitize=address,undefined`).
 
-Due to conflicts with running the CUDA driver with address sanitizer, it is necessary to set the run-time environment variable `ASAN_OPTIONS="protect_shadow_gap=0"` when running.  Memory leak checking can be disable if desired with `detect_leaks=0` (default is enabled).
+Due to conflicts with running the CUDA driver with address sanitizer, it is necessary to set the run-time environment variable `ASAN_OPTIONS="protect_shadow_gap=0"` when running.  Note that this environment variable is not needed if using the internal QUDA test programs, which automatically set this.  Memory leak checking can be disable if desired with `detect_leaks=0` (default is enabled).
 
 To run with maximum checking enabled use 
 ```bash
