@@ -13,6 +13,7 @@
 | `QUDA_MILC_HISQ_RECONSTRUCT` | Set the reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
 | `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA.  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`
 | `QUDA_TEST_GRID_SIZE` | Set the process geometry for the unit tests.  Overrides the `--gridsize` parameter if set.
+| `QUDA_ENABLE_MPS` | Enable support for MPS in QUDA. Generally not recommended except for testing purposes. Default is disabled, enable with `QUDA_ENABLE_MPS=1`
 | `QUDA_DEVICE_RESET` | Call `cudaDeviceReset` in `endQuda` - this legacy behavior can be useful for profiling, but destroys the CUDA context of other CUDA libraries outside of QUDA (e.g., GPU-aware MPI).  Default is disabled, enable with `QUDA_DEVICE_RESET=1`
 | `QUDA_DETERMINISTIC_REDUCE` | Perform all MPI reductions deterministically: setting this flag means that post-tuning or no tuning, QUDA will run completely deterministically regardless of the rank order.  Default is disabled, enable with `QUDA_DETERMINISTIC_REDUCE=1`
 | `QUDA_TUNE_VERSION_CHECK` | Set `QUDA_TUNE_VERSION_CHECK=0` to disable the check that prevents using a tunecache.tsv file from a different QUDA version (feature/blocksolver)
