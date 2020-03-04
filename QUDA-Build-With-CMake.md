@@ -70,7 +70,8 @@ First and foremost, only enable the Dirac operators that you intend to use.  By 
 The following are advanced options that can be specified directly to `cmake` with `-D` or can be set using `ccmake` under advanced options: 
 * `QUDA_PRECISION=n` - where `n` is 4-bit number that specifies which precisions we will enable (8 - double, 4 - single, 2 - half, 1 - quarter).  Default value is 14, which corresponds to double/single/half enabled and quarter disabled.
 * `QUDA_RECONSTRUCT=n` - where `n` is 3-bit number that specifies which reconstructs we will enable (4 - reconstruct-no, 2 - reconstruct-12/13, 1 - reconstruct-8/9).  Default value is 7 which enables all reconstruct types.
-* `QUDA_REDUCE_SINGLE_WARP=ON`** - where this option only compiles reduction kernels with block-size = 32, dramatically accelerating of the reduction kernels (reduce_quda.cu, multi_reduce_quda.cu, etc.)  This will affect reduction performance, so should be used for fast debugging or development builds, hence the default value is `OFF`, 
+* `QUDA_REDUCE_SINGLE_WARP=ON`** - where this option only compiles reduction kernels with block-size = 32, dramatically accelerating of the reduction kernels (reduce_quda.cu, multi_reduce_quda.cu, etc.)  This will affect reduction performance, so should be used for fast debugging or development builds, hence the default value is `OFF`.
+* `QUDA_DSLASH_FAST_COMPILE`** - disables some dslash specialization optimization at the cost of performance.  The performance penalty is up to 20% (depending on the action), however the compilation overhead will approximately halve.
 * `QUDA_MAX_MULTI_BLAS_N=1` - disables some kernel fusion optimization for BLAS routines
 
 ** - signifies this option is post QUDA 1.0
