@@ -409,20 +409,25 @@ There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this cont
 
 Since the optimum Dslash overlapping computation and communication strategy varies depending the machine you running on, the size of the problem you running, the precision, etc., QUDA implements multiple dslash execution policies and utilizes the autotuner to identify the optimal strategy for a given parameter set and use that policy for all subsequent invocations ([dslash_policy.cuh](lib/dslash_policy.cuh)).  At present the following policies are enabled in QUDA:
 
-* `QUDA_DSLASH` = 0: bandwidth optimized - aim for maximum compute and comms overlap (one halo kernel per dimension)
-* `QUDA_FUSED_DSLASH` = 1: kernel latency optimized - use a single halo update kernel for all dimensions
-* `QUDA_GPU_COMMS_DSLASH`  = 2: GDR-enabled variant of QUDA_DSLASH
-* `QUDA_FUSED_GPU_COMMS_DSLASH` = 3: GDR-enabled variant of QUDA_FUSED_DSLASH
-* `QUDA_ZERO_COPY_DSLASH_PACK` = 4: write the non-p2p packed halo buffers directly to CPU memory for minimum MPI_Send latency
-* `QUDA_FUSED_ZERO_COPY_DSLASH_PACK` = 5: write non-p2p packed halo buffers directly to CPU memory and use fused halo kernel
-* `QUDA_ZERO_COPY_DSLASH` = 6: write non-p2p halo buffer directly to CPU memory and read halos directly from CPU memory in halo update kernels (experimental, not yet enabled)
-* `QUDA_FUSED_ZERO_COPY_DSLASH` = 7: write non-p2p halo buffer directly to CPU memory and read halos directly from CPU memory in a single halo update kernel (experimental, not yet enabled)
-* `QUDA_DSLASH_ASYNC` = 8: Experimental, not enabled
-* `QUDA_FUSED_DSLASH_ASYNC` = 9: Experimental, not enabled
-* `QUDA_PTHREADS_DSLASH` = 10: Experimental, not enabled
-* `QUDA_DSLASH_NC` = 11: For dslash kernels with no communication, e.g., Dslash5 dwf operator.  Not used by policy tuner.
+* `QUDA_DSLASH=0`: bandwidth optimized - aim for maximum compute and comms overlap (one halo kernel per dimension)
+* `QUDA_FUSED_DSLASH=1`: kernel latency optimized - use a single halo update kernel for all dimensions
+* `QUDA_GPU_COMMS_DSLASH=2`: GDR-enabled variant of QUDA_DSLASH
+* `QUDA_FUSED_GPU_COMMS_DSLASH=3`: GDR-enabled variant of QUDA_FUSED_DSLASH
+* `QUDA_GDR_RECV_DSLASH=4`: variant of QUDA_DSLASH which only enables GDR for the receive
+* `QUDA_FUSED_GDR_RECV_DSLASH=5`: variant of QUDA_FUSED_DSLASH which only enables GDR for the receive
+* `QUDA_ZERO_COPY_PACK_DSLASH=6`: write the non-p2p packed halo buffers directly to CPU memory for minimum MPI_Send latency
+* `QUDA_FUSED_ZERO_COPY_PACK_DSLASH=7`: write non-p2p packed halo buffers directly to CPU memory and use fused halo kernel
+* `QUDA_ZERO_COPY_DSLASH=8`: write non-p2p halo buffer directly to CPU memory and read halos directly from CPU memory in halo update kernels
+* `QUDA_FUSED_ZERO_COPY_DSLASH=9`: write non-p2p halo buffer directly to CPU memory and read halos directly from CPU memory in a single halo update kernel
+* `QUDA_ZERO_COPY_PACK_GDR_RECV_DSLASH=10`
+* `QUDA_FUSED_ZERO_COPY_PACK_GDR_RECV_DSLASH=11`
+* `QUDA_DSLASH_FUSED_PACK=12`: fused dslash and halo packer kernel, the first thread blocks in the grid will pack the halo buffer and subsequent blocks will apply the interior dslash
+* `QUDA_DSLASH_FUSED_PACK_FUSED_HALO=13`: fused dslash and halo packer kernel and fused halo update kernel
+* `QUDA_DSLASH_ASYNC=14`: Experimental, not enabled
+* `QUDA_FUSED_DSLASH_ASYNC=15`: Experimental, not enabled
+* `QUDA_DSLASH_NC=16`: For dslash kernels with no communication, e.g., Dslash5 dwf operator.  Not used by policy tuner.
 
-Note the `QUDA_GDR_DSLASH` and `QUDA_FUSED_GDR_DSLASH` are only enabled if `QUDA_ENABLE_GDR` is set.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to the "fused" variants only.
+Note the GDR policies are only enabled if `QUDA_ENABLE_GDR` is set.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
 
 By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.  Finally we note that if between a tuned run and a subsequent run, either the `QUDA_ENABLE_P2P` or `QUDA_ENABLE_GDR` environment variables change, then the autotuner will exit, forcing a retune.
 
