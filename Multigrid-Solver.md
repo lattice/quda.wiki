@@ -423,7 +423,7 @@ export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/n
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
 export LEVEL1_PARAM="--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 ca-gcr"
 export LEVEL2_PARAM="--mg-coarse-solver ca-gcr --mg-coarse-solver-maxiter 8"
-mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
+mpirun -np 2 tests/invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at the fine grid.  The first coarse grid will have 4^3x8 geometry per GPU, and the second will have 2^3x4.  The parameters to the different multigrid levels are set in the `LEVEL0_PARAM` and `LEVEL1_PARAM` variables, e.g., number of null-space vectors per level, block size, solver to use in the dynamic setup, and the solver to use as a smoother.  The parameter `--mg-smoother-tol` parameter is the tolerance used for each level of the solver (excluding the fine grid) when a multigrid K-cycle is used (`QudaMultigridParam::cycle_type = QUDA_MG_CYCLE_RECURSIVE`), as well as determining the tolerance of the coarsest grid solve.  
 
@@ -435,7 +435,7 @@ export MG_PARAM="--mg-levels 3 --mg-generate-nullspace false --mg-load-vec /tmp/
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
 export LEVEL1_PARAM="--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 ca-gcr"
 export LEVEL2_PARAM="--mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8"
-mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
+mpirun -np 2 tests/invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
 ### Combining Schwarz Preconditioning with Multigrid
@@ -445,7 +445,7 @@ QUDA has the ability to use Schwarz preconditioning as a smoother, as well as a 
 QudaMultigridParam::smoother_schwarz_type[QUDA_MAX_MG_LEVEL];
 QudaMultigridParam::smoother_schwarz_cycle[QUDA_MAX_MG_LEVEL];
 ```
-The first parameter is used to enable Schwarz preconditioning on a given level, valid parameters are `QUDA_INVALID_SCHWARZ` (default), `QUDA_ADDITIVE_SCHWARZ` and `QUDA_MULTIPLICATIVE_SCHWARZ`.  These equate to `--mg-schwarz-type <level false/add/mul>` and `--mg-schwarz-cycle <level cycle>` command-line parameters for multigrid_invert_test.
+The first parameter is used to enable Schwarz preconditioning on a given level, valid parameters are `QUDA_INVALID_SCHWARZ` (default), `QUDA_ADDITIVE_SCHWARZ` and `QUDA_MULTIPLICATIVE_SCHWARZ`.  These equate to `--mg-schwarz-type <level false/add/mul>` and `--mg-schwarz-cycle <level cycle>` command-line parameters for `invert_test`.
 
 QUDA's Schwarz preconditioning applies the domain decomposition at the node process interfaces, so this means that each Schwarz block is exactly the local volume, and hence dependent on the number of processes and process topology.  The second parameter is used to determine the number of cycles of the preconditioner that are applied per step (default 1).  When doing multiplicative preconditioning, the number of cycles must be even so that the entire lattice is updated.  The number of iterations of each Schwarz cycle is set by the `nu_pre` and `nu_post` parameters.  Hence for every cycle iteration, there are nu iterations of the domain solver.
 
@@ -459,7 +459,7 @@ export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/n
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr"
 export LEVEL1_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 gcr --mg-schwarz-type 1 add --mg-smoother 1 mr"
 export LEVEL2_PARAM="--mg-schwarz-type 2 mul --mg-schwarz-cycle 2 2 --mg-smoother 2 mr --mg-coarse-solver 2 gcr"
-mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
+mpirun -np 2 tests/invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
 
@@ -473,7 +473,7 @@ Typical problems will not require more than a 3-level solve, and 3-level solves 
 
 In general, QUDA's multigrid parameters can all be requested at runtime, the main exception to this is the aggregate size: the restrictor requires that the aggregate size size declared at compile time in order to generate efficient code.  If you receive an error `block size not instantiated` simply edit `lib/restrictor.cu` to instantiate the correct template accordingly: the CUDA thread block size should be set to half the value of the geometric aggregate size (this is the checkerboarded aggregate size - the parity is handled separately in the thread y dimension.  Hardware constraints mean that only 1024 threads can be launched per CUDA block, so the largest aggregation scheme allowed on any MG level is 4x4x8x8.
 
-Once you have decided on the range of null vectors, levels, and aggregation schemes to test, launch `tests/multigrid_invert_test` (or your own test code) for each combination. QUDA's internal hardware tuning routines will then profile these combinations so that further jobs are performed as quickly as possible. This will take some time, especially for large lattices, but need be done only once. If you're testing 2- and 3-level solves, and your coarse 2-level set-up is the same as the intermediate set-up on 3-level (say 2LVL MG=4444 Null=24, and 3LVL MG=4444-2222 Null=24-24) then do all the 2-level tuning first. The profiles for the intermediate level will be picked up and used, saving a lot of time. 
+Once you have decided on the range of null vectors, levels, and aggregation schemes to test, launch `tests/invert_test` (or your own test code) for each combination. QUDA's internal hardware tuning routines will then profile these combinations so that further jobs are performed as quickly as possible. This will take some time, especially for large lattices, but need be done only once. If you're testing 2- and 3-level solves, and your coarse 2-level set-up is the same as the intermediate set-up on 3-level (say 2LVL MG=4444 Null=24, and 3LVL MG=4444-2222 Null=24-24) then do all the 2-level tuning first. The profiles for the intermediate level will be picked up and used, saving a lot of time. 
 
 ### Algorithmic and Physical Parameters.
 
@@ -520,7 +520,7 @@ One may use the eigenvectors of the normal operator `MdagM` as the null vectors 
 --mg-eig <level> <true/false>                     # Use the eigensolver on this level (default false)
 ```
 
-This will instruct the QUDA test routine to create a set of eigensolver parameters for the specified level, and will call the eigensolver on that level construction. Be sure to select appropriate eigensolver parameters for your problem. If calling the MG routine from inside you application code, see `multigrid_invert_test.cpp` for an example of how QUDA parameters are populated.
+This will instruct the QUDA test routine to create a set of eigensolver parameters for the specified level, and will call the eigensolver on that level construction. Be sure to select appropriate eigensolver parameters for your problem. If calling the MG routine from inside you application code, see `invert_test.cpp` for an example of how QUDA parameters are populated.
 
 ### Coarse Grid Deflation
 
@@ -535,7 +535,7 @@ We here give a series of example commands that demonstrate the usage of the two 
 
 #### Reference MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single --prec-null half --prec-precondition half \
+./invert_test --inv-multigrid true --prec double --prec-sloppy single --prec-null half --prec-precondition half \
 --solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
 --mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
@@ -550,7 +550,7 @@ We here give a series of example commands that demonstrate the usage of the two 
 This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
 #### Lanczos MG command
 ```
-./multigrid_invert_test --prec double --prec-sloppy single \
+./invert_test --inv-multigrid true --prec double --prec-sloppy single \
 --prec-null half --prec-precondition half --solve-type direct-pc \
 --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
 --mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
