@@ -1,6 +1,6 @@
 The feature/multigrid branch contains the present work in progress on implementing the adaptive multigrid multigrid algorithm into QUDA.  Once you've checked out this branch, you should enable this with the `QUDA_MULTIGRID` cmake option (or with the configure build  using `--enable-multigrid`).  It is highly recommended to CUDA 8.0 or above; while it works with CUDA 7.0, performance is much improved with CUDA 7.5 and above, with CUDA 8.0 being optimal.  These instructions are primarily intended for the those who are using the QUDA-multigrid interface directly; an alternative approach is to use Chroma which includes a QUDA-multigrid interface for solving both Wilson and Wilson-clover systems.
 
-**Note the QUDA Multigrid interface is experimental, and is evolving, and is thus subject to change.  For the most upto date interface semantics we refer to the canonical invert_test example in the tests directory.**
+**Note the QUDA Multigrid interface is experimental, and is evolving, and is thus subject to change.  For the most up-to-date interface semantics we refer to the canonical invert_test example in the tests directory. Note that in order to utilise the multigrid preconditioner, one must pass the command line flag `--inv-multigrid true`.**
 
 ## Contents
 1. [Setting up the Multigrid solver](https://github.com/lattice/quda/wiki/Multigrid-Solver#setting-up-the-multigrid-solver)
@@ -52,7 +52,7 @@ Once the setup has completed, if the `run_verify` option is enabled, the algorit
 * (Ac - R A P) eta = 0, where eta is a random vector (Galerkin condition)
 If these tests do not pass then the parameters are incorrect or the user has come across a bug.  In either case, please file an issue on GitHub.
 
-In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in multigrid_invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
+In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
 
 | Name | Description | Comment | Command-line parameter |
 | -----| ----------- | ------- | ---------------------- |
