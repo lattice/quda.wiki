@@ -491,22 +491,39 @@ Note that all MG command line options refer to the Nth multigrid level with the 
 
 There are two ways in which one can use Lanczos to accelerate the multigrid inverter. We construct a `QudaEigParam` for each level via this exhaustive run-down of the options:
 ```
-    --mg-eig <level> <true/false>                     # Use the eigensolver on this level (default false)
-    --mg-eig-nEv <level> <n>                          # The size of eigenvector search space in the eigensolver
-    --mg-eig-nKr <level> <n>                          # The size of the Krylov subspace to use in the eigensolver
-    --mg-eig-check-interval <level> <n>               # Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
-    --mg-eig-max-restarts <level> <n>                 # Perform a maximun of n restarts in eigensolver (default 100)
-    --mg-eig-require-convergence <level> <true/false> # If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
-    --mg-eig-use-normop <level> <true/false>          # Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
-    --mg-eig-use-dagger <level> <true/false>          # Solve the MMdag problem instead of M (MMdag if eig-use-normop == true) (default false)
-    --mg-eig-tol <level> <tol>                        # The tolerance to use in the eigensolver (default 1e-6)
-    --mg-eig-use-poly-acc <level> <true/false>        # Use Chebyshev polynomial acceleration in the eigensolver (default true)
-    --mg-eig-poly-deg <level> <n>                     # Set the degree of the Chebyshev polynomial (default 100)
-    --mg-eig-amin <level> <Float>                     # The minimum in the polynomial acceleration (default 0.1)
-    --mg-eig-amax <level> <Float>                     # The maximum in the polynomial acceleration (default 4.0)
-    --mg-eig-spectrum <level> <SR/LR/SM/LM/SI/LI>     # The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
-    --mg-eig-type <level> <eigensolver>               # The type of eigensolver to use (default trlm)
-    --mg-eig-coarse-guess <true/false>                # If deflating on the coarse grid, optionaly use an initial guess (default false)
+--mg-eig LEVEL BOOL ...     Use the eigensolver on this level (default false)
+    --mg-eig-amax LEVEL FLOAT:POSITIVE ...
+                                The maximum in the polynomial acceleration (default 4.0)
+    --mg-eig-amin LEVEL FLOAT:POSITIVE ...
+                                The minimum in the polynomial acceleration (default 0.1)
+    --mg-eig-check-interval LEVEL INT ...
+                                Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
+    --mg-eig-coarse-guess BOOL=0
+                              If deflating on the coarse grid, optionally use an initial guess (default = false)    
+    --mg-eig-max-restarts LEVEL INT:POSITIVE ...
+                                Perform a maximun of n restarts in eigensolver (default 100)
+    --mg-eig-nEv LEVEL INT ...  The size of eigenvector search space in the eigensolver
+    --mg-eig-nKr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
+    --mg-eig-batched-rotate LEVEL INT ...
+                                The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
+    --mg-eig-preserve-deflation BOOL=0
+                              If the multigrid operator is updated, preserve generated deflation space (default = false)
+    --mg-eig-poly-deg LEVEL INT:POSITIVE ...
+                                Set the degree of the Chebyshev polynomial (default 100)
+    --mg-eig-require-convergence LEVEL BOOL ...
+                                If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
+    --mg-eig-spectrum LEVEL ENUM:value in {SR,LR,SM,LM,SI,LI} ...
+                                The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
+    --mg-eig-tol LEVEL FLOAT:POSITIVE ...
+                                The tolerance to use in the eigensolver (default 1e-6)
+    --mg-eig-type LEVEL ENUM:value in {trlm,irlm,iram} ...
+                                The type of eigensolver to use (default trlm)
+    --mg-eig-use-dagger LEVEL BOOL ...
+                                Solve the MMdag problem instead of M (MMdag if eig-use-normop == true) (default false)
+    --mg-eig-use-normop LEVEL BOOL ...
+                                Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
+    --mg-eig-use-poly-acc LEVEL BOOL ...
+                                Use Chebyshev polynomial acceleration in the eigensolver (default true)
 ```
 
 We always use the regular coarse operator for constructing the null space, rather than the preconditioned operator, regardless of what operator is being coarsened.
