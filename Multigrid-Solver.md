@@ -417,7 +417,7 @@ Options:
 
 For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime` of size 16^3x64, that we wish to use, and we want to run the multigrid setup to generate the null space vectors, dump them to disk, and then solve a linear system with mass parameter mass=-0.42.  To run this is on two GPUs (two processes) we might do something like this:
 ```
-export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime --inv-multigrid true"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
 export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/null"
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
@@ -429,12 +429,12 @@ This will run a 3-level multigrid process, with 16^3x32 volume on each GPU at th
 
 If we want to reuse these same null-space vectors in a subsequent run, and not rerun the null-space generation, we would use
 ```
-export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime"
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge wl_5p5_x2p38_um0p4086_cfg_1000.lime --inv-multigrid true"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
 export MG_PARAM="--mg-levels 3 --mg-generate-nullspace false --mg-load-vec /tmp/null"
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 cg --mg-smoother 0 ca-gcr"
 export LEVEL1_PARAM="--mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-setup-inv 1 cg --mg-smoother 1 ca-gcr"
-export LEVEL2_PARAM="--mg-coarse-solver ca-gcr --mg-coarse-solver-maxiter 8"
+export LEVEL2_PARAM="--mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8"
 mpirun -np 2 tests/multigrid_invert_test $META $SOLVER_PARAM $MG_PARAM $LEVEL0_PARAM $LEVEL1_PARAM $LEVEL2_PARAM
 ```
 
@@ -453,7 +453,7 @@ At present, the Schwarz preconditioner is applied to both the setup solver and t
 
 For example, in the below example we use additive Schwarz as a smoother for the fine and intermediate levels, and use multiplicative Schwarz preconditioning on the coarsest grid.
 ```
-export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge gauge.conf"
+export META="--dim 16 16 16 32 --gridsize 1 1 1 2 --mass -0.42 --anisotropy 2.38 --load-gauge gauge.conf --inv-multigrid true"
 export SOLVER_PARAM="--prec double --prec-sloppy single --prec-precondition single --tol 1e-8"
 export MG_PARAM="--mg-levels 3 --mg-generate-nullspace true --mg-save-vec /tmp/null"
 export LEVEL0_PARAM="--mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-block-size 0 4 4 4 4 --mg-nvec 0 24 --mg-setup-inv 0 gcr --mg-schwarz-type 0 add --mg-smoother 0 mr"
@@ -485,7 +485,7 @@ When using twisted-mass or twisted-clover fermions, changing the value of `mu` o
 
 It is best to use the CG solver to generate the null space `--mg-setup-inv <N level> cg` for twisted fermions as it's more stable. For precisions, make sure you pass `--prec-sloppy single`, `--prec-precondition half` and `--prec-null half`. Note that with twisted-clover fermions, half precision is only recommended if `DYNAMIC_CLOVER` enabled.
 
-Note that all MG command line options refer to the Nth multigrid level with the integer N-1. For example, for a 2-level solve one would pass `--mg-block-size 0 4 4 4 8` to set the blocking scheme on the first level, and `--mg-mu-factor 1 16.0` to set the mu value of on the second level.
+Note that all MG command line options refer to the Nth multigrid level with the integer N-1. For example, for a 3-level solve one would pass `--mg-block-size 0 4 4 4 8` to set the blocking scheme on the first level, and `--mg-setup-inv 1 gcr` to set the inverter type on the second level.
 
 ## Multigrid inverter + Lanczos
 
