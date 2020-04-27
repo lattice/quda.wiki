@@ -615,7 +615,7 @@ The following is an incomplete list of what needs to be done:
 - [ ] Implement reduced precision for halo exchange, 8-bit and 16-bit halo exchange
 - [ ] Improve how precision is exposed in the interface
 - [ ] understand james Osborn's set up process
-  - [ ] "For the setup I ran several passes of ~100 bicgstab iterations on a
+  "For the setup I ran several passes of ~100 bicgstab iterations on a
 random vector until I determined that the rayleigh quotient wasn't being
 reduced much, then used that vector.  I then started with the vector I
 had before the previous bicgstab pass and orthogonalized it against the
