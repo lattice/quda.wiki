@@ -125,118 +125,294 @@ inv_param.reliable_delta = 1e-5;
 
 ## Example
 
-The `tests/multigrid_invert_test` contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
+The `tests/invert_test.cpp` file contains a simple example for how to use the multigrid solver, and is intended to be instructional on how to interface the multigrid solver into other applications.  This test support loading gauge fields into it (require QIO support to be enabled), loading previously generated null-space vectors as well as dumping these to disk for future use.  A list of the relevant command-line options can be gleamed with the `--help` options:
 ```
-$ ./multigrid_invert_test --help
-Usage: tests/multigrid_invert_test [options]
-Common options: 
-    --verbosity <silent/summurize/verbose>    # The the verbosity on the top level of QUDA( default summarize)
-    --prec <double/single/half>               # Precision in GPU
-    --prec-sloppy <double/single/half>        # Sloppy precision in GPU
-    --prec-precondition <double/single/half>  # Preconditioner precision in GPU
-    --prec-ritz <double/single/half>  # Eigenvector precision in GPU
-    --recon <8/9/12/13/18>                    # Link reconstruction type
-    --recon-sloppy <8/9/12/13/18>             # Sloppy link reconstruction type
-    --recon-precondition <8/9/12/13/18>       # Preconditioner link reconstruction type
-    --dagger                                  # Set the dagger to 1 (default 0)
-    --dim <n>                                 # Set space-time dimension (X Y Z T)
-    --sdim <n>                                # Set space dimension(X/Y/Z) size
-    --xdim <n>                                # Set X dimension size(default 24)
-    --ydim <n>                                # Set X dimension size(default 24)
-    --zdim <n>                                # Set X dimension size(default 24)
-    --tdim <n>                                # Set T dimension size(default 24)
-    --Lsdim <n>                               # Set Ls dimension size(default 16)
-    --gridsize <x y z t>                      # Set the grid size in all four dimension (default 1 1 1 1)
-    --xgridsize <n>                           # Set grid size in X dimension (default 1)
-    --ygridsize <n>                           # Set grid size in Y dimension (default 1)
-    --zgridsize <n>                           # Set grid size in Z dimension (default 1)
-    --tgridsize <n>                           # Set grid size in T dimension (default 1)
-    --partition <mask>                        # Set the communication topology (X=1, Y=2, Z=4, T=8, and combinations of these)
-    --rank-order <col/row>                    # Set the [t][z][y][x] rank order as either column major (t fastest, default) or row major (x fastest)
-    --kernel-pack-t                           # Set T dimension kernel packing to be true (default false)
-    --dslash-type <type>                      # Set the dslash type, the following values are valid
-                                                  wilson/clover/twisted-mass/twisted-clover/staggered
-                                                  /asqtad/domain-wall/domain-wall-4d/mobius/laplace
-    --flavor <type>                           # Set the twisted mass flavor type (singlet (default), deg-doublet, nondeg-doublet)
-    --load-gauge file                         # Load gauge field "file" for the test (requires QIO)
-    --save-gauge file                         # Save gauge field "file" for the test (requires QIO, heatbath test only)
-    --niter <n>                               # The number of iterations to perform (default 10)
-    --ngcrkrylov <n>                          # The number of inner iterations to use for GCR, BiCGstab-l (default 10)
-    --pipeline <n>                            # The pipeline length for fused operations in GCR, BiCGstab-l (default 0, no pipelining)
-    --solution-pipeline <n>                   # The pipeline length for fused solution accumulation (default 0, no pipelining)
-    --inv-type <cg/bicgstab/gcr>              # The type of solver to use (default cg)
-    --precon-type <mr/ (unspecified)>         # The type of solver to use (default none (=unspecified)).
-    --multishift <true/false>                 # Whether to do a multi-shift solver test or not (default false)
-    --mass                                    # Mass of Dirac operator (default 0.1)
-    --kappa                                   # Kappa of Dirac operator (default 0.12195122... [equiv to mass])
-    --mu                                      # Twisted-Mass of Dirac operator (default 0.1)
-    --epsilon-naik                            # Epsilon factor on Naik term (default 0.0, suggested non-zero -0.1)
-    --compute-clover                          # Compute the clover field or use random numbers (default false)
-    --clover-coeff                            # Clover coefficient (default 1.0)
-    --anisotropy                              # Temporal anisotropy factor (default 1.0)
-    --mass-normalization                      # Mass normalization (kappa (default) / mass / asym-mass)
-    --matpc                                   # Matrix preconditioning type (even-even, odd-odd, even-even-asym, odd-odd-asym) 
-    --solve-type                              # The type of solve to do (direct, direct-pc, normop, normop-pc, normerr, normerr-pc) 
-    --tol  <resid_tol>                        # Set L2 residual tolerance
-    --tolhq  <resid_hq_tol>                   # Set heavy-quark residual tolerance
-    --reliable-delta <delta>                  # Set reliable update delta factor
-    --test                                    # Test method (different for each test)
-    --verify <true/false>                     # Verify the GPU results using CPU results (default true)
-    --mg-nvec <level nvec>                    # Number of null-space vectors to define the multigrid transfer operator on a given level
-    --mg-gpu-prolongate <true/false>          # Whether to do the multigrid transfer operators on the GPU (default false)
-    --mg-levels <2+>                          # The number of multigrid levels to do (default 2)
-    --mg-nu-pre <level 1-20>                  # The number of pre-smoother applications to do at a given multigrid level (default 2)
-    --mg-nu-post <level 1-20>                 # The number of post-smoother applications to do at a given multigrid level (default 2)
-    --mg-coarse-solve-type <level solve>      # The type of solve to do on each level (direct, direct-pc) (default = solve_type)
-    --mg-smoother-solve-type <level solve>    # The type of solve to do in smoother (direct, direct-pc (default) )
-    --mg-solve-location <level cpu/cuda>      # The location where the multigrid solver will run (default cuda)
-    --mg-setup-location <level cpu/cuda>      # The location where the multigrid setup will be computed (default cuda)
-    --mg-setup-inv <level inv>                # The inverter to use for the setup of multigrid (default bicgstab)
-    --mg-setup-maxiter <level iter>           # The maximum number of solver iterations to use when relaxing on a null space vector (default 500)
-    --mg-setup-maxiter-refresh <level iter>   # The maximum number of solver iterations to use when refreshing the pre-existing null space vectors (default 100)
-    --mg-setup-iters <level iter>             # The number of setup iterations to use for the multigrid (default 1)
-    --mg-setup-tol <level tol>                # The tolerance to use for the setup of multigrid (default 5e-6)
-    --mg-setup-type <null/test>               # The type of setup to use for the multigrid (default null)
-    --mg-pre-orth <true/false>                # If orthonormalize the vector before inverting in the setup of multigrid (default false)
-    --mg-post-orth <true/false>               # If orthonormalize the vector after inverting in the setup of multigrid (default true)
-    --mg-omega                                # The over/under relaxation factor for the smoother of multigrid (default 0.85)
-    --mg-coarse-solver <level gcr/etc.>       # The solver to wrap the V cycle on each level (default gcr, only for levels 1+)
-    --mg-coarse-solver-tol <level gcr/etc.>   # The coarse solver tolerance for each level (default 0.25, only for levels 1+)
-    --mg-coarse-solver-maxiter <level n>      # The coarse solver maxiter for each level (default 100)
-    --mg-smoother <level mr/etc.>             # The smoother to use for multigrid (default mr)
-    --mg-smoother-tol <level resid_tol>       # The smoother tolerance to use for each multigrid (default 0.25)
-    --mg-smoother-halo-prec                   # The smoother halo precision (applies to all levels - defaults to null_precision)
-    --mg-schwarz-type <level false/add/mul>   # Whether to use Schwarz preconditioning (requires MR smoother and GCR setup solver) (default false)
-    --mg-schwarz-cycle <level cycle>          # The number of Schwarz cycles to apply per smoother application (default=1)
-    --mg-block-size <level x y z t>           # Set the geometric block size for the each multigrid level's transfer operator (default 4 4 4 4)
-    --mg-mu-factor <level factor>             # Set the multiplicative factor for the twisted mass mu parameter on each level (default 1)
-    --mg-generate-nullspace <true/false>      # Generate the null-space vector dynamically (default true, if set false and mg-load-vec isn't set, creates free-field null vectors)
-    --mg-generate-all-levels <true/talse>     # true=generate null-space on all levels, false=generate on level 0 and create other levels from that (default true)
-    --mg-load-vec file                        # Load the vectors "file" for the multigrid_test (requires QIO)
-    --mg-save-vec file                        # Save the generated null-space vectors "file" from the multigrid_test (requires QIO)
-    --mg-verbosity <level verb>                # The verbosity to use on each level of the multigrid (default summarize)
-    --df-nev <nev>                            # Set number of eigenvectors computed within a single solve cycle (default 8)
-    --df-max-search-dim <dim>                 # Set the size of eigenvector search space (default 64)
-    --df-deflation-grid <n>                   # Set maximum number of cycles needed to compute eigenvectors(default 1)
-    --df-eigcg-max-restarts <n>               # Set how many iterative refinement cycles will be solved with eigCG within a single physical right hand site solve (default 4)
-    --df-tol-restart <tol>                    # Set tolerance for the first restart in the initCG solver(default 5e-5)
-    --df-tol-inc <tol>                        # Set tolerance for the subsequent restarts in the initCG solver  (default 1e-2)
-    --df-max-restart-num <n>                  # Set maximum number of the initCG restarts in the deflation stage (default 3)
-    --df-tol-eigenval <tol>                   # Set maximum eigenvalue residual norm (default 1e-1)
-    --solver-ext-lib-type <eigen/magma>       # Set external library for the solvers  (default Eigen library)
-    --df-ext-lib-type <eigen/magma>           # Set external library for the deflation methods  (default Eigen library)
-    --df-location-ritz <host/cuda>            # Set memory location for the ritz vectors  (default cuda memory location)
-    --df-mem-type-ritz <device/pinned/mapped> # Set memory type for the ritz vectors  (default device memory type)
-    --nsrc <n>                                # How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
-    --msrc <n>                                # Used for testing non-square block blas routines where nsrc defines the other dimension
-    --heatbath-beta <beta>                    # Beta value used in heatbath test (default 6.2)
-    --heatbath-warmup-steps <n>               # Number of warmup steps in heatbath test (default 10)
-    --heatbath-num-steps <n>                  # Number of measurement steps in heatbath test (default 10)
-    --heatbath-num-hb-per-step <n>            # Number of heatbath hits per heatbath step (default 5)
-    --heatbath-num-or-per-step <n>            # Number of overrelaxation hits per heatbath step (default 5)
-    --heatbath-coldstart <true/false>         # Whether to use a cold or hot start in heatbath test (default false)
-    --help                                    # Print out this message
-Note: this program is multi GPU build
+$ ./invert_test --help
+QUDA internal test
+Usage: ./invert_test [OPTIONS]
+
+Options:
+  -h,--help                   Print this help message and exit
+  --alternative-reliable BOOL=0
+                              use alternative reliable updates
+  --anisotropy FLOAT=1        Temporal anisotropy factor (default 1.0)
+  --ca-basis-type ENUM:value in {power,chebyshev}=0
+                              The basis to use for CA-CG (default power)
+  --cheby-basis-eig-max FLOAT=-1
+                              Conservative estimate of largest eigenvalue for Chebyshev basis CA-CG (default is to guess with power iterations)
+  --cheby-basis-eig-min FLOAT=0
+                              Conservative estimate of smallest eigenvalue for Chebyshev basis CA-CG (default 0)
+  --clover-coeff FLOAT=0.1    Clover coefficient
+  --compute-clover BOOL=0     Compute the clover field or use random numbers (default false)
+  --compute-fat-long BOOL=0   Compute the fat/long field or use random numbers (default false)
+  --contraction-type ENUM:value in {open,dr}=0
+                              Whether to leave spin elemental open, or use a gamma basis and contract on spin (default open)
+  --dagger                    Set the dagger to 1 (default 0)
+  --device INT:INT in [0 - 16]=-1
+                              Set the CUDA device to use (default 0, single GPU only)
+  --dslash-type ENUM:value in {wilson,clover,twisted-mass,twisted-clover,clover-hasenbusch-twist,staggered,asqtad,domain-wall,domain-wall-4d,mobius,laplace}=0
+                              Set the dslash type
+  --epsilon FLOAT=0.01        Twisted-Mass flavor twist of Dirac operator (default 0.01)
+  --epsilon-naik FLOAT=0      Epsilon factor on Naik term (default 0.0, suggested non-zero -0.1)
+  --flavor ENUM:value in {singlet,deg-doublet,nondeg-doublet,no}=1
+                              Set the twisted mass flavor type (singlet (default), deg-doublet, nondeg-doublet)
+  --gaussian-sigma FLOAT=0.2  Width of the Gaussian noise used for random gauge field contruction (default 0.2)
+  --heatbath-beta FLOAT=6.2   Beta value used in heatbath test (default 6.2)
+  --heatbath-coldstart BOOL=0 Whether to use a cold or hot start in heatbath test (default false)
+  --heatbath-num-hb-per-step INT=5
+                              Number of heatbath hits per heatbath step (default 5)
+  --heatbath-num-or-per-step INT=5
+                              Number of overrelaxation hits per heatbath step (default 5)
+  --heatbath-num-steps INT=10 Number of measurement steps in heatbath test (default 10)
+  --heatbath-warmup-steps INT=10
+                              Number of warmup steps in heatbath test (default 10)
+  --inv-type ENUM:value in {cg,bicgstab,gcr,pcg,mpcg,mpbicgstab,mr,sd,eigcg,inc-eigcg,gmresdr,gmresdr-proj,gmresdr-sh,fgmresdr,mg,bicgstab-l,cgne,cgnr,cg3,cg3ne,cg3nr,ca-cg,ca-cgne,ca-cgnr,ca-gcr}=0
+                              The type of solver to use (default cg)
+  --inv-deflate BOOL=0        Deflate the inverter using the eigensolver
+  --inv-multigrid BOOL=0      Precondition the inverter using multigrid
+  --kappa FLOAT=-1            Kappa of Dirac operator (default 0.12195122... [equiv to mass])
+  --laplace3D INT=4           Restrict laplace operator to omit the t dimension (n=3), or include all dims (n=4) (default 4)
+  --load-gauge TEXT           Load gauge field " file " for the test (requires QIO)
+  --Lsdim INT=16              Set Ls dimension size(default 16)
+  --mass FLOAT=0.1            Mass of Dirac operator (default 0.1)
+  --mass-normalization ENUM:value in {kappa,mass,asym-mass}=0
+                              Mass normalization (kappa (default) / mass / asym-mass)
+  --matpc ENUM:value in {even-even,odd-odd,even-even-asym,odd-odd-asym}=0
+                              Matrix preconditioning type (even-even, odd-odd, even-even-asym, odd-odd-asym)
+  --msrc INT=1                Used for testing non-square block blas routines where nsrc defines the other dimension
+  --mu FLOAT=0.1              Twisted-Mass chiral twist of Dirac operator (default 0.1)
+  --m5 FLOAT=-1.5             Mass of shift of five-dimensional Dirac operators (default -1.5)
+  --b5 FLOAT=1.5              Mobius b5 parameter (default 1.5)
+  --c5 FLOAT=0.5              Mobius c5 parameter (default 0.5)
+  --multishift INT=1          Whether to do a multi-shift solver test or not. Default is 1 (single mass)If a value N > 1 is passed, heavier masses will be constructed and the multi-shift solver will be called
+  --ngcrkrylov INT=10         The number of inner iterations to use for GCR, BiCGstab-l, CA-CG (default 10)
+  --niter INT=100             The number of iterations to perform (default 10)
+  --nsrc INT=1                How many spinors to apply the dslash to simultaneusly (experimental for staggered only)
+  --pipeline INT=0            The pipeline length for fused operations in GCR, BiCGstab-l (default 0, no pipelining)
+  --prec ENUM:value in {double,single,half,quarter}=4
+                              Precision in GPU
+  --prec-precondition ENUM:value in {double,single,half,quarter}=-2147483648
+                              Preconditioner precision in GPU
+  --prec-refine ENUM:value in {double,single,half,quarter}=-2147483648
+                              Sloppy precision for refinement in GPU
+  --prec-ritz ENUM:value in {double,single,half,quarter}=-2147483648
+                              Eigenvector precision in GPU
+  --prec-sloppy ENUM:value in {double,single,half,quarter}=-2147483648
+                              Sloppy precision in GPU
+  --prec-null ENUM:value in {double,single,half,quarter}=-2147483648
+                              Precison TODO
+  --precon-type ENUM:value in {cg,bicgstab,gcr,pcg,mpcg,mpbicgstab,mr,sd,eigcg,inc-eigcg,gmresdr,gmresdr-proj,gmresdr-sh,fgmresdr,mg,bicgstab-l,cgne,cgnr,cg3,cg3ne,cg3nr,ca-cg,ca-cgne,ca-cgnr,ca-gcr}=-2147483648
+                              The type of solver to use (default none (=unspecified)).
+  --rank-order INT:value in {col,row}=0
+                              Set the [t][z][y][x] rank order as either column major (t fastest, default) or row major (x fastest)
+  --recon ENUM:value in {18,13,12,9,8}=18
+                              Link reconstruction type
+  --recon-precondition ENUM:value in {18,13,12,9,8}=-2147483648
+                              Preconditioner link reconstruction type
+  --recon-sloppy ENUM:value in {18,13,12,9,8}=-2147483648
+                              Sloppy link reconstruction type
+  --reliable-delta FLOAT=0.1  Set reliable update delta factor
+  --save-gauge TEXT           Save gauge field " file " for the test (requires QIO, heatbath test only)
+  --solution-pipeline INT=0   The pipeline length for fused solution accumulation (default 0, no pipelining)
+  --solution-type ENUM:value in {mat,mat-dag-mat,mat-pc,mat-pc-dag,mat-pc-dag-mat-pc}=0
+                              The solution we desire (mat (default), mat-dag-mat, mat-pc, mat-pc-dag-mat-pc (default for multi-shift))
+  --fermion-t-boundary ENUM:value in {periodic,anti-periodic}=-1
+                              The fermoinic temporal boundary conditions (anti-periodic (default), periodic
+  --solve-type ENUM:value in {direct,direct-pc,normop,normop-pc,normerr,normerr-pc}=3
+                              The type of solve to do (direct, direct-pc, normop, normop-pc, normerr, normerr-pc)
+  --solver-ext-lib-type ENUM:value in {eigen,magma}=1
+                              Set external library for the solvers  (default Eigen library)
+  --tadpole-coeff FLOAT=1     Tadpole coefficient for HISQ fermions (default 1.0, recommended [Plaq]^1/4)
+  --tol FLOAT=1e-07           Set L2 residual tolerance
+  --tolhq FLOAT=0             Set heavy-quark residual tolerance
+  --unit-gauge BOOL=0         Generate a unit valued gauge field in the tests. If false, a random gauge is generated (default false)
+  --verbosity ENUM:value in {silent,summarize,verbose,debug}=1
+                              The the verbosity on the top level of QUDA( default summarize)
+  --verify BOOL=1             Verify the GPU results using CPU results (default true)
+  --dim INT:INT in [1 - 512]=[24,24,24,24] ... Excludes: --xdim --ydim --zdim --tdim
+                              Set space-time dimension (X Y Z T)
+  --sdim INT:INT in [1 - 512] Excludes: --xdim --ydim --zdim
+                              Set space dimension(X/Y/Z) size
+  --xdim INT:INT in [1 - 512]=24 Excludes: --dim --sdim
+                              Set X dimension size(default 24)
+  --ydim INT:INT in [1 - 512]=24 Excludes: --dim --sdim
+                              Set X dimension size(default 24)
+  --zdim INT:INT in [1 - 512]=24 Excludes: --dim --sdim
+                              Set X dimension size(default 24)
+  --tdim INT:INT in [1 - 512]=24 Excludes: --dim
+                              Set T dimension size(default 24)
+  --partition                 Set the communication topology (X=1, Y=2, Z=4, T=8, and combinations of these)
+  --gridsize INT=[1,1,1,1] x 4 Excludes: --xgridsize --ygridsize --zgridsize --tgridsize
+                              Set the grid size in all four dimension (default 1 1 1 1)
+  --xgridsize INT=1 Excludes: --gridsize
+                              Set grid size in X dimension (default 1)
+  --ygridsize INT=1 Excludes: --gridsize
+                              Set grid size in Y dimension (default 1)
+  --zgridsize INT=1 Excludes: --gridsize
+                              Set grid size in Z dimension (default 1)
+  --tgridsize INT=1 Excludes: --gridsize
+                              Set grid size in T dimension (default 1)
+  --mg-eig-coarse-guess BOOL=0
+                              If deflating on the coarse grid, optionally use an initial guess (default = false)
+  --mg-eig-preserve-deflation BOOL=0
+                              If the multigrid operator is updated, preserve generated deflation space (default = false)
+[Option Group: Eigensolver]
+  Options controlling eigensolver
+  Options:
+    --eig-amax FLOAT:POSITIVE   The maximum in the polynomial acceleration
+    --eig-amin FLOAT:POSITIVE   The minimum in the polynomial acceleration
+    --eig-ARPACK-logfile TEXT   The filename storing the log from arpack
+    --eig-QUDA-logfile TEXT     The filename storing the stdout from the QUDA eigensolver
+    --eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
+    --eig-check-interval INT    Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
+    --eig-compute-svd BOOL      Solve the MdagM problem, use to compute SVD of M (default false)
+    --eig-max-restarts INT      Perform n iterations of the restart in the eigensolver
+    --eig-nConv INT             The number of converged eigenvalues requested
+    --eig-nEv INT               The size of eigenvector search space in the eigensolver
+    --eig-nKr INT               The size of the Krylov subspace to use in the eigensolver
+    --eig-batched-rotate INT    The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
+    --eig-poly-deg INT          TODO
+    --eig-require-convergence BOOL
+                                If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
+    --eig-save-vec TEXT         Save eigenvectors to <file> (requires QIO)
+    --eig-load-vec TEXT:FILE    Load eigenvectors to <file> (requires QIO)
+    --eig-spectrum ENUM:value in {SR,LR,SM,LM,SI,LI}
+                                The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary
+    --eig-tol FLOAT             The tolerance to use in the eigensolver
+    --eig-type ENUM:value in {trlm,irlm,iram}
+                                The type of eigensolver to use (default trlm)
+    --eig-use-dagger BOOL       Solve the Mdag  problem instead of M (MMdag if eig-use-normop == true) (default false)
+    --eig-use-normop BOOL       Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
+    --eig-use-poly-acc BOOL     Use Chebyshev polynomial acceleration in the eigensolver
+[Option Group: Deflation]
+  Options controlling deflation
+  Options:
+    --df-deflation-grid INT:POSITIVE
+                                Set maximum number of cycles needed to compute eigenvectors(default 1)
+    --df-eigcg-max-restarts INT:POSITIVE
+                                Set how many iterative refinement cycles will be solved with eigCG within a single physical right hand site solve (default 4)
+    --df-ext-lib-type ENUM      Set external library for the deflation methods  (default Eigen library)
+    --df-location-ritz ENUM     Set memory location for the ritz vectors  (default cuda memory location)
+    --df-max-restart-num INT    Set maximum number of the initCG restarts in the deflation stage (default 3)
+    --df-max-search-dim INT     Set the size of eigenvector search space (default 64)
+    --df-mem-type-ritz ENUM     Set memory type for the ritz vectors  (default device memory type)
+    --df-nev INT                Set number of eigenvectors computed within a single solve cycle (default 8)
+    --df-tol-eigenval FLOAT     Set maximum eigenvalue residual norm (default 1e-1)
+    --df-tol-inc FLOAT          Set tolerance for the subsequent restarts in the initCG solver  (default 1e-2)
+    --df-tol-restart FLOAT      Set tolerance for the first restart in the initCG solver(default 5e-5)
+[Option Group: MultiGrid]
+  Options controlling deflation
+  Options:
+    --mg-block-size LEVEL INT ...
+                                Set the geometric block size for the each multigrid levels transfer operator (default 4 4 4 4)
+    --mg-coarse-solve-type LEVEL ENUM:value in {direct,direct-pc,normop,normop-pc,normerr,normerr-pc} ...
+                                The type of solve to do on each level (direct, direct-pc) (default = solve_type)
+    --mg-coarse-solver LEVEL ENUM:value in {cg,bicgstab,gcr,pcg,mpcg,mpbicgstab,mr,sd,eigcg,inc-eigcg,gmresdr,gmresdr-proj,gmresdr-sh,fgmresdr,mg,bicgstab-l,cgne,cgnr,cg3,cg3ne,cg3nr,ca-cg,ca-cgne,ca-cgnr,ca-gcr} ...
+                                The solver to wrap the V cycle on each level (default gcr, only for levels 1+)
+    --mg-coarse-solver-ca-basis-size LEVEL INT:POSITIVE ...
+                                The basis size to use for CA-CG setup of multigrid (default 4)
+    --mg-coarse-solver-ca-basis-type LEVEL ENUM:value in {power,chebyshev} ...
+                                The basis to use for CA-CG setup of multigrid(default power)
+    --mg-coarse-solver-cheby-basis-eig-max LEVEL FLOAT:POSITIVE ...
+                                Conservative estimate of largest eigenvalue for Chebyshev basis CA-CG in setup of multigrid (default is to guess with power iterations)
+    --mg-coarse-solver-cheby-basis-eig-min LEVEL FLOAT:POSITIVE ...
+                                Conservative estimate of smallest eigenvalue for Chebyshev basis CA-CG in setup of multigrid (default 0)
+    --mg-coarse-solver-maxiter LEVEL INT:POSITIVE ...
+                                The coarse solver maxiter for each level (default 100)
+    --mg-coarse-solver-tol LEVEL FLOAT:POSITIVE ...
+                                The coarse solver tolerance for each level (default 0.25, only for levels 1+)
+    --mg-eig LEVEL BOOL ...     Use the eigensolver on this level (default false)
+    --mg-eig-amax LEVEL FLOAT:POSITIVE ...
+                                The maximum in the polynomial acceleration (default 4.0)
+    --mg-eig-amin LEVEL FLOAT:POSITIVE ...
+                                The minimum in the polynomial acceleration (default 0.1)
+    --mg-eig-check-interval LEVEL INT ...
+                                Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
+    --mg-eig-max-restarts LEVEL INT:POSITIVE ...
+                                Perform a maximun of n restarts in eigensolver (default 100)
+    --mg-eig-nEv LEVEL INT ...  The size of eigenvector search space in the eigensolver
+    --mg-eig-nKr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
+    --mg-eig-batched-rotate LEVEL INT ...
+                                The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
+    --mg-eig-poly-deg LEVEL INT:POSITIVE ...
+                                Set the degree of the Chebyshev polynomial (default 100)
+    --mg-eig-require-convergence LEVEL BOOL ...
+                                If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
+    --mg-eig-spectrum LEVEL ENUM:value in {SR,LR,SM,LM,SI,LI} ...
+                                The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary (default SR)
+    --mg-eig-tol LEVEL FLOAT:POSITIVE ...
+                                The tolerance to use in the eigensolver (default 1e-6)
+    --mg-eig-type LEVEL ENUM:value in {trlm,irlm,iram} ...
+                                The type of eigensolver to use (default trlm)
+    --mg-eig-use-dagger LEVEL BOOL ...
+                                Solve the MMdag problem instead of M (MMdag if eig-use-normop == true) (default false)
+    --mg-eig-use-normop LEVEL BOOL ...
+                                Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
+    --mg-eig-use-poly-acc LEVEL BOOL ...
+                                Use Chebyshev polynomial acceleration in the eigensolver (default true)
+    --mg-generate-all-levels BOOL
+                                true=generate null-space on all levels, false=generate on level 0 and create other levels from that (default true)
+    --mg-generate-nullspace BOOL
+                                Generate the null-space vector dynamically (default true, if set false and mg-load-vec isn't set, creates free-field null vectors)
+    --mg-levels INT             The number of multigrid levels to do (default 2)
+    --mg-load-vec LEVEL TEXT ...
+                                Load the vectors <file> for the multigrid_test (requires QIO)
+    --mg-save-vec LEVEL TEXT ...
+                                Save the generated null-space vectors <file> from the multigrid_test (requires QIO)
+    --mg-low-mode-check BOOL    Measure how well the null vector subspace overlaps with the low eigenmode subspace (default false)
+    --mg-mu-factor LEVEL FLOAT ...
+                                Set the multiplicative factor for the twisted mass mu parameter on each level (default 1)
+    --mg-n-block-ortho LEVEL INT:POSITIVE ...
+                                The number of times to run Gram-Schmidt during block orthonormalization (default 1)
+    --mg-nu-post LEVEL INT:POSITIVE ...
+                                The number of post-smoother applications to do at a given multigrid level (default 2)
+    --mg-nu-pre LEVEL INT:POSITIVE ...
+                                The number of pre-smoother applications to do at a given multigrid level (default 2)
+    --mg-nvec LEVEL INT:POSITIVE ...
+                                Number of null-space vectors to define the multigrid transfer operator on a given level
+    --mg-oblique-proj-check BOOL
+                                Measure how well the null vector subspace adjusts the low eigenmode subspace (default false)
+    --mg-omega FLOAT            The over/under relaxation factor for the smoother of multigrid (default 0.85)
+    --mg-post-orth BOOL         If orthonormalize the vector after inverting in the setup of multigrid (default true)
+    --mg-pre-orth BOOL          If orthonormalize the vector before inverting in the setup of multigrid (default false)
+    --mg-schwarz-cycle LEVEL INT:POSITIVE ...
+                                The number of Schwarz cycles to apply per smoother application (default=1)
+    --mg-schwarz-type LEVEL ENUM ...
+                                Whether to use Schwarz preconditioning (requires MR smoother and GCR setup solver) (default false)
+    --mg-setup-ca-basis-size LEVEL INT:POSITIVE ...
+                                The basis size to use for CA-CG setup of multigrid (default 4)
+    --mg-setup-ca-basis-type LEVEL ENUM:value in {power,chebyshev} ...
+                                The basis to use for CA-CG setup of multigrid(default power)
+    --mg-setup-cheby-basis-eig-max LEVEL FLOAT:POSITIVE ...
+                                Conservative estimate of largest eigenvalue for Chebyshev basis CA-CG in setup of multigrid (default is to guess with power iterations)
+    --mg-setup-cheby-basis-eig-min LEVEL FLOAT:POSITIVE ...
+                                Conservative estimate of smallest eigenvalue for Chebyshev basis CA-CG in setup of multigrid (default 0)
+    --mg-setup-inv LEVEL ENUM:value in {cg,bicgstab,gcr,pcg,mpcg,mpbicgstab,mr,sd,eigcg,inc-eigcg,gmresdr,gmresdr-proj,gmresdr-sh,fgmresdr,mg,bicgstab-l,cgne,cgnr,cg3,cg3ne,cg3nr,ca-cg,ca-cgne,ca-cgnr,ca-gcr} ...
+                                The inverter to use for the setup of multigrid (default bicgstab)
+    --mg-setup-iters LEVEL INT:POSITIVE ...
+                                The number of setup iterations to use for the multigrid (default 1)
+    --mg-setup-location LEVEL ENUM:value in {cpu,host,gpu,device} ...
+                                The location where the multigrid setup will be computed (default cuda)
+    --mg-setup-maxiter LEVEL INT ...
+                                The maximum number of solver iterations to use when relaxing on a null space vector (default 500)
+    --mg-setup-maxiter-refresh LEVEL INT ...
+                                The maximum number of solver iterations to use when refreshing the pre-existing null space vectors (default 100)
+    --mg-setup-tol LEVEL FLOAT ...
+                                The tolerance to use for the setup of multigrid (default 5e-6)
+    --mg-setup-type ENUM:value in {test,null}
+                                The type of setup to use for the multigrid (default null)
+    --mg-smoother LEVEL ENUM:value in {cg,bicgstab,gcr,pcg,mpcg,mpbicgstab,mr,sd,eigcg,inc-eigcg,gmresdr,gmresdr-proj,gmresdr-sh,fgmresdr,mg,bicgstab-l,cgne,cgnr,cg3,cg3ne,cg3nr,ca-cg,ca-cgne,ca-cgnr,ca-gcr} ...
+                                The smoother to use for multigrid (default mr)
+    --mg-smoother-halo-prec ENUM:value in {double,single,half,quarter}
+                                The smoother halo precision (applies to all levels - defaults to null_precision)
+    --mg-smoother-solve-type LEVEL ENUM:value in {direct,direct-pc,normop,normop-pc,normerr,normerr-pc} ...
+                                The type of solve to do in smoother (direct, direct-pc (default) )
+    --mg-smoother-tol LEVEL FLOAT ...
+                                The smoother tolerance to use for each multigrid (default 0.25)
+    --mg-solve-location LEVEL ENUM:value in {cpu,host,gpu,device} ...
+                                The location where the multigrid solver will run (default cuda)
+    --mg-verbosity LEVEL ENUM:value in {silent,summarize,verbose,debug} ...
+                                The verbosity to use on each level of the multigrid (default summarize)
 ```
 
 For example, say we have a lattice contained in the file `~/lattices/wl_5p5_x2p38_um0p4086_cfg_1000.lime` of size 16^3x64, that we wish to use, and we want to run the multigrid setup to generate the null space vectors, dump them to disk, and then solve a linear system with mass parameter mass=-0.42.  To run this is on two GPUs (two processes) we might do something like this:
