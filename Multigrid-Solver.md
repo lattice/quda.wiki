@@ -552,54 +552,51 @@ We here give a series of example commands that demonstrate the usage of the two 
 
 #### Reference MG command
 ```
-./invert_test --inv-multigrid true --prec double --prec-sloppy single --prec-null half --prec-precondition half \
---solve-type direct-pc --dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
---mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
---mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
---nsrc 10 \
---verify false \
---mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
---mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
---tol 1e-10 --niter 100 \
---mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 \
---mg-setup-inv 0 cg --mg-setup-inv 1 cg
+#!/bin/bash
+
+export QUDA_RESOURCE_PATH=.
+
+ARGSTR="--dim 16 16 16 16 --prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec half --dslash-type clover --solve-type direct-pc --verbosity verbose --nsrc 17 "
+ARGSTR=$ARGSTR"--kappa 0.1 --compute-clover true --clover-coeff 0.1 "
+ARGSTR=$ARGSTR"--inv-multigrid true --mg-levels 3 --mg-coarse-solve-type 0 direct-pc --mg-verbosity 0 verbose "
+ARGSTR=$ARGSTR"--mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 "
+ARGSTR=$ARGSTR"--mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 "
+ARGSTR=$ARGSTR"--mg-coarse-solve-type 0 direct-pc --mg-smoother-solve-type 0 direct-pc "
+ARGSTR=$ARGSTR"--mg-block-size 0 2 2 2 2 --mg-nvec 0 24 --mg-n-block-ortho 0 2 --mg-coarse-solve-type 1 direct-pc --mg-smoother-solve-type 0 direct-pc --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-maxiter \
+1 16   --mg-coarse-solver 1 gcr --mg-verbosity 1 verbose "
+ARGSTR=$ARGSTR"--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-n-block-ortho 1 2 --mg-coarse-solve-type 2 direct-pc --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter \
+2 16   --mg-coarse-solver 2 ca-gcr --mg-verbosity 2 verbose "
+
+COMMAND="./invert_test $ARGSTR"
+
+#echo $COMMAND
+#$COMMAND
 ```
+
 This is a fairly typical type of MG solve. Note `ca-gcr` is the favoured solver on the coarse level, and the tolerance is very loose. This is (for Wilson type solves) the recommended set-up.
 #### Lanczos MG command
+Here we give the same command, but now with Lanczos parameters added:
 ```
-./invert_test --inv-multigrid true --prec double --prec-sloppy single \
---prec-null half --prec-precondition half --solve-type direct-pc \
---dim 16 16 16 32 --mg-levels 3 --mass 0.1 \
---mg-nvec 0 24 --mg-block-size 0 2 2 2 2 \
---mg-nvec 1 24 --mg-block-size 1 2 2 2 2 \
---nsrc 10 \
---verify false \
---mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother 0 ca-gcr \
---mg-nu-pre 1 0 --mg-nu-post 1 8 --mg-smoother 1 ca-gcr \
---tol 1e-10 --niter 100 \
---mg-coarse-solver 2 ca-gcr --mg-coarse-solver-maxiter 2 8 --mg-coarse-solver-tol 2 0.25 \
---mg-eig 0 true --mg-eig 1 true --mg-eig 2 true \
---mg-low-mode-check false \
---mg-nvec 2 32 \
---mg-eig-nEv 0 34 --mg-eig-nKr 0 102 --mg-eig-tol 0 1e-4 \
---mg-eig-poly-deg 0 50 --mg-eig-amin 0 1e-1 --mg-eig-amax 0 5.0 \
---mg-eig-nEv 1 32 --mg-eig-nKr 1 64  --mg-eig-tol 1 1e-6 \
---mg-eig-poly-deg 1 50 --mg-eig-amin 1 1e-1 --mg-eig-amax 1 5.0 \
---mg-eig-nEv 2 32 --mg-eig-nKr 2 64  --mg-eig-tol 2 1e-6 \
---mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 5.0 \
---mg-eig-max-restarts 0 100 \
---mg-eig-max-restarts 1 100 \
---mg-eig-max-restarts 2 100 \
---mg-eig-use-dagger 0 false \
---mg-eig-use-dagger 1 false \
---mg-eig-use-dagger 2 false \
---mg-eig-use-normop 0 true \
---mg-eig-use-normop 1 true \
---mg-eig-use-normop 2 true \
---verbosity verbose \
---mg-verbosity 2 verbose \
---mg-verbosity 1 verbose \
---mg-verbosity 0 verbose
+#!/bin/bash
+
+export QUDA_RESOURCE_PATH=.
+
+ARGSTR="--dim 16 16 16 16 --prec double --prec-sloppy single --prec-precondition half --prec-null half --mg-smoother-halo-prec half --dslash-type clover --solve-type direct-pc --verbosity verbose --nsrc 17 "
+ARGSTR=$ARGSTR"--kappa 0.1 --compute-clover true --clover-coeff 0.1 "
+ARGSTR=$ARGSTR"--inv-multigrid true --mg-levels 3 --mg-coarse-solve-type 0 direct-pc --mg-verbosity 0 verbose "
+ARGSTR=$ARGSTR"--mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 "
+ARGSTR=$ARGSTR"--mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 "
+ARGSTR=$ARGSTR"--mg-coarse-solve-type 0 direct-pc --mg-smoother-solve-type 0 direct-pc "
+ARGSTR=$ARGSTR"--mg-block-size 0 2 2 2 2 --mg-nvec 0 24 --mg-n-block-ortho 0 2 --mg-coarse-solve-type 1 direct-pc --mg-smoother-solve-type 0 direct-pc --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-maxiter \
+1 16   --mg-coarse-solver 1 gcr --mg-verbosity 1 verbose "
+ARGSTR=$ARGSTR"--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-n-block-ortho 1 2 --mg-coarse-solve-type 2 direct-pc --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter \
+2 16   --mg-coarse-solver 2 ca-gcr --mg-verbosity 2 verbose "
+ARGSTR=$ARGSTR"--mg-eig 2 true --mg-eig-type 2 trlm --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "
+ARGSTR=$ARGSTR"--mg-nvec 2 64 --mg-eig-nEv 2 66 --mg-eig-nKr 2 198 --mg-eig-tol 2 1e-4 --mg-eig-use-poly-acc 2 false "
+COMMAND="./invert_test $ARGSTR"
+
+#echo $COMMAND
+#$COMMAND
 ```
 This solves the same problem, with the same MG blocking scheme, but with the addition of Lanczos at every step.
 Good luck!
