@@ -1,4 +1,4 @@
-This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_multigrid_invert_test` test routine.
+This page is made to be a work-in-progress on how to compile, test, and tune the `staggered_invert_test` test routine, ensuring that the `--inv-multigrid true` flag is passed.
 
 The content on this page generally assumes you've read the page on Wilson-type multigrid so you have a familiarity with the vocabulary used here.
 
@@ -40,7 +40,7 @@ cmake .
 In practice, there are plenty of values that are best kept fixed. Values that need to be tuned are given environment variables in the command and then discussed below.
 
 ```
-./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --solve-type direct --compute-fat-long true \
 --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
 --prec double --prec-sloppy single --prec-precondition half --prec-null half \
@@ -114,7 +114,7 @@ Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particu
 When running with deflation on the coarsest level, most of the command line arguments remain unchanged. The primary difference is the CGNR solve on the lowest level is replaced with an SVD-deflated CA-GCR solve, which is described in more detail below.
 
 ```
-./staggered_multigrid_invert_test --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --solve-type direct --compute-fat-long true \
 --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
 --prec double --prec-sloppy single --prec-precondition half --prec-null half \
