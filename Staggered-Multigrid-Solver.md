@@ -18,7 +18,7 @@ cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
 cmake .
 ```
 
-Please note the second `cmake .` is intentional.
+Please note the second `cmake .` is intentional. CMake will often need to run twice if certain variables are changed, e.g. the CXX or CC compiler. The second convocation ensures that the desired variables are passed after such an occurrence.
 
 ## Compiling with an explicit USQCD install
 
