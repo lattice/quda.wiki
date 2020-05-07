@@ -231,7 +231,7 @@ We have implemented a block variant of the TRLM, as first described in this pape
 
 3. In order to maintain feature 2., this implementation restricts the user to request values of nEv and nKr that are multiples of the block size.
 
-Using the block TRLM is done in almost exactly the same fashion as the TRLM, with in addition of two parameter changes: the eigensolver type, and the block size:
+Using the block TRLM is done in almost exactly the same fashion as the TRLM, with an addition of two parameter changes: the eigensolver type, and the block size:
 ```
 --eig-type blktrlm
 --eig-block-size <N>
@@ -241,7 +241,7 @@ The block TRLM in its present state is not as performant as TRLM. This is becaus
 
 The TRLM solver applies a Matrix * Vector type operation for every Lanczos vector. This is inefficient because the matrix data must be sent to the registers for every Lanczos vector. In contrast, when using a block solver, one needs only send N vectors and 1 matrix worth of information to the registers. I.e., one reduces the bandwidth burden on the matrix data transfer from N to 1, which can be hugely significant.
 
-What is expected to be observed when using block solvers is that the algorithm will `slow down` and more iterations of the algorithm are needed to reach convergence. Is is because the N vectors in the block are do not maintain orthonormality throughout the solve, and so individual vectors in the block can overlap in the search space, thus wasting algorithmic time. Conversely, when the hardware and software is capable of reducing the bandwidth of the matrix data transfer, the wall clock of the algorithm decreases significantly because the time it takes to transfer data and perform the computations is reduced.
+What is expected to be observed when using block solvers is that the algorithm will `slow down` and more iterations of the algorithm are needed to reach convergence. This is because the N vectors in the block do not maintain orthonormality throughout the solve, and so individual vectors in the block can overlap in the search space, thus wasting algorithmic time. Conversely, when the hardware and software is capable of reducing the bandwidth of the matrix data transfer, the wall clock of the algorithm decreases significantly because the time it takes to transfer data and perform the computations is reduced.
 
 The trick to getting the most out of a block solver is finding balance (as dictated by your problem and your architecture) between wall clock speed-up, and algorithmic slow-down. We give here a table of data displaying this balance:
 
@@ -259,8 +259,7 @@ The trick to getting the most out of a block solver is finding balance (as dicta
 
 By this data, we would need to see a 3x speed up for 24 multi RHS to break even.
 
-The command used to compute this data is given:
-
+The command used to compute this data is given, adjust as required:
 ```
 #!/bin/bash
 
@@ -293,7 +292,6 @@ for BLOCK in 1 2 3 4 6 8 12 16 24 ; do
     wait
 done
 ```
-
 ## Future Work ##
 
 We are working on a full Arnoldi implementation for non-symmetric matrices.
