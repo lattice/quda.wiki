@@ -221,6 +221,79 @@ in the `QudaEigParam` structure. In preliminary testing, very little performance
 
 As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is greater than the extra space needed for that restart.
 
+## Block Thick Restarted Eigensolver ##
+
+We have implemented a block variant of the TRLM, as first described in this paper [this paper](https://arxiv.org/pdf/1902.02064.pdf). Some important modifications to the algorithm described in the paper have been made:
+
+1. This implementation infers the residuals of the eigenvectors, rather than explicitly measuring the change in the eigenvalues during convergence. It uses the vector norms of the last block of vectors, in analogy to the way the non-blocked TRLM uses the final beta value.
+
+1. Rather than keeping the arrow position fixed (as in the paper) this implementation has a variable arrow position to save on computation. Blocks of vectors, not individual ones, are deemed to be kept, locked, and converged.
+
+3. In order to maintain feature 2., this implementation restricts the user to request values of nEv and nKr that are multiples of the block size.
+
+Using the block TRLM is done in almost exactly the same fashion as the TRLM, with in addition of two parameter changes: the eigensolver type, and the block size:
+```
+--eig-type blktrlm
+--eig-block-size <N>
+```
+
+The block TRLM in its present state is not as performant as TRLM. This is because block solvers in general must take advantage of block type matrix vector operations, which are not yet implemented in QUDA. When it is implemented, the following will apply.
+
+The TRLM solver applies a Matrix * Vector type operation for every Lanczos vector. This is inefficient because the matrix data must be sent to the registers for every Lanczos vector. In contrast, when using a block solver, one needs only send N vectors and 1 matrix worth of information to the registers. I.e., one reduces the bandwidth burden on the matrix data transfer from N to 1, which can be hugely significant.
+
+What is expected to be observed when using block solvers is that the algorithm will `slow down` and more iterations of the algorithm are needed to reach convergence. Is is because the N vectors in the block are do not maintain orthonormality throughout the solve, and so individual vectors in the block can overlap in the search space, thus wasting algorithmic time. Conversely, when the hardware and software is capable of reducing the bandwidth of the matrix data transfer, the wall clock of the algorithm decreases significantly because the time it takes to transfer data and perform the computations is reduced.
+
+The trick to getting the most out of a block solver is finding balance (as dictated by your problem and your architecture) between wall clock speed-up, and algorithmic slow-down. We give here a table of data displaying this balance:
+
+| Block Size | Blocked Lanczos Steps | Actual Lanczos Steps | Wall Clock 
+| ---- | ---- | ---- | ---- |
+| 1 | 192 | 192 | 19.691888|
+| 2 | 126 | 252 | 25.566567|
+| 3 | 91 | 273 |27.402543 |
+| 4 | 72 | 288 |28.373102 |
+| 6 | 48 | 288 |28.781603 |
+| 8 | 36 | 288 | 28.105595|
+| 12 | 32 | 384 |38.734093 |
+| 16 | 28 | 448 | 44.646723|
+| 24 | 23 | 552 | 57.735302|
+
+By this data, we would need to see a 3x speed up for 24 multi RHS to break even.
+
+The command used to compute this data is given:
+
+```
+#!/bin/bash
+
+PREC=double
+PRECON=single
+SLOPPY=half
+
+export QUDA_RESOURCE_PATH=.
+
+DEG=100
+
+# single solve
+COMMAND="mpirun -np 2 ./eigensolve_test --sdim 16 --tdim 32 --gridsize 1 1 1 2  --load-gauge /scratch/lattices/wl_16_64_5p5_x2p38_um0p4086_cfg_1000.lime --mass -0.42 \
+		--eig-tol 1e-10 --anisotropy 2.38 --solve-type direct-pc --eig-poly-deg ${DEG} --eig-amin 7e-4 --eig-use-poly-acc true --eig-spectrum SR --verbosity verbose \
+		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-nEv 48 --eig-nKr 192 --eig-batched-rotate 5 \
+                --eig-type trlm --eig-block-size 10 --eig-max-restarts 100 --eig-require-convergence false "
+
+echo $COMMAND
+$COMMAND 
+
+# block solve
+for BLOCK in 1 2 3 4 6 8 12 16 24 ; do
+    COMMAND="mpirun -np 2 ./eigensolve_test --sdim 16 --tdim 32 --gridsize 1 1 1 2  --load-gauge /scratch/lattices/wl_16_64_5p5_x2p38_um0p4086_cfg_1000.lime --mass -0.42 \
+		--eig-tol 1e-10 --anisotropy 2.38 --solve-type direct-pc --eig-poly-deg ${DEG} --eig-amin 7e-4 --eig-use-poly-acc true --eig-spectrum SR --verbosity verbose \
+		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-nEv 48 --eig-nKr 192 --eig-batched-rotate 5 --eig-type blktrlm \
+		--eig-block-size ${BLOCK} --eig-max-restarts 100 --eig-require-convergence false "
+    
+    echo $COMMAND
+    $COMMAND 
+    wait
+done
+```
+
 ## Future Work ##
 
-We are working on a full Arnoldi implementation for non-symmetric matrices. We will also implement block-solvers which utilise multiple starting guesses (and therefore multiple, mutually orthogonal Krylov search spaces) and exploit GPU parallelism even further.
+We are working on a full Arnoldi implementation for non-symmetric matrices.
