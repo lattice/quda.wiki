@@ -1,6 +1,6 @@
 ## QUDA and CMake
 
-Starting with version 0.9, QUDA must be built using [cmake](https://cmake.org). To build QUDA with CMake you need to have cmake 3.12 or later. Try
+Starting with version 0.9, QUDA must be built using [cmake](https://cmake.org). To build QUDA with CMake you need to have cmake 3.12 or later for version 1.0, and 3.14 or later with the current develop. Try
 ```
 cmake --version
 ```
