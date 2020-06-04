@@ -34,7 +34,24 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 ## Building MILC with HISQ MG
 
-(WIP)
+_This section needs to be refined: it currently uses a "just works" `sed` hack to modify the MILC `Makefile`, which is bad._
+
+At the time of writing, the MILC HISQ MG branch does not reside in the official MILC repository. This section reflects that and will be updated when it has been merged in.
+
+```
+QUDA_SRC=$DESIRED_QUDA_SOURCE_LOCATION
+QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
+USQCD_BUILD=${QUDA_BUILD}/usqcd
+
+pushd .
+git clone https://github.com/weinbe2/milc_qcd.git
+cd milc_qcd
+git checkout feature/staggMG
+cd ks_spectrum
+cp ../Makefile .
+
+# Manual sed hacks
+```
 
 ## Modifying a MILC Measurement Input File for MG
 
