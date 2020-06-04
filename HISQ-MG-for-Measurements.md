@@ -1,8 +1,31 @@
-This page is a WIP.
+**This page is a WIP.**
 
 At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
 * QUDA: `feature/milc-interface-hisq-mg`
 * MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
 
-(More details to be added)
+# Building QUDA with HISQ MG
+
+Building QUDA with HISQ MG support requires only a small modification from the standard build process. The current process is as follows:
+
+```
+QUDA_SRC=$DESIRED_QUDA_SOURCE_LOCATION
+QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
+USQCD_FLAGS="-DQUDA_DOWNLOAD_USQCD=ON"
+
+pushd .
+git clone https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
+cd $QUDA_SRC
+git checkout feature/milc-interface-hisq-mg # To be changed when the PR is merged into develop
+cd $QUDA_BUILD
+cmake -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
+  $USQCD_FLAGS -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_MULTIGRID=ON -DQUDA_TEX=OFF $QUDA_SRC
+nice make -j
+popd
+```
+
+Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` depending on your target architecture. A few extra flags of note:
+
+* `-DQUDA_MULTIGRID=ON` is what triggers building MG support. This increases the compile time.
+* This build assumes you do _not_ have a local build of QMP and QIO. If you do have an existing compile, modify `$USQCD_FLAGS` to `-DQUDA_QIOHOME=$PATH_TO_QIO_INSTALL -DQUDA_LIMEHOME=$PATH_TO_QIO_INSTALL -DQUDA_QMPHOME=$PATH_TO_QMP_INSTALL`, where `$PATH_TO_QIO_INSTALL` and `$PATH_TO_QMP_INSTALL` are set appropriately.
