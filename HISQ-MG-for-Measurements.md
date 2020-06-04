@@ -75,5 +75,143 @@ popd
 
 ## Modifying a MILC Measurement Input File for MG
 
-(WIP)
+As a baseline, we'll consider a compile _without_ `-DMULTIGRID` defined during the build.
 
+We'll start from the following subset of an input script which computes four propagators: one set of three, and another set with one heavy quark inversion. As written, this script will perform a multimass (aka multishift CG) solve for the set of three, and a single CG solve for the fourth propagator.
+
+```
+number_of_sets 2
+
+# Parameters for set 0
+
+set_type multimass
+max_cg_iterations 3000
+max_cg_restarts 5
+check yes
+momentum_twist 0 0 0
+precision 2
+
+source 0
+
+number_of_propagators 3
+
+# propagator 0
+
+mass 0.0012
+naik_term_epsilon 0
+error_for_propagator 1e-6
+rel_error_for_propagator 0
+
+fresh_ksprop
+forget_ksprop
+
+# propagator 1
+
+mass 0.01
+naik_term_epsilon 0
+error_for_propagator 1e-6
+rel_error_for_propagator 0
+
+fresh_ksprop
+forget_ksprop
+
+
+# propagator 2
+
+mass 0.0363
+naik_term_epsilon 0
+error_for_propagator 1e-6
+rel_error_for_propagator 0
+
+fresh_ksprop
+forget_ksprop
+
+# Parameters for set 1
+
+set_type multimass
+max_cg_iterations 3000
+max_cg_restarts 5
+check yes
+momentum_twist 0 0 0
+precision 2
+
+source 0
+
+number_of_propagators 1
+
+# propagator 3
+
+mass 0.432
+naik_term_epsilon -0.11620
+error_for_propagator 5e-17
+rel_error_for_propagator 1e-7
+# mixed_rsq 1e-5
+
+fresh_ksprop
+forget_ksprop
+```
+
+When we change to compiling with `-DMULTIGRID`, a new parameter needs to be added after `set_type multimass` in the definition of the set: the inversion type. This can take one of two values, `CG` or `MG`. We will consider the two cases separately below:
+
+### `inv_type CG`
+
+In the case where you still want to use CG for a given set of propagators, all that you need to do is add `inv_type CG` and make no other changes. As a representative example, the parameters for set 0 are changed as:
+
+```
+[...]
+set_type multimass
+inv_type CG
+max_cg_iterations 3000
+max_cg_restarts 5
+check yes
+momentum_twist 0 0 0
+precision 2
+[...]
+```
+
+That's all.
+
+### `inv_type MG`
+
+In the case where you want to use MG for a set of propagators, you need to make two changes: first, adding `inv_type MG`, and second, specifying an MG parameter input file. As a representative example, the parameters for set 0 are changed as:
+
+[...]
+set_type multimass
+inv_type MG
+MGparams /absolute/path/to/mgparams.txt
+max_cg_iterations 3000
+max_cg_restarts 5
+check yes
+momentum_twist 0 0 0
+precision 2
+[...]
+```
+
+The reason why multigrid parameters are specified in a separate file is because the implementation of MG is an ever-evolving creature---over time new parameters worth tuning may be added, and it is easier to abstract that into a file that QUDA parses than to have to update the parsing within MILC with each new feature. This is also helpful for forwards/backwards portability.
+
+_Note: For the time being `MGparams` needs to be the same for every propagator set where MG is used. This will be addressed in the future._
+
+On top of modifying the definition of the parameter pack, an extra parameter needs to be added to the description of each parameter, `rebuild_type`, which can take one of three values: `FULL`, `THIN`, and `CG`.
+
+An example of the modification for the first mass is given below:
+
+```
+mass 0.01
+naik_term_epsilon 0
+error_for_propagator 1e-6
+rel_error_for_propagator 0
+rebuild_type FULL
+
+fresh_ksprop
+forget_ksprop
+```
+
+A description of the three options:
+* `FULL`: perform a full rebuild of the multigrid coarse operators before the propagator is computed. This may be necessary if the gauge links change or if the mass changes (more likely). This incurs a potentially expensive overhead. The reason why you would perform a `FULL` rebuild as opposed to a `THIN` rebuild (described below) is because the mass is non-linearly encoded in the coarse operators. The MG coarse operator at a lighter mass may be a poor preconditioner for an intermediate mass, but a rebuilt MG coarse operator at the intermediate mass may be net worth it even with the overhead of the rebuild.
+* `THIN`: perform a "thin" rebuild of the MG setup, which is only updating the fine-level operator with potentially new gauge links and the updated mass. This should be used in the case where the MG coarse operator at a lighter mass is still a sufficiently good preconditioner at a marginally heavier mass.
+* `CG`: use CG as the solver instead of MG. This is generally meant to be used for rapid experimentation. In practice it is better to move any solves better suited for CG to an `inv_type CG` set of propagators.
+
+
+## Format of Multigrid Parameters File
+
+(WIP)
