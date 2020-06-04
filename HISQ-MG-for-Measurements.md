@@ -50,8 +50,28 @@ git checkout feature/staggMG
 cd ks_spectrum
 cp ../Makefile .
 
-# Manual sed hacks
+MY_CC=mpicc \
+MY_CXX=mpicxx \
+CUDA_HOME=${PATH_TO_CUDA} \
+QUDA_HOME=${QUDA_SRC} \
+WANTQUDA=true \
+WANT_FN_CG_GPU=true \
+WANT_FL_GPU=true \
+WANT_GF_GPU=true \
+WANT_FF_GPU=true \
+WANT_MIXED_PRECISION_GPU=2 \
+PRECISION=2 \
+MPP=true \
+OMP=true \
+WANTQIO=true \
+WANTQMP=true \
+QIOPAR=${USQCD_BUILD} \
+QMPPAR=${USQCD_BUILD} \
+CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
+KSCGMULTI="-DKS_MULTICG=HYBRID -DMULTISOURCE -DMULTIGRID" \
+make -j 1 ks_spectrum_hisq
 ```
+
 
 ## Modifying a MILC Measurement Input File for MG
 
