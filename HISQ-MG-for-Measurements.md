@@ -175,6 +175,7 @@ That's all.
 
 In the case where you want to use MG for a set of propagators, you need to make two changes: first, adding `inv_type MG`, and second, specifying an MG parameter input file. As a representative example, the parameters for set 0 are changed as:
 
+```
 [...]
 set_type multimass
 inv_type MG
