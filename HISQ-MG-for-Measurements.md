@@ -212,7 +212,12 @@ A description of the three options:
 * `THIN`: perform a "thin" rebuild of the MG setup, which is only updating the fine-level operator with potentially new gauge links and the updated mass. This should be used in the case where the MG coarse operator at a lighter mass is still a sufficiently good preconditioner at a marginally heavier mass.
 * `CG`: use CG as the solver instead of MG. This is generally meant to be used for rapid experimentation. In practice it is better to move any solves better suited for CG to an `inv_type CG` set of propagators.
 
-
 ## Format of Multigrid Parameters File
 
 (WIP)
+
+## Notes on Running
+
+With the above changes, `ks_spectrum_hisq` can be run as normal. Please note that because QUDA was build as a shared library, the environment variable `LD_LIBRARY_PATH` needs to be appropriately updated to point to `libquda.so`. This can be accomplished by:
+
+`export LD_LIBRARY_PATH=${QUDA_BUILD}/lib:$LD_LIBRARY_PATH`
