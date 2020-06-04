@@ -261,6 +261,8 @@ module load daint-gpu
 
 ### Multi-GPU and / or multi-GPU dual-socket systems
 
+See also the discussion [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) for instructions on how to use OpenMPI/UCX and/or MVAPICH MPI.
+
 On systems with multiple GPUs and / or multiple NICs, it is important to bind each process to the correct CPU core, and to ensure that a given GPU uses the correct NIC to minimize on-node memory traffic and maximize inter-node bandwidth.  Peer-to-peer communication and GPU Direct RDMA performance are critical for the scalability of MILC.
 
 In order to achieve correct NUMA placement we have found numactl to be most robust method on systems with multiple GPUs and CPUs.  To this end, we found it easier to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file).  We thus use the run.sh script (Listing 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
