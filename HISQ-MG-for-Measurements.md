@@ -39,7 +39,6 @@ _This section needs to be refined: it currently uses a "just works" `sed` hack t
 At the time of writing, the MILC HISQ MG branch does not reside in the official MILC repository. This section reflects that and will be updated when it has been merged in.
 
 ```
-QUDA_SRC=$DESIRED_QUDA_SOURCE_LOCATION
 QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
 USQCD_BUILD=${QUDA_BUILD}/usqcd
 
@@ -70,8 +69,9 @@ QMPPAR=${USQCD_BUILD} \
 CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
 KSCGMULTI="-DKS_MULTICG=HYBRID -DMULTISOURCE -DMULTIGRID" \
 make -j 1 ks_spectrum_hisq
-```
 
+popd
+```
 
 ## Modifying a MILC Measurement Input File for MG
 
