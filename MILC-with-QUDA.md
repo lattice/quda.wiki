@@ -22,9 +22,9 @@ cmake .
 ```
 The final `cmake` command above is often required to ensure that cmake completes its configuration fully, and is a known issue.  Above, we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
-* `sm_52` for Maxwell (Tesla M40 / Quadro M6000)
 * `sm_60` for Pascal (Tesla P100, Quadro GP100)
 * `sm_70` for Volta (Tesla V100, Quadro V100)
+* `sm_80` for Ampere (NVIDIA A100)
 
 Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.  The final three arguments concern the installation of the USQCD companion libraries QMP and QIO.  QUDA can automate their download and installation, and that is what we have enabled here.
 
