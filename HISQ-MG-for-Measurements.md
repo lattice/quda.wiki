@@ -3,7 +3,7 @@
 At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
 * QUDA: `feature/milc-interface-hisq-mg`
-* MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
+* MILC: Repository [https://github.com/milc-qcd/milc_qcd/](https://github.com/milc-qcd/milc_qcd/), branch `feature/staggMG`
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
 
@@ -21,7 +21,7 @@ git clone https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired 
 cd $QUDA_SRC
 git checkout feature/milc-interface-hisq-mg # To be changed when the PR is merged into develop
 cd $QUDA_BUILD
-cmake -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
   $USQCD_FLAGS -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_TEX=OFF $QUDA_SRC
 nice make -j
 popd
@@ -36,14 +36,14 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 _This section needs to be refined: it currently uses a "just works" `sed` hack to modify the MILC `Makefile`, which is bad._
 
-At the time of writing, the MILC HISQ MG branch does not reside in the official MILC repository. This section reflects that and will be updated when it has been merged in.
+At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in.
 
 ```
 QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
 USQCD_BUILD=${QUDA_BUILD}/usqcd
 
 pushd .
-git clone https://github.com/weinbe2/milc_qcd.git
+git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout feature/staggMG
 cd ks_spectrum
