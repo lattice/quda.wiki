@@ -33,7 +33,7 @@ tests/invert_test \
   --tol 1e-10 \
   --tol-precondition 1e-6 \
   --niter 860 \
-  --max-precondition 6 \
+  --maxiter-precondition 6 \
   --mass 0.01 \
   --prec double \
   --prec-sloppy half \
