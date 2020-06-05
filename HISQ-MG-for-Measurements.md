@@ -52,7 +52,7 @@ cp ../Makefile .
 MY_CC=mpicc \
 MY_CXX=mpicxx \
 CUDA_HOME=${PATH_TO_CUDA} \
-QUDA_HOME=${QUDA_SRC} \
+QUDA_HOME=${QUDA_BUILD} \
 WANTQUDA=true \
 WANT_FN_CG_GPU=true \
 WANT_FL_GPU=true \
