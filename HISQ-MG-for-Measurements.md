@@ -49,6 +49,11 @@ git checkout feature/staggMG
 cd ks_spectrum
 cp ../Makefile .
 
+# Uncomment ARCH, COMPILER, OPT for power9
+# Remove CTIME to remove overly verbose timing output. Useful for debugging.
+#ARCH="pow9" \
+#COMPILER="gnu" \
+#OPT="-O3 -Ofast" \
 MY_CC=mpicc \
 MY_CXX=mpicxx \
 CUDA_HOME=${PATH_TO_CUDA} \
@@ -68,6 +73,7 @@ QIOPAR=${USQCD_BUILD} \
 QMPPAR=${USQCD_BUILD} \
 CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
 KSCGMULTI="-DKS_MULTICG=HYBRID -DMULTISOURCE -DMULTIGRID" \
+CTIME="-DNERSC_TIME -DCGTIME -DFFTIME -DGFTIME -DREMAP -DPRTIME -DIOTIME" \
 make -j 1 ks_spectrum_hisq
 
 popd
