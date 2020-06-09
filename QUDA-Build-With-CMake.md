@@ -6,7 +6,7 @@ cmake --version
 ```
 to make sure you have cmake and your version is recent enough. If you do not have a `CMake` on your system, please follow the following instructions, else skip to the `Building QUDA using CMake` section.
 
-For multi-GPU builds, MPI must _not_ be built with (deprecated) C++ bindings.
+For multi-GPU builds with OpenMPI, we recommend using version 4.0.x.
 
 ## Obtaining CMake
 
