@@ -1,6 +1,6 @@
 ## Installation
 
-As of QUDA 0.8 the preferred build is using [CMake](https://cmake.org), and it is a requirement for builds of version 0.9 and later. QUDA 1.0 requires C++11 support, and recent versions of `develop` boost this requirement to C++14, which implies a requirement of gcc >= 5. For multi-GPU builds, MPI must _not_ be built with (deprecated) C++ bindings.
+As of QUDA 0.8 the preferred build is using [CMake](https://cmake.org), and it is a requirement for builds of version 0.9 and later. QUDA 1.0 requires C++11 support, and recent versions of `develop` boost this requirement to C++14, which implies a requirement of gcc >= 5.
 
 Note that QUDA requires a recent enough version of cmake. If your system does not have a recent enough version installed or available as module you can download precompiled binaries or sources from the [CMake Download page](https://cmake.org/download/) and install them in your home directory.
 
