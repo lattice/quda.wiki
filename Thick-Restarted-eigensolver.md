@@ -187,12 +187,12 @@ Fourth line (the meat and potatoes of deflation, more details above):
 
 ## Initial Guess Deflation
 
-One can use the eigensolver to deflate the initial guess when using a `CG` or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed.
+One can use the eigensolver to deflate the initial guess when using a `CG`, `PCG`, or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed. One can also control the number of eigenvectors used in the deflation routines via the parameter `--eig-deflation-vecs/--mg-eig-deflation-vecs/eig_param.deflation_vecs`. This is useful when performing studies to decide how many eigenvectors are optimal for your workflow. One would compute a large number of eigenpairs, save them to disk, then use a variety of values of `deflation_vecs` in subsequent tests.
 
 An example command is given:
 
 ```
-./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-nEv 32 --eig-nConv 32 --eig-nKr 96 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
+./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-nEv 32 --eig-nConv 28 --eig-nKr 96 --eig-deflation-vecs 24 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
 ```
 
 Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
