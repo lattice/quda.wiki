@@ -63,7 +63,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
     4. [ARPACK Interafce](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#arpack-interafce)
     5. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#memory-saving-ritz-rotations)
 
-* [MSPCG/addtive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
+* [MSPCG/additive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
 
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
