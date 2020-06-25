@@ -267,9 +267,9 @@ Options:
     --eig-check-interval INT    Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
     --eig-compute-svd BOOL      Solve the MdagM problem, use to compute SVD of M (default false)
     --eig-max-restarts INT      Perform n iterations of the restart in the eigensolver
-    --eig-nConv INT             The number of converged eigenvalues requested
-    --eig-nEv INT               The size of eigenvector search space in the eigensolver
-    --eig-nKr INT               The size of the Krylov subspace to use in the eigensolver
+    --eig-n_conv INT             The number of converged eigenvalues requested
+    --eig-n_ev INT               The size of eigenvector search space in the eigensolver
+    --eig-n_kr INT               The size of the Krylov subspace to use in the eigensolver
     --eig-batched-rotate INT    The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
     --eig-poly-deg INT          TODO
     --eig-require-convergence BOOL
@@ -330,8 +330,8 @@ Options:
                                 Perform a convergence check every nth restart/iteration (only used in Implicit Restart types)
     --mg-eig-max-restarts LEVEL INT:POSITIVE ...
                                 Perform a maximun of n restarts in eigensolver (default 100)
-    --mg-eig-nEv LEVEL INT ...  The size of eigenvector search space in the eigensolver
-    --mg-eig-nKr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
+    --mg-eig-n_ev LEVEL INT ...  The size of eigenvector search space in the eigensolver
+    --mg-eig-n_kr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
     --mg-eig-batched-rotate LEVEL INT ...
                                 The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
     --mg-eig-poly-deg LEVEL INT:POSITIVE ...
@@ -502,8 +502,8 @@ There are two ways in which one can use Lanczos to accelerate the multigrid inve
                               If deflating on the coarse grid, optionally use an initial guess (default = false)    
     --mg-eig-max-restarts LEVEL INT:POSITIVE ...
                                 Perform a maximun of n restarts in eigensolver (default 100)
-    --mg-eig-nEv LEVEL INT ...  The size of eigenvector search space in the eigensolver
-    --mg-eig-nKr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
+    --mg-eig-n_ev LEVEL INT ...  The size of eigenvector search space in the eigensolver
+    --mg-eig-n_kr LEVEL INT ...  The size of the Krylov subspace to use in the eigensolver
     --mg-eig-batched-rotate LEVEL INT ...
                                 The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
     --mg-eig-preserve-deflation BOOL=0
@@ -592,7 +592,7 @@ ARGSTR=$ARGSTR"--mg-block-size 0 2 2 2 2 --mg-nvec 0 24 --mg-n-block-ortho 0 2 -
 ARGSTR=$ARGSTR"--mg-block-size 1 2 2 2 2 --mg-nvec 1 32 --mg-n-block-ortho 1 2 --mg-coarse-solve-type 2 direct-pc --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter \
 2 16   --mg-coarse-solver 2 ca-gcr --mg-verbosity 2 verbose "
 ARGSTR=$ARGSTR"--mg-eig 2 true --mg-eig-type 2 trlm --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "
-ARGSTR=$ARGSTR"--mg-nvec 2 64 --mg-eig-nEv 2 66 --mg-eig-nKr 2 198 --mg-eig-tol 2 1e-4 --mg-eig-use-poly-acc 2 false "
+ARGSTR=$ARGSTR"--mg-nvec 2 64 --mg-eig-n_ev 2 66 --mg-eig-n_kr 2 198 --mg-eig-tol 2 1e-4 --mg-eig-use-poly-acc 2 false "
 COMMAND="./invert_test $ARGSTR"
 
 #echo $COMMAND
@@ -602,7 +602,7 @@ This solves the same problem, with the same MG blocking scheme, but with the add
 Good luck!
 ### MG+Lanczos To Do
 - [ ] Amalgamate the eigensolver code with the EigCG code as much as possible. E.g., use shared parameters, use a single deflation code path, check EicCG vectors with low prec Lanczos solves, make the `deflation.cpp` host routines faster with template instantiated sizes of `MatrixXcd`, such as 24, 32, 48, 64.
-- [X] Ensure the solver variables `nEv`, `nKr`, and `nConv` are used sensibly throughout the eigensolver. E.g., only save/load `nConv` vectors, trim vector arrays where appropriate.
+- [X] Ensure the solver variables `n_ev`, `n_kr`, and `n_conv` are used sensibly throughout the eigensolver. E.g., only save/load `n_conv` vectors, trim vector arrays where appropriate.
 - [X] Make a staggered/Laplace eigensolve test script.
  
 

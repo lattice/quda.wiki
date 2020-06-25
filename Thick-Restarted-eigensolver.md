@@ -13,9 +13,9 @@ QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an ex
     --eig-check-interval INT    Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
     --eig-compute-svd BOOL      Solve the MdagM problem, use to compute SVD of M (default false)
     --eig-max-restarts INT      Perform n iterations of the restart in the eigensolver
-    --eig-nConv INT             The number of converged eigenvalues requested
-    --eig-nEv INT               The size of eigenvector search space in the eigensolver
-    --eig-nKr INT               The size of the Krylov subspace to use in the eigensolver
+    --eig-n_conv INT             The number of converged eigenvalues requested
+    --eig-n_ev INT               The size of eigenvector search space in the eigensolver
+    --eig-n_kr INT               The size of the Krylov subspace to use in the eigensolver
     --eig-batched-rotate INT    The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
     --eig-poly-deg INT          TODO
     --eig-require-convergence BOOL
@@ -32,7 +32,7 @@ QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an ex
     --eig-use-poly-acc BOOL     Use Chebyshev polynomial acceleration in the eigensolver
 ```
 
-Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `M`. If you want the left singular vectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get nEv/2 right and left singular vectors.
+Please be reminded that Lanczos solvers can only solve Hermitian matrices. We therefore default the solver to use the `MdagM` matrix operator and the eigenvectors returned to you will be right singular vectors of `M`. If you want the left singular vectors, use `--eig-use-normop true` and `--eig-use-dagger true`. Alternatively, use `--eig-compute-svd true` to get n_ev/2 right and left singular vectors.
 
 ## Polynomial Acceleration ##
 
@@ -103,7 +103,7 @@ We give here a procedure with a worked example to illustrate the above in a more
 
 1. Without using poly acc, compute the largest eigenvalue of a typical problem matrix. Increase this value by ~5-10%. It will serve as the `--eig-amax` value. Use the following command:
 ```
-./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 1 --eig-nEv 24 --eig-nKr 48 --eig-tol 1e-6 --mass 0.01 --eig-spectrum LR --solve-type direct-pc --eig-use-poly-acc false --eig-max-restarts 100
+./eigensolve_test --sdim 16 --tdim 16 --eig-n_conv 1 --eig-n_ev 24 --eig-n_kr 48 --eig-tol 1e-6 --mass 0.01 --eig-spectrum LR --solve-type direct-pc --eig-use-poly-acc false --eig-max-restarts 100
 ```
 You should get the following result (to machine precision) for the largest eigenvalue:
 ```
@@ -112,7 +112,7 @@ EigValue[0000]: (+3.4324538833125655e+00, -1.0615358655876489e-10) residual 9.73
 
 2. Use a conservatively large overestimate for `--eig-amin` and compute the low spectrum. Decrease `--eig-amin` making note of the wall clock time to convergence. If your guess of `--eig-amin` is too small, the algorithm will fail to converge and no new eigenvectors will be locked. Use the following command:
 ```
-./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+./eigensolve_test --sdim 16 --tdim 16 --eig-n_conv 24 --eig-n_ev 24 --eig-n_kr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 You should see that the solver converged with the following output:
 ```
@@ -124,17 +124,17 @@ Try the following three commands. See which one is fastest.
 
 command 1: Increase the polynomial size to 200, amin is unchanged.
 ```
-./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+./eigensolve_test --sdim 16 --tdim 16 --eig-n_conv 24 --eig-n_ev 24 --eig-n_kr 48 --eig-amin 1.0 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 
 command 2: Polynomial size is unchanged, amin is reduced to 0.1
 ```
-./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+./eigensolve_test --sdim 16 --tdim 16 --eig-n_conv 24 --eig-n_ev 24 --eig-n_kr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 50 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 
 command 3: Polynomial size 200, amin is reduced to 0.1
 ```
-./eigensolve_test --sdim 16 --tdim 16 --eig-nConv 24 --eig-nEv 24 --eig-nKr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
+./eigensolve_test --sdim 16 --tdim 16 --eig-n_conv 24 --eig-n_ev 24 --eig-n_kr 48 --eig-amin 0.1 --eig-amax 3.8 --eig-poly-deg 200 --eig-tol 1e-6 --mass 0.01 --eig-spectrum SR --solve-type direct-pc --eig-use-poly-acc true --eig-max-restarts 100
 ```
 
 You will see that command 2 had the fastest wall clock, but command 3 had the fewest iterations. This indicates that `amin` is a critical parameter in eigen-decompositions, which you should take care to tune. A good rule of thumb is to find the best value of amin first with a fairly large polynomial degree, then reduce the degree of the polynomial until it is as small as it can be while still converging quickly.
@@ -153,7 +153,7 @@ A representative command for calculating the low eigenvalues of the Schur-precon
 ./staggered_eigensolve_test --dim [dimensions] --gridsize [node decomposition] --load-gauge [field] \
 --dslash-type asqtad --mass [mass] --compute-fat-long true --tadpole-coeff [tadpole] --test 3 \
 --prec double --recon 18 \
---eig-nConv 16 --eig-nEv 18 --eig-nKr 32 --eig-tol 1e-4 --eig-use-normop false --eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2 --eig-amax 24 
+--eig-n_conv 16 --eig-n_ev 18 --eig-n_kr 32 --eig-tol 1e-4 --eig-use-normop false --eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2 --eig-amax 24 
 ```
 
 Breaking down the command further:
@@ -175,24 +175,24 @@ Third line:
 * `--recon 18`: no reconstruction
 
 Fourth line (the meat and potatoes of deflation, more details above):
-* `--eig-nConv 16`: the desired number of eigenvalues, 16 being representative.
-* `--eig-nEv 18`: details of the Lanczos process, this is the number of candidate vectors preserved per restart. Empirically we’ve found making this slightly bigger than `--eig-nConv` is sufficient.
-* `--eig-nKr 32`: details of the Lanczos process, this is the total size of the Krylov space generated before a restart. Empirically we’ve found making this 1.5x to 2x the desired number of eigenvalues works well.
+* `--eig-n_conv 16`: the desired number of eigenvalues, 16 being representative.
+* `--eig-n_ev 18`: details of the Lanczos process, this is the number of candidate vectors preserved per restart. Empirically we’ve found making this slightly bigger than `--eig-n_conv` is sufficient.
+* `--eig-n_kr 32`: details of the Lanczos process, this is the total size of the Krylov space generated before a restart. Empirically we’ve found making this 1.5x to 2x the desired number of eigenvalues works well.
 * `--eig-tol 1e-4`: The desired tolerance for the final eigenvectors
 * `--eig-use-normop false`: _This one’s important for deflating the staggered Schur operator in particular_: the default is true, which makes sense for any operator besides the staggered Schur preconditioned operator, but here we want to set it to false.
 `--eig-use-poly-acc true`: Take advantage of polynomial acceleration
 `--eig-poly-deg 100`: Degree of polynomial to use, higher order = fewer Lanczos restarts but more operator applications, so there’s a time to solution trade-off. That said, regardless this needs to be high enough to “pull” the low eigenvalues “far enough apart”, otherwise some intermediate eigenvalues might be missed by the Lanczos process. A baseline diagnostic of this is to monitor the number of converged eigenvalues per restart, which can be seen by setting the verbosity to `--verbosity verbose`: if the number of converged eigenvalues doesn’t monotonically increase, you need a higher order polynomial. This scales with volume more than condition number, which follows from a density of states-style argument. All that said, empirically we’ve found 100 is more than sufficient for ~32^4, and 300 is well more than sufficient for ~48^. These haven't been tuned aggressively.
-* `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-nConv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
+* `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-n_conv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
 * `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can modify these flags to exactly compute the largest eigenvalue as a first step.
 
 ## Initial Guess Deflation
 
-One can use the eigensolver to deflate the initial guess when using a `CG`, `PCG`, or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed. One can also control the number of eigenvectors used in the deflation routines via the parameter `--eig-deflation-vecs/--mg-eig-deflation-vecs/eig_param.deflation_vecs`. This is useful when performing studies to decide how many eigenvectors are optimal for your workflow. One would compute a large number of eigenpairs, save them to disk, then use a variety of values of `deflation_vecs` in subsequent tests.
+One can use the eigensolver to deflate the initial guess when using a `CG`, `PCG`, or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed. One can also control the number of eigenvectors used in the deflation routines via the parameter `--eig-n-ev-deflate/--mg-eig-n-ev-deflate/eig_param.n_ev_deflate`. This is useful when performing studies to decide how many eigenvectors are optimal for your workflow. One would compute a large number of eigenpairs, save them to disk, then use a variety of values of `n_ev_deflate` in subsequent tests.
 
 An example command is given:
 
 ```
-./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-nEv 32 --eig-nConv 28 --eig-nKr 96 --eig-deflation-vecs 24 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
+./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-n_ev 32 --eig-n_conv 28 --eig-n_kr 96 --eig-n-ev-deflate 24 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
 ```
 
 Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
@@ -229,7 +229,7 @@ We have implemented a block variant of the TRLM, as first described in this pape
 
 1. Rather than keeping the arrow position fixed (as in the paper) this implementation has a variable arrow position to save on computation. Blocks of vectors, not individual ones, are deemed to be kept, locked, and converged.
 
-3. In order to maintain feature 2., this implementation restricts the user to request values of nEv and nKr that are multiples of the block size.
+3. In order to maintain feature 2., this implementation restricts the user to request values of n_ev and n_kr that are multiples of the block size.
 
 Using the block TRLM is done in almost exactly the same fashion as the TRLM, with an addition of two parameter changes: the eigensolver type, and the block size:
 ```
@@ -274,7 +274,7 @@ DEG=100
 # single solve
 COMMAND="mpirun -np 2 ./eigensolve_test --sdim 16 --tdim 32 --gridsize 1 1 1 2  --load-gauge /scratch/lattices/wl_16_64_5p5_x2p38_um0p4086_cfg_1000.lime --mass -0.42 \
 		--eig-tol 1e-10 --anisotropy 2.38 --solve-type direct-pc --eig-poly-deg ${DEG} --eig-amin 7e-4 --eig-use-poly-acc true --eig-spectrum SR --verbosity verbose \
-		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-nEv 48 --eig-nKr 192 --eig-batched-rotate 5 \
+		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-n_ev 48 --eig-n_kr 192 --eig-batched-rotate 5 \
                 --eig-type trlm --eig-block-size 10 --eig-max-restarts 100 --eig-require-convergence false "
 
 echo $COMMAND
@@ -284,7 +284,7 @@ $COMMAND
 for BLOCK in 1 2 3 4 6 8 12 16 24 ; do
     COMMAND="mpirun -np 2 ./eigensolve_test --sdim 16 --tdim 32 --gridsize 1 1 1 2  --load-gauge /scratch/lattices/wl_16_64_5p5_x2p38_um0p4086_cfg_1000.lime --mass -0.42 \
 		--eig-tol 1e-10 --anisotropy 2.38 --solve-type direct-pc --eig-poly-deg ${DEG} --eig-amin 7e-4 --eig-use-poly-acc true --eig-spectrum SR --verbosity verbose \
-		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-nEv 48 --eig-nKr 192 --eig-batched-rotate 5 --eig-type blktrlm \
+		--eig-use-normop true --prec-precondition ${PRECON} --prec ${PREC} --prec-sloppy ${SLOPPY} --eig-n_ev 48 --eig-n_kr 192 --eig-batched-rotate 5 --eig-type blktrlm \
 		--eig-block-size ${BLOCK} --eig-max-restarts 100 --eig-require-convergence false "
     
     echo $COMMAND

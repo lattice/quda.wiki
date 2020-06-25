@@ -145,7 +145,7 @@ command="jsrun -n16 -r1 -g4 -a4 -c4 -l gpu-gpu ./multigrid_invert_test --recon 1
        --mg-coarse-solver 2 ca-gcr --mg-coarse-solver-ca-basis-size 2 4 \
        --mg-coarse-solver-maxiter 1 8 --mg-coarse-solver-maxiter 2 8 \
        --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-tol 2 0.1 \
-       --mg-eig 2 false --mg-eig-type 2 trlm --mg-nvec 2 1536 --mg-eig-nEv 2 1536 --mg-eig-nKr 2 3072 \
+       --mg-eig 2 false --mg-eig-type 2 trlm --mg-nvec 2 1536 --mg-eig-n_ev 2 1536 --mg-eig-n_kr 2 3072 \
        --mg-eig-batched-rotate 2 100 --mg-eig-tol 2 1e-4 \
        --mg-eig-poly-deg 2 50 --mg-eig-amin 2 1e-0 --mg-eig-amax 2 8.0 \
        --mg-eig-max-restarts 2 25 --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "

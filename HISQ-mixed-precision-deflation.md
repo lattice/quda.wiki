@@ -90,9 +90,9 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 --eig-poly-deg      # use polynomial acceleration of degree n
 --eig-amax          # sets the upper bound for the polynomial acceleration
 --eig-amin          # set the lower bound of the polynomial acceleration
---eig-nEv           # number of eigenvectors to find
---eig-nConv         # number of converged eigenvectors required
---eig-nKr           # size of Krylov search space
+--eig-n_ev           # number of eigenvectors to find
+--eig-n_conv         # number of converged eigenvectors required
+--eig-n_kr           # size of Krylov search space
 --eig-tol           # tolerance of the eigensolver
 --df-tol-restart    # how often to re-deflate the residual
 ```
@@ -128,7 +128,7 @@ which tells us the number of solver restarts required and the number of polynomi
 As an example, we run with the following parameters
 ```bash
 PREC="--prec double --prec-sloppy half --prec-precondition single"
-EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-nEv 16 --eig-nConv 16 --eig-nKr 32 --eig-tol 1e-6"
+EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-n_ev 16 --eig-n_conv 16 --eig-n_kr 32 --eig-tol 1e-6"
 ```
 to obtain the lowest 16 eigenvectors of the operator, in single precision, and then use these to deflate the operator.  Here we have set the tolerance to 1e-6 which is more than sufficient to achieve a good deflation.  
 
@@ -149,7 +149,7 @@ The goal now is to find a suitable number of eigenvectors for an optimal deflati
 
 Below we give the parameters and results from generating 32-512 eigenvectors.  We can see that while doubling the number of eigenvectors comes with increased cost, the initial cost is milder than linear scaling, however, as we increase the size of the Krylov space and less restarts are required, the cost scaling trends towards linear, and beyond.
 
-| nConv | nEig | nKr | eig-min | eig-max | restarts | OP*x | setup time | solver iteration | solve time |
+| n_conv | n_eig | n_kr | eig-min | eig-max | restarts | OP*x | setup time | solver iteration | solve time |
 | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
 | 16 | 16 | 32 | 0.001 | 22 | 12 | 191 | 19.6 | 2671 | 2.33 |
 | 32 | 32 | 64 | 0.005 | 22 | 8 | 240 | 24.8 | 1812 | 1.59 |
@@ -164,7 +164,7 @@ We now consider running the eigensolver in half precision, with all other parame
 
 | | | 0.001 | | 0.01 | | 0.1 | |
 | -- | ---- | --- | -- | -- | -- | -- | -- |
-| nConv | setup time | solver iteration | solve time | solver iteration | solve time |
+| n_conv | setup time | solver iteration | solve time | solver iteration | solve time |
 | 16 | 8.90 | 5935 | 2.33 | 5045 | 4.47 | 3604 | 3.23 |
 | 32 | 12.9 | 2806 | 1.59 | 2181 | 1.97 | 1890 | 1.69 |
 | 64 | 15.9 | 2359 | 1.03 | 1679 | 1.53 | 1225 | 1.11 |
@@ -179,7 +179,7 @@ Finally we consider the combination of a half precision eigensolver together wit
 
 | | | 0.001 | | 0.01 | | 0.1 | |
 | -- | ---- | --- | -- | -- | -- | -- | -- |
-| nConv | setup time | solver iteration | solve time | solver iteration | solve time | solver iteration | solve time |
+| n_conv | setup time | solver iteration | solve time | solver iteration | solve time | solver iteration | solve time |
 | 16 | 8.90 | 10509 | 6.11 | 9883 | 5.91 | 7595 | 4.66 |
 | 32 | 12.9 | 4163 | 2.52 | 2629 | 1.62 | 2416 | 1.54 |
 | 64 | 15.9 | 4936 | 2.97 | 2635 | 1.63 | 1425 | 0.937 |
