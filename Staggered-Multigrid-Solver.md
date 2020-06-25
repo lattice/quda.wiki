@@ -135,7 +135,7 @@ When running with deflation on the coarsest level, most of the command line argu
 --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 0.25 \
 --mg-coarse-solver 3 ca-gcr --mg-coarse-solver-ca-basis-size 3 16 --mg-coarse-solver-maxiter 3 16 \
 --mg-eig 3 true --mg-eig-type 3 trlm --mg-eig-use-dagger 3 false --mg-eig-use-normop 3 true \
---mg-nvec 3 ${COARSEST_NVEC} --mg-eig-n_ev 3 ${COARSEST_NEV} --mg-eig-n_kr 3 ${COARSEST_NKR} --mg-eig-tol 3 1e-4 \ 
+--mg-nvec 3 ${COARSEST_NVEC} --mg-eig-n-ev 3 ${COARSEST_NEV} --mg-eig-n-kr 3 ${COARSEST_NKR} --mg-eig-tol 3 1e-4 \ 
 --mg-eig-poly-deg 3 ${COARSEST_POLY_DEG} --mg-eig-amin 3 ${COARSEST_AMIN} --mg-eig-amax 3 ${COARSEST_AMAX} \
 --mg-eig-max-restarts 3 1000
 ```
@@ -150,7 +150,7 @@ From there, assuming severe ill-conditioning, I've found that a good heuristic f
 
 Once you've determined `COARSEST_NVEC`, setting `COARSEST_NEV` to `COARSEST_NVEC+2` and `COARSEST_NKR` to `1.5*COARSEST_NVEC` tends to work empirically.
 
-The last step is determining parameters for Chebyshev polynomial acceleration. Pending the merge of #933, a good way to determine `COARSEST_AMAX` is performing a non-accelerated Lanczos, looking for the largest singular value, then rescaling that by a factor of 1.1 to be safe. This constitutes replacing the bottom 3 lines of the command above with `--mg-nvec 3 64 --mg-eig-n_ev 3 66 --mg-eig-n_kr 3 198 --mg-eig-tol 3 1e-4 --mg-eig-use-poly-acc 3 false --mg-eig-max-restarts 3 1000 --mg-eig-spectrum 3 LR`. 
+The last step is determining parameters for Chebyshev polynomial acceleration. Pending the merge of #933, a good way to determine `COARSEST_AMAX` is performing a non-accelerated Lanczos, looking for the largest singular value, then rescaling that by a factor of 1.1 to be safe. This constitutes replacing the bottom 3 lines of the command above with `--mg-nvec 3 64 --mg-eig-n-ev 3 66 --mg-eig-n-kr 3 198 --mg-eig-tol 3 1e-4 --mg-eig-use-poly-acc 3 false --mg-eig-max-restarts 3 1000 --mg-eig-spectrum 3 LR`. 
 
 A good value for `COARSEST_AMIN` depends on the number of eigenvalues you intend to deflate. The eigensolver will not converge if the largest of the `COARSEST_NVEC` smallest singular values of the operator in question is larger than `COARSEST_AMIN`. In general, `COARSEST_AMIN=1e-1` is a good conservative estimate, though 1e-2 is a bit more ideal.
 

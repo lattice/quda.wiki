@@ -90,9 +90,9 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 --eig-poly-deg      # use polynomial acceleration of degree n
 --eig-amax          # sets the upper bound for the polynomial acceleration
 --eig-amin          # set the lower bound of the polynomial acceleration
---eig-n_ev           # number of eigenvectors to find
---eig-n_conv         # number of converged eigenvectors required
---eig-n_kr           # size of Krylov search space
+--eig-n-ev           # number of eigenvectors to find
+--eig-n-conv         # number of converged eigenvectors required
+--eig-n-kr           # size of Krylov search space
 --eig-tol           # tolerance of the eigensolver
 --df-tol-restart    # how often to re-deflate the residual
 ```
@@ -128,7 +128,7 @@ which tells us the number of solver restarts required and the number of polynomi
 As an example, we run with the following parameters
 ```bash
 PREC="--prec double --prec-sloppy half --prec-precondition single"
-EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-n_ev 16 --eig-n_conv 16 --eig-n_kr 32 --eig-tol 1e-6"
+EIG="--inv-deflate true --eig-amax 22 --eig-amin 1.0 --eig-poly-deg 50 --eig-n-ev 16 --eig-n-conv 16 --eig-n-kr 32 --eig-tol 1e-6"
 ```
 to obtain the lowest 16 eigenvectors of the operator, in single precision, and then use these to deflate the operator.  Here we have set the tolerance to 1e-6 which is more than sufficient to achieve a good deflation.  
 
