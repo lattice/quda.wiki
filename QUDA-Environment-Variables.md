@@ -3,6 +3,7 @@
 | `QUDA_RESOURCE_PATH` | Path where tune cache and profile files will be output |
 | `QUDA_PROFILE_OUTPUT_BASE` | Filename prefix for profile output.  Setting this will result in the files `$(QUDA_PROFILE_OUTPUT_BASE).tsv` and `$(QUDA_PROFILE_OUTPUT_BASE_async).tsv` and being written out (default is simply `profile.tsv` and `profile_async.tsv`) |
 | `QUDA_ENABLE_P2P` | `QUDA_ENABLE_P2P=0` # disable all p2p transfers<br>`QUDA_ENABLE_P2P=1` # enable only copy engines<br>`QUDA_ENABLE_P2P=2` # enable only remote writing<br>`QUDA_ENABLE_P2P=3` # enable both copy engines and remote writing<br> Default is enabling copy engines and remote writing (3) |
+| `QUDA_ENABLE_P2P_MAX_ACCESS_RANK` | Set limit on which GPUs are peer-to-peer connected (use to disable low-bandwidth connections), e.g., `QUDA_ENABLE_P2P_MAX_ACCESS_RANK=0` would limit to only highest bandwidth connections |
 | `QUDA_ENABLE_TUNING` | Enable / disable kernel autotuning.  Default is enabled, disable with `QUDA_ENABLE_TUNING=0` |
 | `QUDA_REORDER_LOCATION` | Set where data should be reordered when transferring CPU<->GPU (default is GPU) |
 | `QUDA_ENABLE_DEVICE_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_DEVICE_MEMORY_POOL=0`|
