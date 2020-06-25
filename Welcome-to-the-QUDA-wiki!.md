@@ -1,5 +1,3 @@
-# Welcome to the QUDA wiki!
-
 ## Building QUDA
 
 The following pages give information on QUDA's build system and dependencies
