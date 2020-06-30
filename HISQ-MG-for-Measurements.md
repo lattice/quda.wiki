@@ -220,7 +220,82 @@ A description of the three options:
 
 ## Format of Multigrid Parameters File
 
-(WIP)
+At the time of writing the MG parameters file exposes a minimal set of tunable parameters for a given MG solve. An example file which includes every possible parameter is described below. The parameters can be specified in any order. Blank lines and lines starting with `#` are ignored. If a parameter is unset a reasonable default is assigned internally.
+
+The following `mgparam.txt` file is tuned for a 16^4, beta = 6.5 quenched configuration, but is easily customizable. For more information on tuning HISQ MG refer to the page on the [[Staggered Multigrid Solver]].
+
+```
+mg_levels 4 # number of levels, not including deflation level.
+verify_results false # true; for debugging purposes only
+
+# misc
+mg_verbosity 0 true # false
+mg_verbosity 1 true # false
+mg_verbosity 2 true # false 
+mg_verbosity 3 true # false
+
+# setup
+
+# build level 2 from level 1
+nvec 1 64 # or 96, but 64 generally suffices
+geo_block_size 1 2 2 2 2 # cannot be changed: this is required for Kahler-Dirac preconditioning
+setup_inv 1 cgnr # empirical; bicgstab, cgne also supported
+setup_tol 1 1e-5 # empirical
+setup_maxiter 1 500 # empirical
+mg_vec_infile 1 l16_vectors # change as appropriate
+# mg_vec_outfile 1 l16_vectors # only specify one of the two
+# ^Specify neither mg_vec_infile nor mg_vec_outfile to avoid saving/loading files
+
+# build level 3 from level 2
+nvec 2 96 # empirical
+geo_block_size 2 2 2 2 2
+setup_inv 2 cgnr # again, empirical
+setup_tol 2 1e-5
+setup_maxiter 2 500
+mg_vec_infile 2 l16_vectors
+# mg_vec_outfile 2 l16_vectors
+
+# solvers
+
+# level 0 only needs smoother info
+smoother_type 0 ca-gcr
+nu_pre 0 0 # empirical, not worth changing
+nu_post 0 4 # empirical, may be worth testing 6 or 8
+
+# level 1, pseudo-fine 
+coarse_solver 1 gcr
+coarse_solver_tol 1 0.25 # empirical, may be worth testing 5e-2
+coarse_solver_maxiter 1 4 # empirical, may be worth testing 8
+smoother_type 1 ca-gcr
+nu_pre 1 0 # empirical, not worth changing
+nu_post 1 2 # empirical, generally not worth changing
+
+# level 2, intermediate
+coarse_solver 2 gcr
+coarse_solver_tol 2 0.25 # empirical, generally not worth changing
+coarse_solver_maxiter 2 4 # empirical, may be worth testing 8
+smoother_type 2 ca-gcr
+nu_pre 2 0 # empirical, not worth changing
+nu_post 2 2 # empirical, generally not worth changing
+
+# level 3, coarsest, doesn't need smoother info
+coarse_solver 3 ca-gcr
+coarse_solver_tol 3 0.25 # empirical, not worth changing
+coarse_solver_maxiter 3 16 # empirical, not worth changing
+
+# deflation
+nvec 3 0 # 32 # if set to zero, do not deflate
+mg_vec_infile 3 l16_vectors
+# mg_vec_outfile 3 l16_vectors
+deflate_n_ev 34 # generally nvec+2
+deflate_n_kr 64 # 2*nvec for smaller nvec, 1.5*nvec otherwise
+deflate_max_restarts 50 # generally overkill
+deflate_tol 1e-3 # should suffice, coarsest operator is in half precision
+deflate_use_poly_acc true # polynomial acceleration is good
+deflate_a_min 1e-2 # empirical but generally robust
+deflate_poly_deg 20 # vary depending on matrix conditioning.
+# ^200 good for 96^3, 500 good for 144^3
+```
 
 ## Notes on Running
 
