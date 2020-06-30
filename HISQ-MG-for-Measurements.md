@@ -3,7 +3,7 @@
 At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
 * QUDA: `feature/milc-interface-hisq-mg`
-* MILC: Repository [https://github.com/milc-qcd/milc_qcd/](https://github.com/milc-qcd/milc_qcd/), branch `feature/staggMG`
+* MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
 
@@ -22,7 +22,7 @@ cd $QUDA_SRC
 git checkout feature/milc-interface-hisq-mg # To be changed when the PR is merged into develop
 cd $QUDA_BUILD
 cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
-  $USQCD_FLAGS -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_TEX=OFF $QUDA_SRC
+  $USQCD_FLAGS -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON $QUDA_SRC
 nice make -j
 popd
 ```
@@ -224,6 +224,4 @@ A description of the three options:
 
 ## Notes on Running
 
-With the above changes, `ks_spectrum_hisq` can be run as normal. Please note that because QUDA was build as a shared library, the environment variable `LD_LIBRARY_PATH` needs to be appropriately updated to point to `libquda.so`. This can be accomplished by:
-
-`export LD_LIBRARY_PATH=${QUDA_BUILD}/lib:$LD_LIBRARY_PATH`
+With the above changes, `ks_spectrum_hisq` can be run as normal. 
