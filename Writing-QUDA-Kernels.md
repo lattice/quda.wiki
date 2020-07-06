@@ -9,16 +9,16 @@ This documentation will be split into two relatively separate parts,
 
 Users new to QUDA and/or users new to GPU computing are advised to read Part 1 before tackling Part 2 so that they can familiarise themselves with the vernacular and common structures used in QUDA. Experienced programmers may find reading Part 1 useful, but may also find that they can write a QUDA kernel immediately after reading Part 2.
 
-# Writing QUDA Kernels Part1: 
-There are three types of QUDA kernel one can write:
+# Writing QUDA Kernels Part 1: 
+Broadly speaking, there are three types of QUDA kernel one can write:
 
 1. Pure fermion
 2. Pure gauge
 3. Both fermion and gauge
 
-For example, the contraction kernel routines are pure fermion. One need only load fermion fields and an array to store the results of a contraction. These are the simplest types of QUDA kernel there are as they do not involve any form of communication: all the data one needs for a contraction is already on the MPI node.
+For example, the contraction kernel routines are pure fermion.  Here, one need only load fermion fields and an array to store the results of a contraction. These are the simplest types of QUDA kernel there are as they do not involve any form of communication: all the data one needs for a contraction is already on the MPI node.
 
-As a second example, consider the stout smearing kernel. This is a pure gauge routine, and loading gauge fields to QUDA kernels is a touch more involved. Furthermore, gauge fields routines generally involve using 'staples' made up of gauge field links that reside on adjacent lattice points. This naturally involves communication for lattice spaces at the MPI boundary, which QUDA handles using ghost zones.
+As a second example, consider the stout-smearing kernel. This is a pure-gauge routine, and loading gauge fields to QUDA kernels is a touch more involved. Furthermore, gauge fields routines generally involve using 'staples' made up of gauge field links that reside between adjacent lattice points. This naturally involves communication for lattice spaces at the MPI boundary, which QUDA handles using extended fields (as opposed to explicit ghost zone).
 
 Thirdly, we will look at the Wilson dslash kernel. This is a kernel that uses both fermion and gauge fields (though the gauge fields will remain unchanged during the execution of the Wilson kernel.) We will see how QUDA uses ghost zones to overlap communications and computations of the fermion field. 
 
