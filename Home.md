@@ -98,6 +98,24 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 * [[QUDA Data Structures And Types]]
 * [[Best Practices]]
 
+## QUDA Development
+### Contributing to QUDA
+* [[Updating the QUDA Interface]]
+* [[Adding new QUDA features]]
+* [[Writing QUDA Kernels]]
+* [[Checking that new QUDA features preserve Dslash behavior]]
+* [[Adding new Nc to Multigrid]]
+* [[Coding Conventions and Style]]
+
+### Resources
+
+* [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
+* [[QUDA Release Procedure]]
+* [[QUDA Release Testing]]
+* [[QUDA Debugging]]
+* [[Timing QUDA build]]
+* [[External QUDA mods]]
+
 ## Case Studies: Pedagogical Instructions On Using Some of QUDA's Key Features
 
 Below we have included some important case studies, designed to be guides on how to get the most out of QUDA solvers for different use cases in modern LQCD.
@@ -119,25 +137,6 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 
 * [[Clover]]
 * [[HISQ Stencil]]
-
-## QUDA Development
-
-### Hacking QUDA
-* [[Updating the QUDA Interface]]
-* [[Adding new QUDA features]]
-* [[Writing QUDA Kernels]]
-* [[Checking that new QUDA features preserve Dslash behavior]]
-* [[Adding new Nc to Multigrid]]
-* [[Coding Conventions and Style]]
-
-### Resources
-
-* [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
-* [[QUDA Release Procedure]]
-* [[QUDA Release Testing]]
-* [[QUDA Debugging]]
-* [[Timing QUDA build]]
-* [[External QUDA mods]]
 
 ### QUDA calls
 
