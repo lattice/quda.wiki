@@ -7,7 +7,7 @@ This documentation will be split into two relatively separate parts,
 1. Part 1: A colloquial, somewhat informal, example driven explanation of how to write or modify a QUDA kernel
 2. Part 2: A more formal, abstract, and general explanation of how QUDA kernels are written.
 
-Users new to QUDA and/or users new to GPU computing are advised to read Part 1 before tackling Part 2 so that they can familiarise themselves with the vernacular and common structures used in QUDA. Experienced programmers may find reading Part 1 useful, but may that they can write a QUDA kernel immediately after reading Part 2.
+Users new to QUDA and/or users new to GPU computing are advised to read Part 1 before tackling Part 2 so that they can familiarise themselves with the vernacular and common structures used in QUDA. Experienced programmers may find reading Part 1 useful, but may also find that they can write a QUDA kernel immediately after reading Part 2.
 
 # Writing QUDA Kernels Part1: 
 There are three types of QUDA kernel one can write:
