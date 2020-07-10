@@ -82,6 +82,8 @@ make -j 1 ks_spectrum_hisq
 popd
 ```
 
+As a note, no changes are needed for a build of MILC RHMC because it does not support MG acceleration (yet).
+
 ## Modifying a MILC Measurement Input File for MG
 
 As a baseline, we'll consider a compile _without_ `-DMULTIGRID` defined during the build.
