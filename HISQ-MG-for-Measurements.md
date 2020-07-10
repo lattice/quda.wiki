@@ -2,7 +2,7 @@
 
 At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
-* QUDA: `feature/milc-interface-hisq-mg`
+* QUDA: `develop`
 * MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
@@ -17,9 +17,13 @@ QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
 USQCD_FLAGS="-DQUDA_DOWNLOAD_USQCD=ON"
 
 pushd .
-git clone https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
-cd $QUDA_SRC
-git checkout feature/milc-interface-hisq-mg # To be changed when the PR is merged into develop
+if [ ! -d $QUDA_SRC ]
+then
+  git clone --branch develop https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
+else
+  cd $QUDA_SRC; git pull; cd ..
+fi
+if [ ! -d $QUDA_BUILD ]; then mkdir $QUDA_BUILD; fi
 cd $QUDA_BUILD
 cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
   $USQCD_FLAGS -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON $QUDA_SRC
@@ -31,10 +35,9 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 * `-DQUDA_MULTIGRID=ON` is what triggers building MG support. This increases the compile time.
 * This build assumes you do _not_ have a local build of QMP and QIO. If you do have an existing compile, modify `$USQCD_FLAGS` to `-DQUDA_QIOHOME=$PATH_TO_QIO_INSTALL -DQUDA_LIMEHOME=$PATH_TO_QIO_INSTALL -DQUDA_QMPHOME=$PATH_TO_QMP_INSTALL`, where `$PATH_TO_QIO_INSTALL` and `$PATH_TO_QMP_INSTALL` are set appropriately.
+* To build a version of QUDA that can be used for both MG measurements and RHMC, add the flags `-DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON`.
 
 ## Building MILC with HISQ MG
-
-_This section needs to be refined: it currently uses a "just works" `sed` hack to modify the MILC `Makefile`, which is bad._
 
 At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in.
 
