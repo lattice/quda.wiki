@@ -12,6 +12,7 @@
 | `QUDA_ENABLE_MANAGED_PREFETCH` | Enable / disable explicit managed memory prefetching calls (default is disabled, enable with `QUDA_ENABLE_MANAGED_PREFETCH=1`). Does nothing if `QUDA_ENABLE_MANAGED_MEMORY` isn't enabled. |
 | `QUDA_ENABLE_NUMA` | Enabled NUMA placement.  Default is enabled, if NUMA has been enabled in cmake, disabled with `QUDA_ENABLE_NUMA=0`|
 | `QUDA_MILC_HISQ_RECONSTRUCT` | Set the reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
+| `QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY` | Set the sloppy reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
 | `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA.  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`
 | `QUDA_TEST_GRID_SIZE` | Set the process geometry for the unit tests.  Overrides the `--gridsize` parameter if set.
 | `QUDA_ENABLE_MPS` | Enable support for MPS in QUDA. Generally not recommended except for testing purposes. Default is disabled, enable with `QUDA_ENABLE_MPS=1`
