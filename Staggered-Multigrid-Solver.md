@@ -62,7 +62,7 @@ This setup takes advantage of recursive preconditioning on each level. In contra
 
 _On a 16 GB GPU_, with managed memory and prefetching enabled (`export QUDA_ENABLE_MANAGED_MEMORY=1; export QUDA_ENABLED_MANAGED_PREFETCH=1`) export a good goal is target a local volume of O(32x32x32x32), with a rough upper bound of 36^2x32^3. With managed memory support off, a local volume of 24x24x24xx24 or 32x32x24x16 is about as large as you can go. With prefetching support there's generally no need to use this small of a volume.
 
-Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 8 for HISQ MG or 4 for naive staggered.
+Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 6 for HISQ MG or 4 for naive staggered. In addition, the local dimensions on all coarse levels need to be even.
 
 ### `${TOL}`, `${GAUGE_PATH}`, `${MASS}`, `${TADPOLE_COEFF}`
 
