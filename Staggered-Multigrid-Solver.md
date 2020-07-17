@@ -9,30 +9,22 @@ This compile command assumes a machine with Volta GPUs---if you're running on a 
 This command assumes the source directory lives in the environment variable `${QUDA_SRC_DIRECTORY}`. 
 
 ```
-cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
--DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_CLOVER_HASENBUSCH=OFF \
--DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
--DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
--DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON -DQUDA_DOWNLOAD_USQCD=ON \
--DQUDA_MULTIGRID=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
-cmake .
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
+  -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
+  -DQUDA_DOWNLOAD_USQCD=ON -DQUDA_QIO=ON -DQUDA_QMP=ON \
+  -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON ${QUDA_SRC_DIRECTORY}
 ```
-
-Please note the second `cmake .` is intentional. CMake will often need to run twice if certain variables are changed, e.g. the CXX or CC compiler. The second convocation ensures that the desired variables are passed after such an occurrence.
 
 ## Compiling with an explicit USQCD install
 
 This command assumes the QMP and QIO install directories are stored in the environment variables `QMP_INSTALL` and `QIO_INSTALL`, respectively.
 
 ```
-cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_BUILD_SHAREDLIB=OFF \
--DQUDA_DIRAC_WILSON=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_CLOVER_HASENBUSCH=OFF \
--DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
--DQUDA_DIRAC_NDEG_TWISTED_MASS=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF \
--DQUDA_GPU_ARCH=sm_70 -DQUDA_QIO=ON -DQUDA_QMP=ON \
--DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
--DQUDA_MULTIGRID=ON -DQUDA_MAX_MULTI_BLAS_N=8 ${QUDA_SRC_DIRECTORY}
-cmake .
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
+  -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
+  -DQUDA_QIO=ON -DQUDA_QMP=ON \
+  -DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
+  -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON ${QUDA_SRC_DIRECTORY}
 ```
 
 # Running w/out deflation on the coarsest level
@@ -68,9 +60,9 @@ This setup takes advantage of recursive preconditioning on each level. In contra
 
 ### `${LOCAL_DIM}` and `${GRIDSIZE}`
 
-_On a 16 GB GPU_, a good goal is to have a local volume of around 24x24x24x24 or 32x32x24x16 (up to permutations). With managed memory support (i.e., `export QUDA_MANAGED_MEMORY="ON"`), we should be able to push this larger, but that's a work in progress.
+_On a 16 GB GPU_, with managed memory and prefetching enabled (`export QUDA_ENABLE_MANAGED_MEMORY=1; export QUDA_ENABLED_MANAGED_PREFETCH=1`) export a good goal is target a local volume of O(32x32x32x32), with a rough upper bound of 36^2x32^3. With managed memory support off, a local volume of 24x24x24xx24 or 32x32x24x16 is about as large as you can go. With prefetching support there's generally no need to use this small of a volume.
 
-Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 4. Further, when using ASQTAD/HISQ (anything with a long link), the local dimension must be divisible by 8. (QUDA has the requirement that the local dimension for HISQ must be at least 6.)
+Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 8 for HISQ MG or 4 for naive staggered.
 
 ### `${TOL}`, `${GAUGE_PATH}`, `${MASS}`, `${TADPOLE_COEFF}`
 
@@ -88,6 +80,9 @@ Fine local volume `16x32x32x24` -> pseudo-fine volume `8x16x16x12`: `FIRST_AGGRE
 
 Fine local volume `48 48 12 12` -> pseudo-fine volume `24x24x6x6`: `FIRST_AGGREGATE="2 4 3 3"`, `SECOND_AGGREGATE="6 3 1 1"`
 
+Fine local volume `24x48x24x36` -> pseudo-fine volume `12x24x12x18`: `FIRST_AGGREGATE="3 4 3 3"`, `SECOND_AGGREGATE="2 3 2 3"`
+
+Fine local volume `32x32x32x32` -> pseudo-fine volume `16x16x16x16`: `FIRST_AGGREGATE="4 4 4 4"` or `"4 4 4 2"`, `SECOND_AGGREGATE="2 2 2 2"`
 
 Some intuition to work with when setting your own:
 
@@ -107,7 +102,7 @@ CGTOL=$(echo "$MASS $TOL" | awk ' { print $1*$2; } ')
 --prec double --recon 18 --prec-sloppy half --recon-sloppy 13
 ```
 
-Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particularly ill-conditioned operators it seems to not making much of a time-to-solution difference...
+Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particularly ill-conditioned operators it seems to not making much of a time-to-solution.
 
 # Running with deflation on the coarsest level
 
