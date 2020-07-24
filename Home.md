@@ -106,6 +106,7 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 * [[Checking that new QUDA features preserve Dslash behavior]]
 * [[Adding new Nc to Multigrid]]
 * [[Coding Conventions and Style]]
+* [[Validating Large Multigrid Changes]]
 
 ### Resources
 
