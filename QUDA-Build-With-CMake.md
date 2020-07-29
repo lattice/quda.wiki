@@ -65,7 +65,7 @@ First and foremost, only enable the Dirac operators that you intend to use.  By 
 * `QUDA_DIRAC_TWISTED_MASS` - Twisted-mass Dirac operators
 * `QUDA_DIRAC_NDEG_TWISTED_MASS` - Non-degenerate twisted-mass operators
 * `QUDA_DIRAC_TWISTED_CLOVER` - Twisted-clover Dirac operators (implies `QUDA_DIRAC_CLOVER`)
-* `QUDA_DIRAC_CLOVER_HASENBUSH`** - Specialized operator for Hasenbusch preconditioning (implies `QUDA_DIRAC_CLOVER` and `QUDA_DIRAC_TWISTED_CLOVER`)
+* `QUDA_DIRAC_CLOVER_HASENBUSCH`** - Specialized operator for Hasenbusch preconditioning (implies `QUDA_DIRAC_CLOVER` and `QUDA_DIRAC_TWISTED_CLOVER`)
 * `QUDA_DIRAC_STAGGERED` - Naive staggered and improved (HISQ) staggered operators
 * `QUDA_DIRAC_DOMAIN_WALL` - Shamir Domain-wall (4-d and 5-d preconditioned) and Möbius operators 
 
