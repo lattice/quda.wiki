@@ -78,4 +78,24 @@ The following are advanced options that can be specified directly to `cmake` wit
 
 ** - signifies this option is post QUDA 1.0
 
-Finally to minimize linking overheads, both the actual link time, and final binary sizes, we recommend to build QUDA as a shared library (`QUDA_BUILD_SHAREDLIB=ON`).  If you do so, you must ensure that the path to the built QUDA library `libquda.so` is included in your `LD_LIBRARY_PATH`. 
+Finally to minimize linking overheads, both the actual link time, and final binary sizes, we recommend to build QUDA as a shared library (`QUDA_BUILD_SHAREDLIB=ON`).  If you do so, you must ensure that the path to the built QUDA library `libquda.so` is included in your `LD_LIBRARY_PATH` or use [rpath](https://en.wikipedia.org/wiki/Rpath).
+
+## Building QUDA with clang as CUDA compiler
+
+**While QUDA can be build using clang as compiler this is still considered early and might not work for all possible options and the performance may not perform as expected!**
+
+The development version of QUDA now supports building QUDA with [clang as CUDA compiler](https://www.llvm.org/docs/CompileCudaWithLLVM.html). This requires
+
+* CMake >= 3.18
+* Clang >= 10 and a compatible CUDA toolkit (see https://www.llvm.org/docs/CompileCudaWithLLVM.html for details)
+
+To enable the use of clang as CUDA compiler execute the initial cmake call with the options
+```
+-DCMAKE_CUDA_COMPILER=clang++ -DCMAKE_CXX_COMPILER=clang++
+```
+You might need to specify the full path to `clang++` and append a version number. If you need to specify a specific CUDA toolkit or have it installed in an uncommon location you can do that with
+```
+-DCUDAToolkit_ROOT=/some/path
+```
+Note: The CUDA Toolkit detection is done by [FindCUDAToolkit](https://cmake.org/cmake/help/latest/module/FindCUDAToolkit.html) and its documentation has more details on determining the CUDA Toolkit.
+```
