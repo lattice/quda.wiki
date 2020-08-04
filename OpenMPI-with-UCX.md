@@ -27,18 +27,18 @@ At present using UCX with QUDA has a conflict since QUDA will open memory handle
 ```
 git clone https://github.com/lattice/quda.git
 cd quda
-git checkout feature/dwf-rewrite
 mkdir ../build
 cd ../build
-cmake ../quda -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_STAGGERED=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF -DQUDA_MPI=ON -DQUDA_BUILD_SHAREDLIB=ON 
-make -j # wait a long time to build
+QUDA_DIRAC_DEFAULT_OFF=1 cmake ../quda -DQUDA_DIRAC_WILSON=ON -DQUDA_MPI=ON -DQUDA_PRECISION=4 -DQUDA_RECONSTRUCT=4 -DQUDA_FAST_COMPILE_REDUCE=1 -DQUDA_INTERFACE_MILC=OFF
+make -j # wait a few minutes to build
 ```
+If OpenMPI is not installed and visible in `PATH`, then prefix the above `cmake` invocation with `CXX={PATH_TO_MPICC}/mpicxx CC={PATH_TO_MPICC}/mpicc` to ensure the correct MPI library is picked up.
 
 The main test to use for testing CUDA-aware MPI with QUDA is `dslash_ctest`.  This can be run with something like
 ```
 mpirun -np 3 tests/dslash_ctest --dim 4 6 8 10 --gridsize 1 1 1 3
 ```
-This will run on 3 GPUs, assigning a local volume of 4x6x8x10 per GPU, on a process grid of size 1x1x1x3.  The multiple of the process grid must match the number of processes passes to mpirun.  It will cycle through many different communication patterns, for three different precisions.  For this problem size, it should take a minute or two to run.  All tests should `PASS` and if anything shows `FAIL` that's bad.
+This will run on 3 GPUs, assigning a local volume of 4x6x8x10 per GPU, on a process grid of size 1x1x1x3.  The multiple of the process grid must match the number of processes passes to mpirun.  It will cycle through many different communication patterns and should take a minute or two to run.  All tests should `PASS` and if anything shows `FAIL` that's bad.
 
 ### What works and what doesn't
 
