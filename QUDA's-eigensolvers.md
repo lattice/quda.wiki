@@ -1,6 +1,8 @@
+QUDA currently offers two types of eigensolver: A Thick Restarted Lanczos Method (TRLM) for hermitian operators, and an Implicitly Restarted Arnoldi (IRAM) for non-hermitian ones. We make good use of the TRLM throughout the library for solvers that require deflation. Eigen decomposition of normal operators (M^{dag}M of MM^{dag}) can be used in CG type solvers, and we take advantage of the fact that an eigenvector of M^{dag}M(MM^{dag}) is a right(left) singular vector of M when we need to deflate a GCR type solve.
+
 # Thick Restarted Lanczos Eigensolver  #
 
-QUDA's Lanczos implementation is located in `lib/eigensolver_quda.cpp` and an example of how to call it from the host is given in `tests/eigensolver_test.cpp`. We display here an exhaustive list of command line variables one can pass to the test executable `eigensolver_test`. 
+QUDA's Lanczos implementation is located in `lib/eig_trlm.cpp` and an example of how to call it from the host is given in `tests/eigensolver_test.cpp`. We display here an exhaustive list of command line variables one can pass to the test executable `eigensolver_test`. 
 
 ```
 [Option Group: Eigensolver]
@@ -197,16 +199,6 @@ An example command is given:
 
 Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
 
-## ARPACK interafce ##
-
-In order to use the ARPACK library to solve eigen problems in QUDA, follow the instructions given [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#arpack). The ARPACK routines work in exactly the same way as the QUDA eigensolver routines, and as such accepts the same command line flags and QUDA parameters in the `QudaEigParam` structure. The only extra parameter of note is:
-
-```
---eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
-```
-
-If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge...
-
 ## Memory Saving Ritz Rotations ##
 
 The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, thus suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, set the following to maximum desired number of extra vectors
@@ -292,6 +284,21 @@ for BLOCK in 1 2 3 4 6 8 12 16 24 ; do
     wait
 done
 ```
-## Future Work ##
 
-We are working on a full Arnoldi implementation for non-symmetric matrices.
+# Implicitly Restarted Arnoldi Eigensolver #
+
+We have a partial implementation of ARPACK's IRAM. It will compute the (Largest/Smallest - Real/Imaginary/Modulus) spectrum of any operator, but at the moment it can not accommodate the shift and invert, nor can it handle generalised eigenvalue problems. We do not allow the use of Chebyshev acceleration with IRAM (even is the operator is hermitian) nor do we allow for the computation of imaginary spectra for hermitian operators. Aside from these restrictions, the IRAM works in very much the same way as the TRLM. Here are some example commands and output:
+
+
+
+## ARPACK interafce ##
+
+In order to use the ARPACK library to solve eigen problems in QUDA, follow the instructions given [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#arpack). The ARPACK routines work in exactly the same way as the QUDA eigensolver routines, and as such accepts the same command line flags and QUDA parameters in the `QudaEigParam` structure. The only extra parameter of note is:
+
+```
+--eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
+```
+
+If you want to see how QUDA's eigensolver compares to ARPACK, set `--eig-arpack-check true`. However, be warned... ARPACK will take some time to converge...
+
+
