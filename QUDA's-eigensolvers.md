@@ -199,19 +199,6 @@ An example command is given:
 
 Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
 
-## Memory Saving Ritz Rotations ##
-
-The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, thus suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, set the following to maximum desired number of extra vectors
-```
---eig-batched-rotate <int>
-```
-for command line, or
-```
-eig_param.batched_rotate = <int>
-```
-in the `QudaEigParam` structure. In preliminary testing, very little performance loss is seen when using 20 or so extra vectors. Tuning runs will take up more time for larger values of the batch size because there is usually a remainder batch to perform which can take on arbitrary values from 1 to the batch size. Each new instance will trigger a tune.
-
-As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is greater than the extra space needed for that restart.
 
 ## Block Thick Restarted Eigensolver ##
 
@@ -289,6 +276,20 @@ done
 
 We have a partial implementation of ARPACK's IRAM. It will compute the (Largest/Smallest - Real/Imaginary/Modulus) spectrum of any operator, but at the moment it can not accommodate the shift and invert, nor can it handle generalised eigenvalue problems. We do not allow the use of Chebyshev acceleration with IRAM (even is the operator is hermitian) nor do we allow for the computation of imaginary spectra for hermitian operators. Aside from these restrictions, the IRAM works in very much the same way as the TRLM. Here are some example commands and output:
 
+
+## Memory Saving Ritz Rotations ##
+
+The Thick Restarted Eigensolver will allocate extra device memory during the Krylov compression step. This can become a severe burden when dealing with large lattice sizes, forcing HPC users to employ much larger partitions, thus suffering performance loss due to strong scaling violations. To combat this, we have implemented a rotation routine that will allocate as few as one extra vector throughout the entire solve. To use this feature, set the following to maximum desired number of extra vectors
+```
+--eig-batched-rotate <int>
+```
+for command line, or
+```
+eig_param.batched_rotate = <int>
+```
+in the `QudaEigParam` structure. In preliminary testing, very little performance loss is seen when using 20 or so extra vectors. Tuning runs will take up more time for larger values of the batch size because there is usually a remainder batch to perform which can take on arbitrary values from 1 to the batch size. Each new instance will trigger a tune.
+
+As a final caveat, the rotation routines will default to the regular rotation scheme during some particular restart if the batch size is greater than the extra space needed for that restart.
 
 
 ## ARPACK interafce ##
