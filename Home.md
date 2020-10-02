@@ -55,11 +55,11 @@ QUDA has several features one can take advantage of to accelerate operator inver
     3. [Running with deflation on the coarsest level](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver#running-with-deflation-on-the-coarsest-level)
     4. [Running with CG](https://github.com/lattice/quda/wiki/Staggered-Multigrid-Solver#running-with-cg)    
 * [[Thick Restarted Eigensolver]]
-    1. [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration)
-    2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#staggered-eigensolver)
-    3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#initial-guess-deflation)
-    4. [ARPACK Interface](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#arpack-interafce)
-    5. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#memory-saving-ritz-rotations)
+    1. [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#polynomial-acceleration)
+    2. [Staggered Eigensolver](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#staggered-eigensolver)
+    3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
+    4. [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
+    5. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
 
 * [MSPCG/additive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
 
