@@ -12,22 +12,29 @@ QUDA's Lanczos implementation is located in `lib/eig_trlm.cpp` and an example of
     --eig-amin FLOAT:POSITIVE   The minimum in the polynomial acceleration
     --eig-ARPACK-logfile TEXT   The filename storing the log from arpack
     --eig-arpack-check BOOL     Cross check the device data against ARPACK (requires ARPACK, default false)
-    --eig-check-interval INT    Perform a convergence check every nth restart/iteration in the IRAM,IRLM/lanczos,arnoldi eigensolver
+    --eig-use-eigen-qr BOOL     Use Eigen to eigensolve the upper Hessenberg in IRAM, else use QUDA's QR code. (default true)
     --eig-compute-svd BOOL      Solve the MdagM problem, use to compute SVD of M (default false)
     --eig-max-restarts INT      Perform n iterations of the restart in the eigensolver
-    --eig-n-conv INT             The number of converged eigenvalues requested
-    --eig-n-ev INT               The size of eigenvector search space in the eigensolver
-    --eig-n-kr INT               The size of the Krylov subspace to use in the eigensolver
+    --eig-block-size INT        The block size to use in the block variant eigensolver
+    --eig-n-ev-deflate INT      The number of converged eigenpairs that will be used in the deflation routines (default eig_n_conv)
+    --eig-n-conv INT            The number of converged eigenvalues requested (default eig_n_ev)
+    --eig-n-ev INT              The size of eigenvector search space in the eigensolver
+    --eig-n-kr INT              The size of the Krylov subspace to use in the eigensolver
     --eig-batched-rotate INT    The maximum number of extra eigenvectors the solver may allocate to perform a Ritz rotation.
     --eig-poly-deg INT          TODO
     --eig-require-convergence BOOL
                                 If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
     --eig-save-vec TEXT         Save eigenvectors to <file> (requires QIO)
     --eig-load-vec TEXT:FILE    Load eigenvectors to <file> (requires QIO)
+    --eig-save-prec ENUM:value in {double,single,half,quarter}
+                                If saving eigenvectors, use this precision to save. No-op if eig-save-prec is greater than or equal to precision of eigensolver (default = double)
+    --eig-io-parity-inflate BOOL
+                                Whether to inflate single-parity eigenvectors onto dual parity full fields for file I/O (default = false)
     --eig-spectrum ENUM:value in {SR,LR,SM,LM,SI,LI}
                                 The spectrum part to be calulated. S=smallest L=largest R=real M=modulus I=imaginary
-    --eig-tol FLOAT             The tolerance to use in the eigensolver
-    --eig-type ENUM:value in {trlm,irlm,iram}
+    --eig-tol FLOAT             The tolerance to use in the eigensolver (default 1e-6)
+    --eig-qr-tol FLOAT          The tolerance to use in the qr (default 1e-11)
+    --eig-type ENUM:value in {trlm,blktrlm,iram,blkiram}
                                 The type of eigensolver to use (default trlm)
     --eig-use-dagger BOOL       Solve the Mdag  problem instead of M (MMdag if eig-use-normop == true) (default false)
     --eig-use-normop BOOL       Solve the MdagM problem instead of M (MMdag if eig-use-dagger == true) (default false)
