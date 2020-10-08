@@ -59,9 +59,10 @@ QUDA has several features one can take advantage of to accelerate operator inver
         + [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#polynomial-acceleration)
         + [Staggered Eigensolver](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#staggered-eigensolver)
     2. [Implictly Restarted Arnoldi Eigensolver](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#implicitly-restarted-arnoldi-eigensolver)
-    3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
-    4. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
-    5. [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
+    3. [Eigensolver Features](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#eigensolver-features)
+        + [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
+        + [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
+        + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
 
 
 * [MSPCG/additive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
