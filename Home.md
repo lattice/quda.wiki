@@ -58,7 +58,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
     1. [Thick Restarted Lanczos Eigensolver](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#thick-restarted-lanczos-eigensolver)
         + [Chebyshev Acceleration](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#polynomial-acceleration)
         + [Staggered Eigensolver](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#staggered-eigensolver)
-    2. [Implictly Restarted Arnoldi Eigensolver]()
+    2. [Implictly Restarted Arnoldi Eigensolver](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#implicitly-restarted-arnoldi-eigensolver)
     3. [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
     4. [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
     5. [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
