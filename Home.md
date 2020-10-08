@@ -14,7 +14,8 @@ The following pages give information on QUDA's build system and dependencies
     5. [Building QUDA with clang-cuda](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#building-quda-with-clang-as-cuda-compiler)
 * [[QUDA (Optional) Dependencies]]
     1. [ARPACK](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#arpack)
-    2. [QIO and QMP](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp)
+    2. [OpenBLAS](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#openblas)
+    3. [QIO and QMP](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp)
 * [[QUDA Environment Variables]]
 
 ## Multi-GPU QUDA
