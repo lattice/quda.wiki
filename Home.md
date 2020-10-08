@@ -60,7 +60,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
         + [Staggered Eigensolver](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#staggered-eigensolver)
     2. [Implictly Restarted Arnoldi Eigensolver](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#implicitly-restarted-arnoldi-eigensolver)
     3. [Eigensolver Features](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#eigensolver-features)
-        + [Observing Coarse Grid Spectra](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#observing-complex-coarse-grid-spectra_
+        + [Observing Coarse Grid Spectra](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#observing-complex-coarse-grid-spectra)
         + [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
         + [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
         + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
