@@ -187,19 +187,6 @@ Fourth line (the meat and potatoes of deflation, more details above):
 * `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-n-conv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
 * `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can modify these flags to exactly compute the largest eigenvalue as a first step.
 
-## Initial Guess Deflation
-
-One can use the eigensolver to deflate the initial guess when using a `CG`, `PCG`, or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed. One can also control the number of eigenvectors used in the deflation routines via the parameter `--eig-n-ev-deflate/--mg-eig-n-ev-deflate/eig_param.n_ev_deflate`. This is useful when performing studies to decide how many eigenvectors are optimal for your workflow. One would compute a large number of eigenpairs, save them to disk, then use a variety of values of `n_ev_deflate` in subsequent tests.
-
-An example command is given:
-
-```
-./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-n-ev 32 --eig-n-conv 28 --eig-n-kr 96 --eig-n-ev-deflate 24 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
-```
-
-Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
-
-
 ## Block Thick Restarted Eigensolver ##
 
 We have implemented a block variant of the TRLM, as first described in this paper [this paper](https://arxiv.org/pdf/1902.02064.pdf). Some important modifications to the algorithm described in the paper have been made:
@@ -274,7 +261,45 @@ done
 
 # Implicitly Restarted Arnoldi Eigensolver #
 
-We have a partial implementation of ARPACK's IRAM. It will compute the (Largest/Smallest - Real/Imaginary/Modulus) spectrum of any operator, but at the moment it can not accommodate the shift and invert, nor can it handle generalised eigenvalue problems. We do not allow the use of Chebyshev acceleration with IRAM (even is the operator is hermitian) nor do we allow for the computation of imaginary spectra for hermitian operators. Aside from these restrictions, the IRAM works in very much the same way as the TRLM. Here are some example commands and output:
+We have a partial implementation of ARPACK's IRAM. It will compute the (Largest/Smallest - Real/Imaginary/Modulus) spectrum of any operator, but at the moment it can not accommodate the shift and invert, nor can it handle generalised eigenvalue problems. We do not allow the use of Chebyshev acceleration with IRAM (even is the operator is hermitian) nor do we allow for the computation of imaginary spectra for hermitian operators as they are numerically equivalent to zero. Aside from these restrictions, the IRAM works in very much the same way as the TRLM in that all the other options one would pass to TRLM will work for IRAM. There are some notable additional options in the IRAM solver:
+```
+--eig-use-eigen-qr <bool>
+--eig-qr-tol <double>
+```
+for command line, or
+```
+eig_param.use_eigen_qr = <bool>
+eig_param.qr_tol = <double>
+```
+in the `QudaEigParam` structure. These control how IRAM will solve the upper Hessenberg matrix between restarts. When using `use_eigen_qr = true` QUDA will use Eigen routines. These can be optionally accelerated by linking QUDA against OpenBLAS's LAPACKE library at compile time and setting the `OMP_NUM_THREADS` environment variable to a sensible number for your system. When `use_eigen_qr = false` it will use some hand written eigensolver routines, which can also be accelerated by setting `QUDA_OPENMP` to `YES` at compile time. When using the hand written routines, it is advisable to use a `qr_tol` value that it at least one order of magnitude smaller than the `eig_tol` value.
+
+We find that by using our hand written QR with OpenMP we see around a factor of `2x-3x` speed up over Eigen. This is due to our ability to control the QR tolerance, a feature that is not available in Eigen's QR (from upper Hessenberg). Discussion on the matter can be found [here](https://github.com/lattice/quda/issues/1063#issuecomment-703993022)
+
+# Eigensolver Features #
+
+## Initial Guess Deflation
+
+One can use the eigensolver to deflate the initial guess when using a `CG`, `PCG`, or `GCR` type solve. The eigensolver's precision is set with the flag `--prec-precondition`. The eigensolver will compute the desired dumber of eigenvectors of the `MdagM` operator (or staggered Schur preconditioned operator SSPO) and store them in memory. For CG and types solves or the SSPO, the deflation is done using the eigenvalues and eigenvectors. If a `GCR` type solver is called, the SVD of `M` is computed and stored, and an SVD type deflation is performed. One can also control the number of eigenvectors used in the deflation routines via the parameter `--eig-n-ev-deflate/--mg-eig-n-ev-deflate/eig_param.n_ev_deflate`. This is useful when performing studies to decide how many eigenvectors are optimal for your workflow. One would compute a large number of eigenpairs, save them to disk, then use a variety of values of `n_ev_deflate` in subsequent tests.
+
+An example command is given:
+
+```
+./invert_test --sdim 8 --tdim 8 --prec double --prec-precondition single --prec-sloppy half --niter 10000 --eig-amax 50 --eig-amin 2.2 --eig-poly-deg 20 --eig-n-ev 32 --eig-n-conv 28 --eig-n-kr 96 --eig-n-ev-deflate 24 --eig-tol 1e-7 --tol 1e-6 --inv-deflate true --verbosity verbose
+```
+
+Notice that we instruct the eigensolver to compute the deflation space in single precision. The flag `--inv-deflate` instructs QUDA to perform the deflation.
+
+## Observing Complex Coarse Grid Spectra ##
+
+We have implemented efficient routines to deflate the coarse grid operator in Staggered and Wilson types solves using TRLM. However, it is highly beneficial to algorithmic development to observe the complex spectrum of the coarse grid. Consider the MG+Lanczos example given [here](https://github.com/lattice/quda/wiki/Multigrid-Solver#lanczos-mg-command). We can adjust this command to give us the complex spectrum of the coarse operator with the following adjustments:
+```
+ARGSTR=$ARGSTR"--mg-eig 2 true --mg-eig-type 2 trlm --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "
+```
+becomes
+```
+ARGSTR=$ARGSTR"--mg-eig 2 true --mg-eig-type 2 iram --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 false "
+```
+i.e., simply changing the solver type to `iram` and specifying an M type (not a normal MdagM type) operator. NB This will NOT deflate the coarse operator, merely dump the complex spectrum to stdout. Also, you must ensure that the coarse level solver is (ca-)gcr so that an M type operator can be used.
 
 
 ## Memory Saving Ritz Rotations ##
