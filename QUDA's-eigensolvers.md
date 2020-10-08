@@ -298,7 +298,7 @@ Notice that we instruct the eigensolver to compute the deflation space in single
 
 ## Observing Complex Coarse Grid Spectra ##
 
-We have implemented efficient routines to deflate the coarse grid operator in Staggered and Wilson types solves using TRLM. However, it is highly beneficial to algorithmic development to observe the complex spectrum of the coarse grid. Consider the MG+Lanczos example given [here](https://github.com/lattice/quda/wiki/Multigrid-Solver#lanczos-mg-command). We can adjust this command to give us the complex spectrum of the coarse operator with the following adjustments:
+We have implemented efficient routines to deflate the coarse grid operator in Staggered and Wilson types solves using TRLM. However, it is highly beneficial towards algorithmic development to observe the complex spectrum of the coarse grid. Consider the MG+Lanczos example given [here](https://github.com/lattice/quda/wiki/Multigrid-Solver#lanczos-mg-command). We can adjust this command to give us the complex spectrum of the coarse operator with the following adjustments:
 ```
 ARGSTR=$ARGSTR"--mg-eig 2 true --mg-eig-type 2 trlm --mg-eig-use-dagger 2 false --mg-eig-use-normop 2 true "
 ```
