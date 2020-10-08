@@ -8,6 +8,16 @@ In the CMake text GIU, ensure that `QUDA_ARPACK` is `ON` and `QUDA_DOWNLOAD_ARPA
 ### link only
 In the CMake text GIU, ensure that `QUDA_ARPACK` is `ON` and `QUDA_ARPACK_HOME` is set to a compiled version of ARPACK. This will instruct CMake to link to your compiled version.
 
+## OPENBLAS
+
+QUDA has an OPENBLAS interface which allows for the host side acceleration of certain `Eigen` routines. There are two ways one can enable OpenBLAS.
+
+### download and link (recommended)
+In the CMake text GIU, ensure that `QUDA_OPENBLAS` is `ON` and `QUDA_DOWNLOAD_OPENBLAS` is `ON`. This will instruct  CMake to download, compile, and link to OpenBLAS. Ensure that you set `OMP_NUM_THREADS` to a sensible number for your system.
+
+### link only
+In the CMake text GIU, ensure that `QUDA_OPENBLAS` is `ON` and `QUDA_OPENBLAS_HOME` is set to a compiled version of OPENBLAS. This will instruct CMake to link to your compiled version. Ensure that you set `OMP_NUM_THREADS` to a sensible number for your system.
+
 ## QIO and QMP
 
 QUDA can now automatically download and compile QIO and QMP!
