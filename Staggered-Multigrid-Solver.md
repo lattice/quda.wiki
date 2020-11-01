@@ -153,3 +153,55 @@ The last step is setting the order of the Chebyshev polynomial via `COARSEST_POL
 
 A further indicator that you should increase the order of your Chebyshev polynomial is monitoring the rate of convergence of the TRLM. If the number of converged eigenvalues monotonically increases per restart, your Chebyshev polynomial is high enough order. If it stalls, or does not increase monotonically, you should increase the order of the polynomial.
 
+# Running an aggregation-based solve
+
+Note: While QUDA supports a solve based on directly coarsening the staggered operator, it is not recommended due to extreme ill-conditioning of the coarsened operators. The origin of these small eigenvalues is described in [arxiv:1801.07823](https://arxiv.org/abs/1801.07823). 
+
+(Once feature/optimized-kd has been merged,) Direct Galerkin coarsening of the staggered operator is enabled by the command-line flag `--mg-staggered-coarsen-type aggregate`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_AGGREGATE;` via the interface.
+
+An example command:
+```
+./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+--dslash-type asqtad --solve-type direct --compute-fat-long true \
+--load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+--prec double --prec-sloppy single --prec-precondition half --prec-null half \
+--recon 13 --recon-sloppy 13 --recon-precondition 9 \
+--mg-levels 3 --mg-staggered-coarsen-type aggregate \
+--mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 \
+--mg-block-size 0 ${FIRST_AGGREGATE} --mg-nvec 0 64 --mg-n-block-ortho 0 2 \
+--mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 \
+--mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.25 \
+--mg-coarse-solver-maxiter 1 16   --mg-coarse-solver 1 gcr \
+--mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+--mg-block-size 1 ${SECOND_AGGREGATE} --mg-nvec 1 96 --mg-n-block-ortho 1 2 \
+--mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+--mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 2e-2 \
+--mg-coarse-solver-maxiter 2 1024   --mg-coarse-solver 2 cgnr
+```
+# Preliminary: running a two-level optimized Kahler-Dirac preconditioned solve
+
+(Once feature/optimized-kd has been merged,) QUDA will support an optimized version of the coarsened Kahler-Dirac operator that leverages the highly-optimized fine staggered or HISQ operator with an additional block-local inverse operation. While this operator does not support coarsening yet, it can be tested in a two level staggered solve. This can be enabled by passing the command line flag `--mg-staggered-coarsen-type kd-optimized`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_COPY;` via the interface.
+
+A reference command is given by:
+
+```
+ARGSTR="--dim 24 24 24 24 --prec double --prec-sloppy single --prec-precondition half --prec-null half --dslash-type staggered --solve-type direct --compute-fat-long true --partition 0 --verbosity verbose --nsrc 3 --inv-multigrid true "
+ARGSTR=$ARGSTR"--load-gauge l24t24b7p0 --mass 0.01 --tadpole-coeff 0.9 "
+ARGSTR=$ARGSTR"--mg-levels 2 --mg-coarse-solve-type 0 direct --mg-verbosity 0 verbose --mg-staggered-coarsen-type kd-optimized "
+ARGSTR=$ARGSTR"--mg-block-size 0 1 1 1 1 --mg-nvec 0 3  --mg-coarse-solve-type 1 direct    --mg-smoother-solve-type 0 direct    --mg-smoother-solve-type 1 direct --mg-coarse-solve-type 1 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.025 --mg-coarse-solver-maxiter 1 1024   --mg-coarse-solver 1 cgnr --mg-coarse-solver-ca-basis-size 1 16 --mg-verbosity 1 verbose "
+ARGSTR=$ARGSTR"--mg-eig 1 true --mg-eig-type 1 trlm --mg-eig-use-dagger 1 false --mg-eig-use-normop 1 true --mg-eig-use-poly-acc 1 true "
+ARGSTR=$ARGSTR"--mg-nvec 1 96 --mg-eig-n-ev 1 96 --mg-eig-n-kr 1 192 --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 100 --mg-eig-amin 1 0.5 "
+./staggered_invert_test $ARGSTR
+```
+
+The comparable (though not indentical in practice) command with the explicitly coarsened KD operator is:
+
+```
+ARGSTR="--dim 24 24 24 24 --prec double --prec-sloppy single --prec-precondition half --prec-null half --dslash-type staggered --solve-type direct --compute-fat-long true --partition 0 --verbosity verbose --nsrc 3 --inv-multigrid true "
+ARGSTR=$ARGSTR"--load-gauge l24t24b7p0 --mass 0.01 --tadpole-coeff 0.9 "
+ARGSTR=$ARGSTR"--mg-levels 2 --mg-coarse-solve-type 0 direct --mg-verbosity 0 verbose "
+ARGSTR=$ARGSTR"--mg-block-size 0 2 2 2 2 --mg-nvec 0 24  --mg-coarse-solve-type 1 direct    --mg-smoother-solve-type 0 direct    --mg-smoother-solve-type 1 direct-pc --mg-coarse-solve-type 1 direct-pc --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.025 --mg-coarse-solver-maxiter 1 1024   --mg-coarse-solver 1 cgnr --mg-coarse-solver-ca-basis-size 1 16 --mg-verbosity 1 verbose "
+ARGSTR=$ARGSTR"--mg-eig 1 true --mg-eig-type 1 trlm --mg-eig-use-dagger 1 false --mg-eig-use-normop 1 true --mg-eig-use-poly-acc 1 true "
+ARGSTR=$ARGSTR"--mg-nvec 1 96 --mg-eig-n-ev 1 96 --mg-eig-n-kr 1 192 --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 100 --mg-eig-amin 1 0.5 "
+./staggered_invert_test $ARGSTR
+```
