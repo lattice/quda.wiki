@@ -69,6 +69,8 @@ QUDA has several features one can take advantage of to accelerate operator inver
 
 * [MSPCG/additive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
 
+* [Split Grid](https://github.com/lattice/quda/wiki/Split-Grid)
+
 QUDA also offers the option to use mixed precision in its solvers
 [[Mixed Precision]]
 
