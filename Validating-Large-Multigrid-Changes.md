@@ -15,6 +15,7 @@ The biggest bash for loop ever:
 
 ```
 FLOAT=FLOAT4 # just cosmetic
+FLOAT=FLOAT4 # just cosmetic
 for r in 1 2 # one tuning run, one post-tuning run
 do
   for PARTITION in " 0" 15
@@ -25,37 +26,40 @@ do
       do
         for DSLASH in "        wilson" "        clover" "  twisted-mass" twisted-clover
         do
-          for OP_1 in "   direct" direct-pc # test the level 1 coarse op, this is to validate different builds
+          for OP_0 in "   direct" direct-pc
           do
-            for COARSE_NC_1 in 24 32
+            for OP_1 in "   direct" direct-pc
             do
-              for COARSE_NC_2 in 24 32
+              for COARSE_NC_1 in 24 32
               do
-                if [ "$COARSE_NC_2" -ge "$COARSE_NC_1" ]
-                then
-                  echo -n "$FLOAT $PARTITION $MG_MMA $PREC $DSLASH $OP_1 $COARSE_NC_1 $COARSE_NC_2 "
-                  ./invert_test \
-                  --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
-                  --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
-                  --kappa 0.1394265 --mu 0.00072 --clover-coeff 0.001 \
-                  --recon 12 --recon-sloppy 8 --recon-precondition 8 \
-                  --dslash-type $DSLASH --compute-clover true --tol 1e-10 \
-                  --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
-                  --inv-multigrid true --mg-levels 3 \
-                  --mg-block-size 0 4 4 4 4 --mg-nvec 0 $COARSE_NC_1 \
-                  --mg-block-size 1 2 2 2 2 --mg-nvec 1 $COARSE_NC_2 \
-                  --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cgnr --mg-setup-inv 1 cgnr \
-                  --mg-mu-factor 2 70.0 \
-                  --nsrc 1 --niter 250 \
-                  --mg-use-mma $MG_MMA \
-                  --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct-pc --mg-nu-pre 0 0 --mg-nu-post 0 4 \
-                  --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 $OP_1 --mg-nu-pre 1 0 --mg-nu-post 1 4 \
-                  --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 $OP_1 --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
-                  --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.01 --mg-coarse-solver-maxiter 2 20 \
-                  --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose 2>&1 | grep "Done:"
-                fi # nc2 >= nc1
-              done # COARSE_NC_2
-            done # COARSE_NC_1
+                for COARSE_NC_2 in 24 32
+                do
+                  if [ "$COARSE_NC_2" -ge "$COARSE_NC_1" ]
+                  then
+                    echo -n "$FLOAT $PARTITION $MG_MMA $PREC $DSLASH $OP_0 $OP_1 $COARSE_NC_1 $COARSE_NC_2 "
+                    ./invert_test \
+                    --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
+                    --recon 12 --recon-sloppy 8 --recon-precondition 8 \
+                    --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
+                    --kappa 0.1394265 --mu 0.00072 --clover-coeff 0.001 \
+                    --dslash-type $DSLASH --compute-clover true --tol 1e-10 \
+                    --verbosity verbose --solve-type $OP_0 --solution-type mat --inv-type gcr \
+                    --inv-multigrid true --mg-levels 3 \
+                    --mg-block-size 0 4 4 4 4 --mg-nvec 0 $COARSE_NC_1 \
+                    --mg-block-size 1 2 2 2 2 --mg-nvec 1 $COARSE_NC_2 \
+                    --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cgnr --mg-setup-inv 1 cgnr \
+                    --mg-mu-factor 2 70.0 \
+                    --nsrc 1 --niter 250 \
+                    --mg-use-mma $MG_MMA \
+                    --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 $OP_0 --mg-nu-pre 0 0 --mg-nu-post 0 4 \
+                    --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 $OP_1 --mg-nu-pre 1 0 --mg-nu-post 1 4 \
+                    --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 $OP_1 --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
+                    --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.01 --mg-coarse-solver-maxiter 2 20 \
+                    --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose | grep "Done:"
+                  fi # nc2 >= nc1
+                done # COARSE_NC_2
+              done # COARSE_NC_1
+            done # direct, direct-pc
           done # direct, direct-pc
         done # dslash type
       done # precision
