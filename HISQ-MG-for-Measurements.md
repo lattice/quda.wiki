@@ -232,6 +232,7 @@ The following `mgparam.txt` file is tuned for a 16^4, beta = 6.5 quenched config
 ```
 mg_levels 4 # number of levels, not including deflation level.
 verify_results false # true; for debugging purposes only
+preconditioner_precision half # single; for sanity-check purposes only
 
 # misc
 mg_verbosity 0 true # false
@@ -276,6 +277,7 @@ nu_pre 1 0 # empirical, not worth changing
 nu_post 1 2 # empirical, generally not worth changing
 
 # level 2, intermediate
+coarse_solve_type 2 direct-pc # direct, *-pc corresponds to the preconditioned op
 coarse_solver 2 gcr
 coarse_solver_tol 2 0.25 # empirical, generally not worth changing
 coarse_solver_maxiter 2 4 # empirical, may be worth testing 8
@@ -284,6 +286,7 @@ nu_pre 2 0 # empirical, not worth changing
 nu_post 2 2 # empirical, generally not worth changing
 
 # level 3, coarsest, doesn't need smoother info
+coarse_solve_type 3 direct-pc # direct, *-pc corresponds to the preconditioned op
 coarse_solver 3 ca-gcr
 coarse_solver_tol 3 0.25 # empirical, not worth changing
 coarse_solver_maxiter 3 16 # empirical, not worth changing
