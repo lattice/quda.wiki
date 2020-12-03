@@ -1,0 +1,48 @@
+# Multi-GPU support with NVSHMEM
+
+One systems with Infiniband Networks and CUDA 11 (or later) QUDA can use NVSHMEM for communication to reduce communication overheads and improve scaling. 
+
+_Note that this works on top of QMP/MPI and does not replace these._
+
+_No changes are required in application that use QUDA_
+
+
+## What is NVSHMEM
+
+> NVSHMEM™ is a parallel programming interface based on OpenSHMEM that provides efficient and scalable communication for NVIDIA GPU clusters. NVSHMEM creates a global address space for data that spans the memory of multiple GPUs and can be accessed with fine-grained GPU-initiated operations, CPU-initiated operations, and operations on CUDA® streams.
+
+To learn more about it check out https://developer.nvidia.com/nvshmem.
+
+## QUDA and NVSHMEM
+For QUDA the device-side communication can significantly reduce overheads from CPU and GPU synchronization and improve compute and communication overlap. This reduces latencies and improve strong scaling.
+
+More details can be found in: https://developer.nvidia.com/gtc/2020/video/s21673-vid
+
+# Building with NVSHMEM
+
+To build with NVSHMEM in addition to MPI/QMP you also need to have NVSHMEM (version 2 or later) installed. This can either be
+
+1. Already installed as a module / system wide by your system administrator.
+<br>In this case just be sure to set the environment variable `NVSHMEM_HOME` to the install directory.
+2. You can install it in yourself (see below)
+3. Rely on QUDA building NVSHMEM (experimental, limited support)
+
+## Building NVSHMEM yourself
+
+You can get NVSHMEM from [NVSHMEM Download page](https://developer.nvidia.com/nvshmem-downloads).
+
+Detailed instructions on how to build and install NVSHMEM are available in the [installation guide](https://docs.nvidia.com/hpc-sdk/nvshmem/install-guide/index.html). 
+
+We recommend following the instructions there and use the default build settings.
+* Make sure to leave `NVSHMEM_MPI_SUPPORT=1`(default) enabled in the build process.
+* Check with your system administrator if _GDRCOPY_ is available on your system and its installation location to set `GDRCOPY_HOME`.
+
+After you have built NVSHMEM set the environment variable `NVSHMEM_HOME` to the installation location.
+
+
+### Building QUDA with NVSHMEM
+
+
+
+
+## Running
