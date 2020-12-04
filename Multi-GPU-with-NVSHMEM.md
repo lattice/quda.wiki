@@ -18,7 +18,7 @@ For QUDA the device-side communication can significantly reduce overheads from C
 
 More details can be found in: https://developer.nvidia.com/gtc/2020/video/s21673-vid
 
-# Building with NVSHMEM
+## Building with NVSHMEM
 
 To build with NVSHMEM in addition to MPI/QMP you also need to have NVSHMEM (version 2 or later) installed. This can either be
 
@@ -27,7 +27,7 @@ To build with NVSHMEM in addition to MPI/QMP you also need to have NVSHMEM (vers
 2. You can install it in yourself (see below)
 3. Rely on QUDA building NVSHMEM (experimental, limited support)
 
-## Building NVSHMEM yourself
+### Building NVSHMEM yourself
 
 You can get NVSHMEM from [NVSHMEM Download page](https://developer.nvidia.com/nvshmem-downloads).
 
@@ -42,7 +42,32 @@ After you have built NVSHMEM set the environment variable `NVSHMEM_HOME` to the 
 
 ### Building QUDA with NVSHMEM
 
+To build QUDA with NVSHMEM we assume that you have already installed NVSHMEM yourself or it has been installed by your system adminstrator. To enable NVSHMEM during the QUDA build enabled
 
+```
+cmake -DQUDA_NVSHMEM=ON -DQUDA_MPI=ON [...]
+```
+or if you use QMP
+```
+cmake -DQUDA_NVSHMEM=ON -DQUDA_QMP=ON [...]
+```
 
+Cmake will try to pre-populate `QUDA_NVSHMEM_HOME` with the value from the environment variable `NVSHMEM_HOME`. If you have not set `NVSHMEM_HOME` or it fails for whatever reason you can also pass
 
-## Running
+```
+-DQUDA_NVSHEM_HOME=/path/to/nvshmem_install
+```
+
+## Running with NVSHMEM
+
+NVSHMEM support is currently enabled for 4d Dslashes (e.g. Wilson, Clover, Staggered, HISQ/ASQTAD). No further action is required when running. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance).
+
+NVSHMEM is usually smart enough to use the right HCA adapter binding. Note that any environment variables for HCA binding from MPI/UCX are not respected and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING
+` and `NVSHMEM_HCA_PE_MAPPING`. See[NVSHMEM environment variables](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/gen/env.html) for details.
+
+For troubleshooting NVSHMEM issues we also recommend the [FAQ](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/faq.html).
+
+### NVSHMEM Dslash policies
+
+_TODO_
+
