@@ -6,7 +6,7 @@ You can obtain QUDA using the following:
 ```
 git clone https://github.com/lattice/quda.git
 ```
-At the time of writing, the current stable release of QUDA is the 1.0 pre-release, located in the `release/1.0.x` branch.  Further improvements are merged into the `develop` branch (which is the git default) so if you want to live on the bleeding edge, you can use this branch, else use the 1.0 branch.
+At the time of writing, the current stable release of QUDA is the 1.0 pre-release, located in the `release/1.0.x` branch.  Further improvements are merged into the `develop` branch (which is the git default).  The `develop` branch is strongly recommended, and is required for Ampere support, else use the 1.0 branch.
 ```
 cd quda
 git checkout release/1.0.x
