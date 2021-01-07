@@ -6,23 +6,17 @@ You can obtain QUDA using the following:
 ```
 git clone https://github.com/lattice/quda.git
 ```
-At the time of writing, the current stable release of QUDA is the 1.0 pre-release, located in the `release/1.0.x` branch.  Further improvements are merged into the `develop` branch (which is the git default).  The `develop` branch is strongly recommended, and is required for Ampere support, else use the 1.0 branch.
-```
-cd quda
-git checkout release/1.0.x
-cd ..
-```
+At the time of writing, the current recommended branch of QUDA is the `develop` branch, which is the git default. The current stable release branch, `release/1.0.x`, does not compile, which is something we are actively addressing.
 
-QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should do something like the following
+QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should the minimal suggested configuration is
 ```
 mkdir build
 cd build
 cmake ../quda -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
-  -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON -DQUDA_TEX=OFF \
+  -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON \
   -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON
-cmake .
 ```
-The final `cmake` command above is often required to ensure that cmake completes its configuration fully, and is a known issue.  Above, we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
+Above, we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
 * `sm_60` for Pascal (Tesla P100, Quadro GP100)
 * `sm_70` for Volta (Tesla V100, Quadro V100)
@@ -30,14 +24,16 @@ The final `cmake` command above is often required to ensure that cmake completes
 
 Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.  The final three arguments concern the installation of the USQCD companion libraries QMP and QIO.  QUDA can automate their download and installation, and that is what we have enabled here.
 
-Then finally to build QUDA, you should use a parallel build as QUDA can take a long time to build,
+To build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
 make -j N
 ```
-where `N` is the number of cores / threads that the compilation node has.  We typically recommend setting this to the number of hardware threads (e.g., hyperthreads) in the system.  If you have set an install path when running cmake, then to complete the installation
+where `N` is the number of cores / threads that the compilation node has.  We typically recommend setting this to the number of hardware threads (e.g., hyperthreads) in the system.  If you have set an install path when running cmake (`-DCMAKE_INSTALL_PREFIX=[path]`), then to complete the installation run
 ```
 make install
 ```
+
+Please note that `make install` currently does not copy the `usqcd` directory from your build directory to the install directory. Fixing this issue is being tracked in [#1094](https://github.com/lattice/quda/issues/1094).
 
 Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, QMP will fail to build unless OpenMPI has been configured with the MPI-1 compatibility option `--enable-mpi1-compatibility`.  The solution is to either enable this option in the OpenMPI build or trivially edit the QMP source code to change the single occurrence of `MPI_Type_struct` to `MPI_type_create_struct` in `usqcd/src/QMP/lib/mpi/QMP_mem_mpi.c`.  Fixing this issue in QMP is tracked [here](https://github.com/usqcd-software/qmp/issues/8).
 
@@ -45,11 +41,13 @@ Finally note that when building with OpenMPI 4.x and above, due to the use of th
 
 For use with QUDA we recommend the present `develop` branch of MILC.  This enables the maximum benefit of QUDA acceleration.
 ```
-git clone https://github.com/milc-qcd/milc_qcd.git
-cd milc_qcd
-git checkout develop
+git clone --branch develop https://github.com/milc-qcd/milc_qcd.git
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  For a standard build the important settings are `CUDA_HOME`, `QUDA_HOME`, `QIOPAR` and `QMPPAR`.  Note `QUDA_HOME` should point to the build or install directory for QUDA, and not the source directory.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.   Note that we need to point MILC to the installed QMP and QIO as part of the QUDA installation, these will be located in the `usqcd` directory in the QUDA build directory: simply setting both `QMPPAR` and `QIOPAR` to `${QUDA_HOME}/usqcd` is sufficient.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  For a standard build the important settings are `CUDA_HOME`, `QUDA_HOME`, `QIOPAR` and `QMPPAR`.  Note `QUDA_HOME` should point to the build or install directory for QUDA, and not the source directory.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.
+
+Note that we need to point MILC to the installed QMP and QIO as part of the QUDA installation, these will be located in the `usqcd` directory in the QUDA **build** directory.
+
+After modifying `ks_imp_rhmc/compute_su3_rhmd_hisq_quda.sh` appropriately, the MILC RHMC driver can be built via
 ```
 cd ks_imp_rhmc
 cp ../Makefile .
