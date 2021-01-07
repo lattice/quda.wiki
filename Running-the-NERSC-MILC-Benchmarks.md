@@ -1,6 +1,15 @@
 ## Obtaining the Benchmarks
 
-For details on compiling both QUDA and MILC see [here](https://github.com/lattice/quda/wiki/MILC-with-QUDA).  The NERSC MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz).  This tarball includes only the MILC source code and run scripts.  With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed in the `MILC-apex/benchmarks/lattices` directory.
+For details on compiling both QUDA and MILC see [MILC with QUDA](https://github.com/lattice/quda/wiki/MILC-with-QUDA). The NERSC MILC benchmarks can be obtained [here](https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz), for example via
+```
+> wget https://portal.nersc.gov/project/m888/apex/MILC_160413.tgz
+[...]
+> tar xvzf MILC_160413.tgz
+[...]
+```
+This tarball includes only an outdated version of the MILC source code and run scripts. As described in [MILC with QUDA](https://github.com/lattice/quda/wiki/MILC-with-QUDA), one should use the latest `develop` branch of MILC. Untarring the NERSC MILC benchmark tar produces a directory `MILC-apex`. 
+
+With these obtained, the input lattice files can be obtained from [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices).  The relevant input lattice (.chklat file) for the desired benchmark should be placed directly in the `MILC-apex/benchmarks/lattices` directory.
 
 | Benchmark | Volume | File | Link |
 | ----- | ----- | ----- | ----- |
