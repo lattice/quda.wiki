@@ -4,16 +4,28 @@ Split grid typically fits into scenarios part of which needs consumes large chun
 
 The split grid interface looks like
 ```
-  void invertSplitGridQuda(void **_hp_x, void **_hp_b, QudaInvertParam *param, void *h_gauge,
+  void invertMultiSrcQuda(void **_hp_x, void **_hp_b, QudaInvertParam *param, void *h_gauge,
                            QudaGaugeParam *gauge_param);
 ```
-and a new option is added to `QudaInvertParam`,
+(There are two variance of this for staggered and clover-type fermions)
 ```
-    /**< The grid of sub-partition according to which the processor grid will be partitioned
-    The product of the four integers should be equal to `num_src`. */
+  void invertMultiSrcStaggeredQuda(void **_hp_x, void **_hp_b, QudaInvertParam *param, void *milc_fatlinks,
+                                   void *milc_longlinks, QudaGaugeParam *gauge_param);
+
+  void invertMultiSrcCloverQuda(void **_hp_x, void **_hp_b, QudaInvertParam *param, void *h_gauge,
+                                QudaGaugeParam *gauge_param, void *h_clover, void *h_clovinv);
+```
+
+and two new options are added to `QudaInvertParam`,
+```
+    int num_src_per_sub_partition; /**< Number of sources in the multiple source solver, but per sub-partition */
+
+    /**< The grid of sub-partition according to which the processor grid will be partitioned.
+    Should have:
+      split_grid[0] * split_grid[1] * split_grid[2] * split_grid[3] * num_src_per_sub_partition == num_src. **/
     int split_grid[QUDA_MAX_DIM];
 ```
-as well as the command line option `--grid-partition` for `invert_test`.
+as well as the command line option `--grid-partition` for `invert/dslash_test` and `staggered_invert/dslash_test`. The environment variable `QUDA_TEST_GRID_PARTITION` can be set to override the effect of `--grid-partition`, similar to `QUDA_TEST_GRID_SIZE`.
 
 The split grid routine
 1. forward-distributes the gauge, color spinor, and clover fields onto the sub-partitions
@@ -44,7 +56,7 @@ As an example the following run with (note the `--grid-partition` option)
  --grid-partition 2 2 2 1"
 ```
 on Summit it gives an `2.5x (= 26.0/(3.5+6.9))` speed up:
-- with split grid: `invertSplitGridQuda` totals the time to re-assemble the rhs, set up communicators, etc and `invertQuda` performs the actual inversion on each sub-partitions.
+- with split grid: `invertMultiSrcQuda` totals the time to re-assemble the rhs, set up communicators, etc and `invertQuda` performs the actual inversion on each sub-partitions.
 ```
              invertQuda Total time = 6.86142 secs
                  download     = 0.280194 secs (  4.08%),   with        1 calls at 2.801940e+05 us per call
@@ -57,7 +69,7 @@ on Summit it gives an `2.5x (= 26.0/(3.5+6.9))` speed up:
         total accounted       = 6.790868 secs (    99%)
         total missing         = 0.070554 secs (  1.03%)
 
-    invertSplitGridQuda Total time = 3.48972 secs
+    invertMultiSrcdQuda Total time = 3.48972 secs
                      init     = 0.448977 secs (  12.9%),   with        1 calls at 4.489770e+05 us per call
                  preamble     = 1.691328 secs (  48.5%),   with        1 calls at 1.691328e+06 us per call
                  epilogue     = 1.349407 secs (  38.7%),   with        1 calls at 1.349407e+06 us per call
