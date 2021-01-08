@@ -16,6 +16,7 @@
 | `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA.  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`
 | `QUDA_ENABLE_NVSHMEM` | Enable NVSHMEM communication policies if QUDA is build with NVSHMEM support. Default is enabled, set to `0` to disable.
 | `QUDA_TEST_GRID_SIZE` | Set the process geometry for the unit tests.  Overrides the `--gridsize` parameter if set.
+| `QUDA_TEST_GRID_PARTITION` | Set the process grid partition geometry for the unit tests (for split grid).  Overrides the `--grid-partition` parameter if set.
 | `QUDA_ENABLE_MPS` | Enable support for MPS in QUDA. Generally not recommended except for testing purposes. Default is disabled, enable with `QUDA_ENABLE_MPS=1`
 | `QUDA_DEVICE_RESET` | Call `cudaDeviceReset` in `endQuda` - this legacy behavior can be useful for profiling, but destroys the CUDA context of other CUDA libraries outside of QUDA (e.g., GPU-aware MPI).  Default is disabled, enable with `QUDA_DEVICE_RESET=1`
 | `QUDA_DETERMINISTIC_REDUCE` | Perform all MPI reductions deterministically: setting this flag means that post-tuning or no tuning, QUDA will run completely deterministically regardless of the rank order.  Default is disabled, enable with `QUDA_DETERMINISTIC_REDUCE=1`
