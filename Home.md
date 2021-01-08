@@ -63,6 +63,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
     3. [Eigensolver Features](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#eigensolver-features)
         + [Observing Coarse Grid Spectra](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#observing-complex-coarse-grid-spectra)
         + [Initial Guess Deflation](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#initial-guess-deflation)
+        + [Computing the Gamma5 Hermitian Spectrum](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#computing-the-gamma5-hermitian-spectrum)
         + [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
         + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
 
