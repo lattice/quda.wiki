@@ -33,8 +33,6 @@ where `N` is the number of cores / threads that the compilation node has.  We ty
 make install
 ```
 
-Please note that `make install` currently does not copy the `usqcd` directory from your build directory to the install directory. Fixing this issue is being tracked in [#1094](https://github.com/lattice/quda/issues/1094).
-
 Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, QMP will fail to build unless OpenMPI has been configured with the MPI-1 compatibility option `--enable-mpi1-compatibility`.  The solution is to either enable this option in the OpenMPI build or trivially edit the QMP source code to change the single occurrence of `MPI_Type_struct` to `MPI_type_create_struct` in `usqcd/src/QMP/lib/mpi/QMP_mem_mpi.c`.  Fixing this issue in QMP is tracked [here](https://github.com/usqcd-software/qmp/issues/8).
 
 ### Obtaining and compiling MILC
@@ -43,7 +41,7 @@ For use with QUDA we recommend the present `develop` branch of MILC.  This enabl
 ```
 git clone --branch develop https://github.com/milc-qcd/milc_qcd.git
 ```
-To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  For a standard build the important settings are `CUDA_HOME`, `QUDA_HOME`, `QIOPAR` and `QMPPAR`.  Note `QUDA_HOME` should point to the build or install directory for QUDA, and not the source directory.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.
+To aid compilation of MILC with QUDA support, there is a provided helper script for the `su3_rhmd_hisq` application [ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh](https://github.com/milc-qcd/milc_qcd/blob/develop/ks_imp_rhmc/compile_su3_rhmd_hisq_quda.sh).  Editing this script as appropriate and executing from its directory should result in a full build of MILC with QUDA acceleration for the desired application.  For a standard build the important settings are `CUDA_HOME`, `QUDA_HOME`, `QIOPAR` and `QMPPAR`, where `QUDA_HOME` can point to the build or install directory for QUDA.  It is trivial to modify this script to accommodate building different executables, e.g., replacing the `su3_rhmd_hisq` executable name in the script with the desired one.
 
 Note that we need to point MILC to the installed QMP and QIO as part of the QUDA installation, these will be located in the `usqcd` directory in the QUDA **build** directory.
 
