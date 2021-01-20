@@ -6,6 +6,8 @@ The following pages give information on QUDA's build system and dependencies
     2. [Internal Testing](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#internal-tests)
     3. [Kernel Autotuning](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#kernel-autotuning)
     4. [Debugging](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#debugging)
+    5. [Manually Running Basic Tests](https://github.com/lattice/quda/wiki/Running-some-internal-tests-(blas,-dslash,-invert))
+    
 * [[QUDA Build With CMake]] _(for QUDA >= 0.8)_
     1. [QUDA and CMake](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide#debugging)
     2. [Obtaining CMake](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#obtaining-cmake)
