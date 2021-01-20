@@ -92,8 +92,17 @@ Of course there are many more parameters one can turn to, this is just the tip o
 * Uniform precision (double-prec) conjugate gradients with solve for normal equations
 ```bash
 ./invert_test --sdim 32 --tdim 64 --Lsdim 1 \
-  --dslash-type clover  --mass 0 --mass-normalization mass --clover-coeff 1.0 --compute-clover 1 \
-  --prec double --prec-sloppy double \ 
-  --inv-type cg --solution-type mat --solve-type normop-pc \
+  --dslash-type clover  --mass 0 --mass-normalization mass --clover-coeff 1.0  \
+  --prec double --prec-sloppy double \
+  --inv-type cgne --solution-type mat --solve-type normop-pc \
   --tol 1.0e-14 --verbosity verbose
+```
+
+* Mixed half-double precision BiCGStab. Use a reliable restart cofficient of 0.1. Use 8-real numbers to store the sloppy gauge fields, and use 12 numbers to store the precise ones.  
+```bash
+./invert_test --sdim 32 --tdim 64 --Lsdim 1 \
+  --dslash-type clover  --mass 0 --mass-normalization mass --clover-coeff 1.0 \
+  --prec double --prec-sloppy half --recon 12 --recon-sloppy 8 \
+  --inv-type bicgstab --solution-type mat --solve-type direct-pc \
+  --tol 1.0e-14 --reliable-delta 0.1 --verbosity verbose
 ```
