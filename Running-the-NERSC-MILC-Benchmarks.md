@@ -15,7 +15,7 @@ With these obtained, the input lattice files can be obtained from [here](https:/
 | ----- | ----- | ----- | ----- |
 | Small | 18x18x18x36 | 18x18x18x36.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/18x18x18x36.chklat) |
 | Medium | 36x36x36x72 | 36x36x36x72.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/36x36x36x72.chklat) |
-| Large | 72x72x72x144 | 72x72x72x72.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/72x72x72x144.chklat) |
+| Large | 72x72x72x144 | 72x72x72x144.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/72x72x72x144.chklat) |
 | Grand Challenge | 144x144x144x288 | 144x144x144x288.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/144x144x144x288.chklat) |
 
 ## Background
