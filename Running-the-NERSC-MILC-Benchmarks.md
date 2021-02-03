@@ -30,28 +30,37 @@ The expected performance from running the MILC benchmarks will depend greatly on
 
 The benchmarks are located in the `MILC-apex/benchmarks` directory. As noted above, included with the tarball are the unmodified runscripts and an old version of the MILC source code.  Since we will use a separate MILC installation, we need to update the soft links in `MILC-apex/benchmarks/*/su3_rhmd_hisq` directories to point to the `su3_rhmd_hisq` binary in the QUDA-enabled build of MILC (`milc_qcd/ks_imp_rhmc`) directory.
 
-Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.  For quick testing, only these minimal changes to the run scripts should be needed.  On the other hand, the guide in the sections below are intended for performance tuning, especially with respect to strong scaling and minimizing communication overhead.
+Assuming the necessary input lattices have been fetched using the instructions we are now in a position to run the benchmarks.  For quick testing, only the minimal changes listed below are needed. For running at scale (strong scaling, minimizing communication overheads in general), please refer to the subsequent instructions on performance tuning.
 
-For example, to run the small benchmark on a 3x GPU node using MPI, with a host 6-core process, one need only change the the following lines from the top of run_small.sh
+### Quick Testing
+
+As an example, to run the small benchmark on a 3x GPU node using MPI, with a host 6-core process, one need only change the the following lines from the top of `run_small.sh`:
+
 ```
   total_nodes=1              # one node
   cores_per_node=6           # six core processor
-  numa_per_node=1            # single socket so one numa
+  numa_per_node=1            # single socket so one numa (also applies to dual-socket with optimized bindings, see below)
   threads_per_rank=2         # two threads per rank
   run_type=mpirun            # launch job using mpirun     
 ```
-Then simply running with the following should work** 
+In total the number of MPI ranks will be `$total_nodes * $cores_per_node / $threads_per_rank`. Depending on your MPI distribution you may need to modify the `mpirun` command on line 18 of `milc_in.sh`. For example, the script uses `-env` to pass environment variables to mpirun, whereas OpenMPI expects `-x`. The `I_MPI_PIN_DOMAIN socket` setting in the script is for MPICH-based MPI, so when running on OpenMPI, this command should not be included since otherwise this will cause a runtime error. As a note, we will add comments on core/socket bindings in the subsequent section.
+
+Last, before running, you should set the below environment variables. You can either set them on your shell (modifying `export` as appropriate if you aren't using `bash`), or modify `run_[small/medium/etc].sh` before the `run_milc` function at the bottom of the script:
+
 ```
-export LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib # set path to QUDA lib
-export QUDA_RESOURCE_PATH=.                        # set path to write out tunecache.tsv
+export LD_LIBRARY_PATH=${PATH_TO_QUDA_INSTALL}/lib # set path to QUDA lib, only necessary for v1.0.x tags
+export QUDA_RESOURCE_PATH=.                        # set path to write out tunecache.tsv, can be anything
 export QUDA_MILC_HISQ_RECONSTRUCT=13               # set QUDA-MILC solver optimization
 export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9         # set QUDA-MILC solver optimization
-export OMP_NUM_THREADS=2                           # two threads per process
+export OMP_NUM_THREADS=2                           # here two threads per process,
+                                                   # only relevant for the small parts of the benchmark offloaded to the CPU
+```
+The small benchmark can now be run via:
+```
 ./run_small.sh
 ```
-For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
 
-** Note changes to the mpirun launch syntax may be required to the `milc_in.sh` script depending on which MPI is used.  For example, the script uses `-env` to pass environment variables to mpirun, whereas OpenMPI expects `-x`.  Moreover the `I_MPI_PIN_DOMAIN socket` setting in the script is for MPICH-based MPI, so when running on OpenMPI, this command should not be included since otherwise this will cause a runtime error.
+For reference, as of the time of writing, this benchmark should take less than 300 seconds to complete on a 3x Quadro V100 system.
 
 ## Single GPU / single CPU systems
 
