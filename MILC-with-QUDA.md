@@ -1,12 +1,14 @@
 These instructions are intended to be a quick start guide to getting MILC running with GPUs using the QUDA library.
 
-### Obtaining and compiling QUDA
+These instructions assume you are using the recommended branches of QUDA and MILC, `develop` in both cases. For instructions on using MILC with the current stable release branch, `release/1.0.x`, see the notes at the bottom of this page.
+
+## Obtaining and compiling QUDA
 
 You can obtain QUDA using the following:
 ```
-git clone https://github.com/lattice/quda.git
+git clone --branch develop https://github.com/lattice/quda.git
 ```
-At the time of writing, the current recommended branch of QUDA is the `develop` branch, which is the git default. The current stable release branch, `release/1.0.x`, does not compile, which is something we are actively addressing.
+As noted above, the current recommended branch of QUDA is the `develop` branch, which is the git default.
 
 QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e.g., the `su3_rhmc_hisq` test that is commonly used in MILC, you should the minimal suggested configuration is
 ```
@@ -35,7 +37,7 @@ make install
 
 Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, QMP will fail to build unless OpenMPI has been configured with the MPI-1 compatibility option `--enable-mpi1-compatibility`.  The solution is to either enable this option in the OpenMPI build or trivially edit the QMP source code to change the single occurrence of `MPI_Type_struct` to `MPI_type_create_struct` in `usqcd/src/QMP/lib/mpi/QMP_mem_mpi.c`.  Fixing this issue in QMP is tracked [here](https://github.com/usqcd-software/qmp/issues/8).
 
-### Obtaining and compiling MILC
+## Obtaining and compiling MILC
 
 For use with QUDA we recommend the present `develop` branch of MILC.  This enables the maximum benefit of QUDA acceleration.
 ```
@@ -53,7 +55,7 @@ cp ../Makefile .
 ```
 The build of MILC should now be complete.
 
-### Running MILC with QUDA
+## Running MILC with QUDA
 
 Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  If you have followed the above instructions to build QUDA, then QUDA will have been built as a shared library, and so you will need to include the path to the QUDA library in the `LD_LIBRARY_PATH`.
 
@@ -65,7 +67,7 @@ export QUDA_RESOURCE_PATH=/tmp
 ```
 On the first run QUDA will dump the kernel launch parameters here, for use in later runs.  Thus to get optimum performance you should do first a tuning run, and then do a benchmarking run afterwards.  This path should be set to a location that is accessible by whichever nodes are running the executable.
 
-### Performance Tuning
+## Performance Tuning
 
 For guidelines in how to improve strong scaling performance (fixed problem size as the number of GPUs is increased) you can refer to these pages [quick-start](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-gpu](https://github.com/lattice/quda/wiki/Multi-GPU-Support).  
 
