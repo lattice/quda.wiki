@@ -55,7 +55,7 @@ export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9         # set QUDA-MILC solver optimi
 export OMP_NUM_THREADS=2                           # here two threads per process,
                                                    # only relevant for the small parts of the benchmark offloaded to the CPU
 ```
-The small benchmark can now be run via:
+More information on these environment variables are available on the [QUDA Environment Variables](https://github.com/lattice/quda/wiki/QUDA-Environment-Variables) page. The small benchmark can now be run via:
 ```
 ./run_small.sh
 ```
