@@ -98,10 +98,10 @@ See also the [NERSC-MILC](https://github.com/lattice/quda/wiki/Running-the-NERSC
 
 While it is not recommended at this time, if you need to compile MILC with a 1.0.x release branch, you need to use a specific (sufficiently old) MILC commit, and a custom QUDA `cmake` command. In short, the requirements are:
 
-* QMP: git clone --branch qmp2-5-2 https://github.com/usqcd-software/qmp.git
-* QIO: git clone --branch qio2-5-0 --recurse-submodules https://github.com/usqcd-software/qio.git
-* QUDA: git clone --branch hotfix/tifr-cuda-7.5 https://github.com/lattice/quda.git
-* MILC: git clone https://github.com/milc-qcd/milc_qcd.git && cd milc_qcd && git checkout b0bb4c52a567c722d6d70292bb7ff60da44627b4 && cd ..
+* QMP: `git clone --branch qmp2-5-2 https://github.com/usqcd-software/qmp.git`
+* QIO: `git clone --branch qio2-5-0 --recurse-submodules https://github.com/usqcd-software/qio.git`
+* QUDA: `git clone --branch hotfix/tifr-cuda-7.5 https://github.com/lattice/quda.git`
+* MILC: `git clone https://github.com/milc-qcd/milc_qcd.git && cd milc_qcd && git checkout b0bb4c52a567c722d6d70292bb7ff60da44627b4 && cd ..`
 
 Note that, if you are taking advantage of the `QUDA_DOWNLOAD_USQCD` flag, you do _not_ need to manually download QMP and QIO. The cmake configuration of QUDA requires some changes relative to the flags given for the `develop` branch above: 
 
