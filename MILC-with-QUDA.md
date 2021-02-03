@@ -57,7 +57,7 @@ The build of MILC should now be complete.
 
 ## Running MILC with QUDA
 
-Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  If you have followed the above instructions to build QUDA, then QUDA will have been built as a shared library, and so you will need to include the path to the QUDA library in the `LD_LIBRARY_PATH`.
+Typically, running MILC with QUDA is exactly like running MILC without QUDA.  There is a one-to-one mapping between the number of GPUs and the number of MPI processes in the system.  If you have followed the above instructions to build QUDA, then QUDA will have been built as a shared library. You do not need to update `LD_LIBRARY_PATH` to point to the shared library when using the current `develop` version of QUDA and MILC due to the use of `rpath`.
 
 Typically, the CUDA Multi-Process Service (MPS) should not be enabled as this will only decrease performance.  An exception to this could be if running on a system with many CPU cores, and MPI performance is superior to OpenMP performance.  Otherwise just set `OMP_NUM_THREADS` (or equivalent) to the number of cores available per process (per GPU).
 
@@ -92,6 +92,31 @@ If we assume that the MPI launcher packs adjacent ranks onto the same node, the 
 
 See also the [NERSC-MILC](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks) page for further details about launching large-scale jobs.
 
-## QUDA 1.0.x release branch
+## Compiling MILC with the QUDA 1.0.x release branch
 
-...
+**Note:** we are currently preparing a QUDA 1.0.1 release. For the time being use the `hotfix/tifr-cuda-7.5` branch, as indicated below.
+
+While it is not recommended at this time, if you need to compile MILC with a 1.0.x release branch, you need to use a specific (sufficiently old) MILC commit, and a custom QUDA `cmake` command. In short, the requirements are:
+
+* QMP: git clone --branch qmp2-5-2 https://github.com/usqcd-software/qmp.git
+* QIO: git clone --branch qio2-5-0 --recurse-submodules https://github.com/usqcd-software/qio.git
+* QUDA: git clone --branch hotfix/tifr-cuda-7.5 https://github.com/lattice/quda.git
+* MILC: git clone https://github.com/milc-qcd/milc_qcd.git && cd milc_qcd && git checkout b0bb4c52a567c722d6d70292bb7ff60da44627b4 && cd ..
+
+Note that, if you are taking advantage of the `QUDA_DOWNLOAD_USQCD` flag, you do _not_ need to manually download QMP and QIO. The cmake configuration of QUDA requires some changes relative to the flags given for the `develop` branch above: 
+
+```
+mkdir build
+cd build
+cmake ../quda -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_STAGGERED=ON \
+  -DQUDA_DIRAC_CLOVER=OFF -DQUDA_DIRAC_DOMAIN_WALL=OFF -DQUDA_DIRAC_TWISTED_CLOVER=OFF \
+  -DQUDA_DIRAC_TWISTED_MASS=OFF -DQUDA_DIRAC_WILSON=OFF \
+  -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_BUILD_SHAREDLIB=ON \
+  -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON -DQUDA_DOWNLOAD_QIO_LEGACY=ON
+```
+
+The main changes are:
+* Manually disabling `DIRAC` types beyond staggered/HISQ fermions.
+* Overriding the version of QIO downloaded to use `qio2-5-0` as described above.
+
+The instructions for building MILC are unchanged, just be mindful of the specific `git` commit id above. Finally, when running MILC with this version of QUDA, you will need to include the path to the QUDA shared library in your `LD_LIBRARY_PATH`.
