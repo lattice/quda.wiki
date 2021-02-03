@@ -91,3 +91,7 @@ mpirun -np 8 ./su3_rhmc_hisq -qmp-geom 1 1 2 4 -qmp-logic-map 3 2 1 0 -qmp-alloc
 If we assume that the MPI launcher packs adjacent ranks onto the same node, the first invocation would result in the `T` process coordinate equal to `rank/2` and the `Z` coordinate equal to `rank%2`.  Conversely, the second invocation would have time as `T = rank%4` and `Z = rank/4`.  In general the user should ensure that the two map arguments have identical parameters.
 
 See also the [NERSC-MILC](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks) page for further details about launching large-scale jobs.
+
+## QUDA 1.0.x release branch
+
+...
