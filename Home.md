@@ -101,8 +101,9 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
     2. [Compiling MILC](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-milc)
     3. [Running](https://github.com/lattice/quda/wiki/MILC-with-QUDA#running-milc-with-quda)
     4. [Performance Tuning](https://github.com/lattice/quda/wiki/MILC-with-QUDA#performance-tuning)
-    5. [NERSC MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks)
-    6. [HISQ MG for Measurements](https://github.com/lattice/quda/wiki/HISQ-MG-for-Measurements)
+    5. [Compiling MILC with the QUDA 1.0.x Release Branch](https://github.com/lattice/quda/wiki/MILC-with-QUDA#compiling-milc-with-the-quda-10x-release-branch)
+    6. [NERSC MILC Benchmarks](https://github.com/lattice/quda/wiki/Running-the-NERSC-MILC-Benchmarks)
+    7. [HISQ MG for Measurements](https://github.com/lattice/quda/wiki/HISQ-MG-for-Measurements)
 * [[Chroma with QUDA]]
 * [[QUDA Interface]]
 * [[QUDA Parameter Structures]]
