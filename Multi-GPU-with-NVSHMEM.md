@@ -39,6 +39,12 @@ We recommend following the instructions there and use the default build settings
 
 After you have built NVSHMEM set the environment variable `NVSHMEM_HOME` to the installation location.
 
+The build command for building with OpenMPI, CUDA and GDRCOPY available in respective directories in `/usr/local` look like:
+```  
+CUDA_HOME=/usr/local/cuda GDRCOPY_HOME=/usr/local/gdrcopy MPI_HOME=/usr/local/openmpi NVSHMEM_MPI_SUPPORT=1 NVSHMEM_PREFIX=/usr/local/nvshmem make -j4 install && \
+export NVSHMEM_HOME=/usr/local/nvshmem
+```
+
 
 ### Building QUDA with NVSHMEM
 
