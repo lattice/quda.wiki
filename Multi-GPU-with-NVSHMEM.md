@@ -60,9 +60,9 @@ Cmake will try to pre-populate `QUDA_NVSHMEM_HOME` with the value from the envir
 
 ## Running with NVSHMEM
 
-NVSHMEM support is currently enabled for 4d Dslashes (e.g. Wilson, Clover, Staggered, HISQ/ASQTAD). No further action is required when running. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance).
+NVSHEM communication is enabled by default and the quda autotuner will use it as it sees fit. No further action is required. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) to make sure you use proper binding of CPU and HCA.
 
-NVSHMEM is usually smart enough to use the right HCA adapter binding. Note that any environment variables for HCA binding from MPI/UCX are not respected and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING
+NVSHMEM is usually smart enough to use the correct HCA adapter without explicit binding. Note that any environment variables for HCA binding from MPI/UCX are not respected by NVSHMEM and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING
 ` and `NVSHMEM_HCA_PE_MAPPING`. See [NVSHMEM environment variables](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/gen/env.html) for details.
 
 For troubleshooting NVSHMEM issues we also recommend the [FAQ](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/faq.html).
