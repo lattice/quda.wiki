@@ -37,6 +37,7 @@ These pages give information on how to build QUDA using MPI
     11. [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
 * [[Installing MVAPICH2 GDR]]
 * [[QIO and QMP]]
+* [QUDA and NVSHMEM](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM)
 
 ## QUDA Solver Acceleration Strategies
 
