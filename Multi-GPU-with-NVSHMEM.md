@@ -68,12 +68,13 @@ Cmake will try to pre-populate `QUDA_NVSHMEM_HOME` with the value from the envir
 
 NVSHEM communication is enabled by default and the quda autotuner will use it as it sees fit. No further action is required. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) to make sure you use proper binding of CPU and HCA.
 
-NVSHMEM is usually smart enough to use the correct HCA adapter without explicit binding. Note that any environment variables for HCA binding from MPI/UCX are not respected by NVSHMEM and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING
-` and `NVSHMEM_HCA_PE_MAPPING`. See [NVSHMEM environment variables](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/gen/env.html) for details.
+NVSHMEM is usually smart enough to use the correct HCA adapter without explicit binding. Note that any environment variables for HCA binding from MPI/UCX are not respected by NVSHMEM and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING` and `NVSHMEM_HCA_PE_MAPPING`. See [NVSHMEM environment variables](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/gen/env.html) for details.
 
 For troubleshooting NVSHMEM issues we also recommend the [FAQ](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/faq.html).
 
 ### NVSHMEM Dslash policies
 
 _TODO_
+
+At runtime, you can opt out of using NVSHMEM by setting the environment variable `QUDA_ENABLE_NVSHMEM=0`, where the default value is equivalent to one.  This will disable all use of NVSHMEM Dslash policies, relying purely on CUDA IPC and MPI message exchange as supported by the system being run used.
 
