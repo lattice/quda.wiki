@@ -6,6 +6,7 @@
 | `QUDA_ENABLE_P2P_MAX_ACCESS_RANK` | Set limit on which GPUs are peer-to-peer connected (use to disable low-bandwidth connections), e.g., `QUDA_ENABLE_P2P_MAX_ACCESS_RANK=0` would limit to only highest bandwidth connections |
 | `QUDA_ENABLE_TUNING` | Enable / disable kernel autotuning.  Default is enabled, disable with `QUDA_ENABLE_TUNING=0` |
 | `QUDA_REORDER_LOCATION` | Set where data should be reordered when transferring CPU<->GPU (default is GPU) |
+| `QUDA_RANK_VERBOSITY` | Set which global ranks are active in `printfQuda` calls (default is rank 0) |
 | `QUDA_ENABLE_DEVICE_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_DEVICE_MEMORY_POOL=0`|
 | `QUDA_ENABLE_PINNED_MEMORY_POOL` | Enable / disable device memory allocator (default is enabled, disable with `QUDA_ENABLE_PINNED_MEMORY_POOL=0`|
 | `QUDA_ENABLE_MANAGED_MEMORY` | Enable / disable using managed memory for allocations (default is disabled, enable with `QUDA_ENABLE_MANAGED_MEMORY=1`). Note: managed memory has some limitations for pre-Pascal architectures. |
