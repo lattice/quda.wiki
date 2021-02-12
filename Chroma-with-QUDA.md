@@ -28,19 +28,33 @@ In addition to above packages you will need
 
 Note that not all versions are compatible, so please check the versions specified later.
 
-## with QDP++
 
 For the QDP++ version you will also need 
 
 * QDP++ https://github.com/usqcd-software/qdpxx
 
-## with QDPJIT
-
-For the QDPJIT version you will need
+and for the QDPJIT version you will need
 * LLVM https://llvm.org and https://github.com/llvm/llvm-project/ **(You need to compile this yourself, a pre-built binary is not sufficient)** 
 * QDPJIT https://github.com/JeffersonLab/qdp-jit
 
+You can get the dependencies (using shallow git clones to save bandwidth) like:
 
+```sh
+# common
+git clone --depth 1 --branch f4d0b5b26fe5f4188ace696ca4ab7eac921fe31c 
+git clone --depth 1 --branch develop https://github.com/lattice/quda.git
+git clone --depth 1 --branch qmp2-5-2  https://github.com/usqcd-software/qmp.git
+git clone --depth 1 --branch master https://github.com/GNOME/libxml2.git
+
+# for QDP++ version
+git clone --depth 1 --branch qdp1-46-0 https://github.com/usqcd-software/qdpxx.git
+https://github.com/JeffersonLab/chroma.git
+
+# for QDPJIT version
+git clone --depth 1 --branch llvmorg-11.0.0 https://github.com/llvm/llvm-project.git
+git clone --depth 1 --branch 583bde76aca5670d40cc2957f73c08f0a53bd6f3 https://github.com/JeffersonLab/qdp-jit.git
+
+```
 
 
 ***
