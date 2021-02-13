@@ -53,11 +53,11 @@ https://github.com/JeffersonLab/chroma.git
 
 # for QDPJIT version
 git clone --depth 1 --branch llvmorg-11.0.0 https://github.com/llvm/llvm-project.git
-git clone --depth 1 --branch devel https://github.com/JeffersonLab/qdp-jit.git
+git clone --branch devel https://github.com/JeffersonLab/qdp-jit.git
 
 ```
 
-Note that for QUDA, Chroma and QDPJIT this will check out the latest develop branch. This might occasionally not be a stable combination. The following git commits have provided a working build:
+Note that for QUDA, Chroma and QDPJIT this will check out the latest develop branch. This might occasionally not be a stable combination. The following git commits have provided a working build with the tags already given above for the other packages:
 ```
 Chroma:   b65cb0ee475eb93b918b6c1f797bc819e6b4ebf2
 QUDA:     aa7cad2101efd66c7506faf7d26fe8ae080eccac
