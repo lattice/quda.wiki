@@ -71,6 +71,51 @@ git checkout <commit-id>
 
 ## Experimental automated build with cmake
 
+To simplify the build process there is an _experimental_ CMake script that automates getting the source and building Chroma for the QDPJIT as well as the QDPXX version.
+
+**NOTE that CMake 3.19+ is required** Get it from https://cmake.org/download/. There is no need to build it yourself, you can just place unpack the _tar.gz_ binary package in your home directory and make sure it is included in your `PATH`.
+
+To use it download the [CMakeLists.txt](https://gist.github.com/mathiaswagner/b3a9f411354036044add7545a86e45b6) and place it in a clean directory.
+
+Then simply call
+```
+cmake -DCHROMABUILD_QDPJIT=ON -DCHROMABUILD_QUDA_GPU_ARCH=sm_70.
+```
+in that directory.
+
+The two most important options as included above are:
+* `CHROMABUILD_QDPJIT` whether to build the QDPJIT (`ON`) or QDPXX (`OFF`) version of Chroma
+* `CHROMABUILD_QUDA_GPU_ARCH` the gpu architecture you are building for (`sm_60`, `sm_70` or `sm_80` for Pascal, Volta or Ampere, respectively.)
+
+Note that you can also change these options using `ccmake` later.
+
+The CXX, CUDACXX, CC and MPI compilers and directories are selected by standard cmake logics. By default cmake will select whatever is in your PATH first. To specify non-default versions and flags please set the [environment variables](https://cmake.org/cmake/help/latest/manual/cmake-env-variables.7.html#id4)
+* `CC` / `CFLAGS`
+* `CXX` / `CXXFLAGS`
+* `CUDACXX` 
+**before** the initial cmake run. 
+
+Note that you can also change flags later using `ccmake` and modifying the corresponding [cmake variables](https://cmake.org/cmake/help/latest/variable/CMAKE_LANG_FLAGS.html). 
+
+For MPI please refer to the documentation of [FindMPI](https://cmake.org/cmake/help/latest/module/FindMPI.html)
+
+Once cmake finished you can build the selected Chroma version by running
+```
+make -j <N>
+```
+where `N` should be roughly 1-1.5x the number of cores in your system. Note that building Chroma and all dependencies will take a significant amount of time, in particular for the QDPJIT version.
+
+The build versions of Chroma can then be found in the directories
+* `QDPJIT_sm_<xy>/bin` for the QDPJIT version and
+* `QDP_sm_<xy>/bin` for the QDPXX version.
+
+In both cases the `sm_<xy>` corresponds to the gpu architecture selected using `CHROMABUILD_QUDA_GPU_ARCH`.
+Installing the binaries in a different location is currently not supported and recommended.
+
+**NOTE** You can build both, the QDPJIT and QDPXX versions, in the same directory. After completing the first build just run `cmake` again selecting the other option or toggle `CHROMABUILD_QDPJIT` using ccmake and build again.
+
+
+
 
 ***
 OLD stuff
