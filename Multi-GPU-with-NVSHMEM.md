@@ -61,12 +61,12 @@ cmake -DQUDA_NVSHMEM=ON -DQUDA_QMP=ON [...]
 Cmake will try to pre-populate `QUDA_NVSHMEM_HOME` with the value from the environment variable `NVSHMEM_HOME`. If you have not set `NVSHMEM_HOME` or it fails for whatever reason you can also pass
 
 ```
--DQUDA_NVSHEM_HOME=/path/to/nvshmem_install
+-DQUDA_NVSHMEM_HOME=/path/to/nvshmem_install
 ```
 
 ## Running with NVSHMEM
 
-NVSHEM communication is enabled by default and the quda autotuner will use it as it sees fit. No further action is required. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) to make sure you use proper binding of CPU and HCA.
+NVSHMEM communication is enabled by default and the quda autotuner will use it as it sees fit. No further action is required. It is however recommended to follow the best practices for RDMA performance described at [Maximizing GDR performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) to make sure you use proper binding of CPU and HCA.
 
 NVSHMEM is usually smart enough to use the correct HCA adapter without explicit binding. Note that any environment variables for HCA binding from MPI/UCX are not respected by NVSHMEM and you should use `NVSHMEM_ENABLE_NIC_PE_MAPPING` and `NVSHMEM_HCA_PE_MAPPING`. See [NVSHMEM environment variables](https://docs.nvidia.com/hpc-sdk/nvshmem/api/docs/gen/env.html) for details.
 
