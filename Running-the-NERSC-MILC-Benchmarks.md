@@ -66,6 +66,15 @@ For reference, as of the time of writing, this benchmark should take less than 3
 
 The NERSC Medium benchmark is "small" enough to run on a single NVIDIA GPU with >= 32 GB of onboard memory (Quadro V100, Tesla V100-32GB, NVIDIA A100-40GB and -80GB). However, due to the large local volume, autotuning can take upwards of 30 minutes to an hour, during which no output gets printed. Since this is a long time, it may appear that the benchmark is hanging. You can verify that it is still tuning by running `nvidia-smi` on the same node as a proxy for querying GPU activity. In any case, please make sure you have given at least 1 hour to tune (either interactively, or via a wall-time of at least 1 hour) before reaching out about the benchmark appearing to hang.
 
+The NERSC Medium benchmark can be run on single GPUs with less than 32 GB of onboard memory by disabling the device pool manager and enabling managed memory support. **This is only recommended if absolutely necessary. Do not run this way "for fun".** This can be accomplished by setting the following two environment variables:
+
+```
+export QUDA_ENABLE_DEVICE_MEMORY_POOL=0
+export QUDA_ENABLE_MANAGED_MEMORY=1
+```
+
+More information on these environment variables is available on the [QUDA Environment Variables](https://github.com/lattice/quda/wiki/QUDA-Environment-Variables) page.
+
 ## Single GPU / single CPU systems
 
 For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
