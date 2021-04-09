@@ -411,8 +411,8 @@ Since the optimum Dslash overlapping computation and communication strategy vari
 
 * `QUDA_DSLASH=0`: bandwidth optimized - aim for maximum compute and comms overlap (one halo kernel per dimension)
 * `QUDA_FUSED_DSLASH=1`: kernel latency optimized - use a single halo update kernel for all dimensions
-* `QUDA_GPU_COMMS_DSLASH=2`: GDR-enabled variant of QUDA_DSLASH
-* `QUDA_FUSED_GPU_COMMS_DSLASH=3`: GDR-enabled variant of QUDA_FUSED_DSLASH
+* `QUDA_GDR_DSLASH=2`: GDR-enabled variant of QUDA_DSLASH
+* `QUDA_FUSED_GDR_DSLASH=3`: GDR-enabled variant of QUDA_FUSED_DSLASH
 * `QUDA_GDR_RECV_DSLASH=4`: variant of QUDA_DSLASH which only enables GDR for the receive
 * `QUDA_FUSED_GDR_RECV_DSLASH=5`: variant of QUDA_FUSED_DSLASH which only enables GDR for the receive
 * `QUDA_ZERO_COPY_PACK_DSLASH=6`: write the non-p2p packed halo buffers directly to CPU memory for minimum MPI_Send latency
@@ -423,9 +423,11 @@ Since the optimum Dslash overlapping computation and communication strategy vari
 * `QUDA_FUSED_ZERO_COPY_PACK_GDR_RECV_DSLASH=11`
 * `QUDA_DSLASH_FUSED_PACK=12`: fused dslash and halo packer kernel, the first thread blocks in the grid will pack the halo buffer and subsequent blocks will apply the interior dslash
 * `QUDA_DSLASH_FUSED_PACK_FUSED_HALO=13`: fused dslash and halo packer kernel and fused halo update kernel
-* `QUDA_DSLASH_ASYNC=14`: Experimental, not enabled
-* `QUDA_FUSED_DSLASH_ASYNC=15`: Experimental, not enabled
-* `QUDA_DSLASH_NC=16`: For dslash kernels with no communication, e.g., Dslash5 dwf operator.  Not used by policy tuner.
+* `QUDA_DSLASH_NC=14`: For dslash kernels with no communication, e.g., Dslash5 dwf operator.  Not used by policy tuner.
+* `QUDA_SHMEM_UBER_PACKINTRA_DSLASH=15`: NVSHMEM policy using an Uber-kernel with packing for intra-node, interior and exterior fused into a single kernel, separate kernel for inter-node packing
+* `QUDA_SHMEM_UBER_PACKFULL_DSLASH=16`: NVSHMEM policy using an Uber-kernel with packing, interior and exterior fused into a single kernel
+* `QUDA_SHMEM_PACKINTRA_DSLASH=17`: NVSHMEM policy with intra-node packing and interior fused into a single kernel, separate inter-node packing and exterior kernels
+* `QUDA_SHMEM_PACKFULL_DSLASH=18`: NVSHMEM policy with packing and interior fused into a single kernel, separate exterior kernel
 
 Note the GDR policies are only enabled if `QUDA_ENABLE_GDR` is set.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
 
