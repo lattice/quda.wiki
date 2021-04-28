@@ -119,7 +119,7 @@ do
                   --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct    --mg-nu-pre 0 0 --mg-nu-post 0 4 \
                   --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 direct-pc --mg-nu-pre 1 0 --mg-nu-post 1 4 \
                   --mg-smoother 2 ca-gcr --mg-smoother-solve-type 2 $OP_2 --mg-nu-pre 2 0 --mg-nu-post 2 4 \
-                  --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 $OP_3 --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
+                  --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
                   --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 $OP_2 --mg-coarse-solver-tol 2 0.35 --mg-coarse-solver-maxiter 2 10 \
                   --mg-coarse-solver 3 gcr --mg-coarse-solve-type 3 $OP_3 --mg-coarse-solver-tol 3 0.01 --mg-coarse-solver-maxiter 3 20 \
                   --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose --mg-verbosity 3 verbose 2>&1 | grep "Done\|ERROR"
