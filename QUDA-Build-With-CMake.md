@@ -86,6 +86,18 @@ The following are advanced options that can be specified directly to `cmake` wit
 
 By default, QUDA builds as a shared library and takes advantage of [rpath](https://en.wikipedia.org/wiki/Rpath) to avoid needing to set `LD_LIBRARY_PATH` in most cases. If, for some reason, you would prefer a static library build you can set `QUDA_BUILD_SHAREDLIB=OFF`. We do not recommend this because it creates a large spike in link time and binary sizes.
 
+## Specifying a separate Eigen installation (not recommendation)
+
+By default, QUDA will automatically download Eigen (version 3.3.9 at time of writing) as part of the build process. As part of this, the CMake configuration scripts bake in a checksum to verify the download. While neither of these are issues the majority of the time, we do provide a way via `cmake` to specify a local copy of Eigen which bypasses the download (for example, for a machine without an external internet connection) and checksum verification (in the rare cases where the the downloaded tarball is updated and the checksum changes).
+
+As an example, one can download Eigen from https://gitlab.com/libeigen/eigen/-/archive/3.3.9/eigen-3.3.9.tar.bz2 , untar it, and then specify the installation location via:
+
+```
+cmake -DQUDA_DOWNLOAD_EIGEN=OFF -DEIGEN_INCLUDE_DIR=${HOME}/eigen-3.3.9/ [...]
+```
+
+Update `EIGEN_INCLUDE_DIR` as appropriate for your download location.
+
 ## Building QUDA with clang as CUDA compiler
 
 **While QUDA can be build using clang as compiler this is still considered early and might not work for all possible options and the performance may not perform as expected!**
