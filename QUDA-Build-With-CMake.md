@@ -6,7 +6,7 @@ cmake --version
 ```
 to make sure you have cmake and your version is recent enough. If you do not have a `CMake` on your system, please follow the following instructions, else skip to the `Building QUDA using CMake` section.
 
-For multi-GPU builds with OpenMPI, we recommend using version 4.0.x.
+For multi-GPU builds with OpenMPI, we recommend using at least version 4.0.x, and compiling OpenMPI with a recent version of UCX (at least 1.10) for CUDA-aware MPI support.
 
 ## Obtaining CMake
 
@@ -69,6 +69,12 @@ First and foremost, only enable the Dirac operators that you intend to use.  By 
 * `QUDA_DIRAC_STAGGERED` - Naive staggered and improved (HISQ) staggered operators
 * `QUDA_DIRAC_DOMAIN_WALL` - Shamir Domain-wall (4-d and 5-d preconditioned) and Möbius operators 
 
+To simplify this process, we have also added the flag `-DQUDA_DIRAC_DEFAULT_OFF` for use on the command line, which by default disables all Dirac operators. This can then be selectively overridden by enabling specific operators. For example, for a build that only supports staggered fermions, one can use
+
+```
+cmake -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON
+```
+
 The following are advanced options that can be specified directly to `cmake` with `-D` or can be set using `ccmake` under advanced options: 
 * `QUDA_PRECISION=n` - where `n` is 4-bit number that specifies which precisions we will enable (8 - double, 4 - single, 2 - half, 1 - quarter).  Default value is 14, which corresponds to double/single/half enabled and quarter disabled.
 * `QUDA_RECONSTRUCT=n` - where `n` is 3-bit number that specifies which reconstructs we will enable (4 - reconstruct-no, 2 - reconstruct-12/13, 1 - reconstruct-8/9).  Default value is 7 which enables all reconstruct types.
@@ -78,7 +84,7 @@ The following are advanced options that can be specified directly to `cmake` wit
 
 ** - signifies this option is post QUDA 1.0
 
-Finally to minimize linking overheads, both the actual link time, and final binary sizes, we recommend to build QUDA as a shared library (`QUDA_BUILD_SHAREDLIB=ON`).  If you do so, you must ensure that the path to the built QUDA library `libquda.so` is included in your `LD_LIBRARY_PATH` or use [rpath](https://en.wikipedia.org/wiki/Rpath).
+By default, QUDA builds as a shared library and takes advantage of [rpath](https://en.wikipedia.org/wiki/Rpath) to avoid needing to set `LD_LIBRARY_PATH` in most cases. If, for some reason, you would prefer a static library build you can set `QUDA_BUILD_SHAREDLIB=OFF`. We do not recommend this because it creates a large spike in link time and binary sizes.
 
 ## Building QUDA with clang as CUDA compiler
 
