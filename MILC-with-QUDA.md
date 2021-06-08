@@ -1,6 +1,6 @@
 These instructions are intended to be a quick start guide to getting MILC running with GPUs using the QUDA library.
 
-These instructions assume you are using the recommended branches of QUDA and MILC, `develop` in both cases. For instructions on using MILC with the current stable release branch, `release/1.0.x`, see the notes at the bottom of this page.
+These instructions assume you are using the recommended branches of QUDA and MILC, `develop` in both cases. For instructions on using MILC with the current stable release branch (not recommended), `release/1.0.x`, see the notes at the bottom of this page.
 
 ## Obtaining and compiling QUDA
 
