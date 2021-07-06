@@ -7,6 +7,8 @@ At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` b
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
 
+# Build process
+
 ## Building QUDA with HISQ MG
 
 Building QUDA with HISQ MG support requires only a small modification from the standard build process. The current process is as follows:
@@ -19,7 +21,7 @@ USQCD_FLAGS="-DQUDA_DOWNLOAD_USQCD=ON"
 pushd .
 if [ ! -d $QUDA_SRC ]
 then
-  git clone --branch develop https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
+  git clone --branch release/1.1.x https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
 else
   cd $QUDA_SRC; git pull; cd ..
 fi
@@ -39,7 +41,7 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 ## Building MILC with HISQ MG
 
-At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in.
+At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in. As noted above, you need the `feature/staggMG` branch of [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/) to use HISQ MG in MILC.
 
 ```
 QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
@@ -84,7 +86,7 @@ popd
 
 As a note, no changes are needed for a build of MILC RHMC because it does not support MG acceleration (yet).
 
-## Modifying a MILC Measurement Input File for MG
+# Running MILC with MG: modifying existing measurement files
 
 As a baseline, we'll consider a compile _without_ `-DMULTIGRID` defined during the build.
 
@@ -164,7 +166,7 @@ forget_ksprop
 
 When we change to compiling with `-DMULTIGRID`, a new parameter needs to be added after `set_type multimass` in the definition of the set: the inversion type. This can take one of two values, `CG` or `MG`. We will consider the two cases separately below:
 
-### `inv_type CG`
+## `inv_type CG`
 
 In the case where you still want to use CG for a given set of propagators, all that you need to do is add `inv_type CG` and make no other changes. As a representative example, the parameters for set 0 are changed as:
 
@@ -182,7 +184,7 @@ precision 2
 
 That's all.
 
-### `inv_type MG`
+## `inv_type MG`
 
 In the case where you want to use MG for a set of propagators, you need to make two changes: first, adding `inv_type MG`, and second, specifying an MG parameter input file. As a representative example, the parameters for set 0 are changed as:
 
@@ -223,7 +225,7 @@ A description of the three options:
 * `THIN`: perform a "thin" rebuild of the MG setup, which is only updating the fine-level operator with potentially new gauge links and the updated mass. This should be used in the case where the MG coarse operator at a lighter mass is still a sufficiently good preconditioner at a marginally heavier mass.
 * `CG`: use CG as the solver instead of MG. This is generally meant to be used for rapid experimentation. In practice it is better to move any solves better suited for CG to an `inv_type CG` set of propagators.
 
-## Format of Multigrid Parameters File
+# Format of Multigrid Parameters File
 
 At the time of writing the MG parameters file exposes a minimal set of tunable parameters for a given MG solve. An example file which includes every possible parameter is described below. The parameters can be specified in any order. Blank lines and lines starting with `#` are ignored. If a parameter is unset a reasonable default is assigned internally.
 
@@ -307,4 +309,4 @@ deflate_poly_deg 20 # vary depending on matrix conditioning.
 
 ## Notes on Running
 
-With the above changes, `ks_spectrum_hisq` can be run as normal. 
+With the above changes, `ks_spectrum_hisq` can be run as normal.
