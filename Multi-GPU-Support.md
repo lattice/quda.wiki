@@ -13,19 +13,22 @@
 * [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
 ## Compiling for Multi-GPU
 
-To enable multi-GPU support, you need to set either `QUDA_MPI=on` or `QUDA_QMP=on` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  Cmake should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand). If you are using OpenMPI, we recommend using version 4.0.x.
+To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=ON` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  `cmake` should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand). If you are using OpenMPI, we recommend using version 4.0.x.
 
 #### Compiling QMP and QIO
 
-QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp).  Once built ensure that the file `qmp/bin/qmp-config` is readable and executable in your environment: `chmod +xr $PATH_TO_QMP_INSTALLATION/bin/qmp-config`. 
+We recommend using QUDA's automated download and compile feature, documented [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp).
 
-QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency.  This is most easily obtained using recursive cloning `git clone --recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, then `make` and finally `make install`.
+If a custom compilation is needed/desired (possibly with Cray `CC`), you can compile QMP and QIO + c-lime manually. We advise using the `2-5-3` tag of QMP and the `extended` branch of QIO.
 
-Alternatively, one can use QUDA's automated download and compile feature, documented [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp)
+* QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp). 
+* QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency. This is most easily obtained using recursive cloning `git clone --recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, including the `--with-qmp=[...]` flag to specify a QMP install directory, then `make` and finally `make install`.
 
 ## Running
 
-Running on multiple GPUs is similar to running any other MPI application.  In general, one process will be assigned to each GPU, unless one is running with CUDA MPS enabled.  One important thing to note is to make sure that all of QUDA's environmental variables are propagated to all processes, since these control some of QUDA's internal control flow, each process should see the same variable settings.  Perhaps the easiest way to do this is to use a run script as given [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance). Alternatively one can set the broadcast of environment variables using the job launcher, e.g., with OpenMPI's mpirun using `-x QUDA_RESOURCE_PATH=/path/to/somewhere`.  
+Running on multiple GPUs is similar to running any other MPI application.  In general, one process will be assigned to each GPU. Make sure that all of QUDA's environmental variables are propagated to all processes since these control some of QUDA's internal control flow. The run/bind scripts given [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) handle this automatically. Alternatively, one can set the broadcast of environment variables using the job launcher, e.g., with OpenMPI's mpirun using `-x QUDA_RESOURCE_PATH=/path/to/somewhere`.
+
+Of note, if strictly necessary QUDA can be run under MPS (enabling GPU oversubscription with minimal overheads). This can be done via the `QUDA_ENABLE_MPS` environment variable. This is only for reference; in general you never need to do this.
 
 ## Running QUDA's tests
 
@@ -37,7 +40,7 @@ When running QUDA through a host application, typically the host application is 
 
 ##  Multi-GPU emulation
 
-To aid performance modelling and debugging, it is possible to switch on communication in a given dimension, even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
+To aid performance modelling and debugging, it is possible to switch on "emulated" communication in a given dimension (using rank-local pack/unpack kernels), even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
 ```
 dslash_test --partition 1     ## enable x dimension communication
 dslash_test --partition 6     ## enable y and z dimension communication
@@ -50,7 +53,9 @@ QUDA will automatically detect multiple GPUs in the same node and use direct pee
 
 ## GPU Direct RDMA and CUDA-aware MPI
 
-QUDA can be optionally support GPU-aware MPI and GPU Direct RDMA (GDR), i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  By default this option is disabled since passing a GPU pointer to an MPI library that is unaware of GPUs will lead to undefined behaviour (most likely a segmentation fault).  This can be enabled by setting the environment variable `QUDA_ENABLE_GDR=1`.  When doing so, you should ensure that the MPI library you are using is also GPU enabled and the network drivers support it.  For Mellanox Infiniband, this means OFED v2.1 or v3.1 and later (which depends on which IB card is in your system), as well as installation of the NVIDIA peer memory driver.  Details for Mellanox can be found [here](http://www.mellanox.com/page/products_dyn?product_family=116).
+QUDA can be optionally support GPU-aware MPI and GPU Direct RDMA (GDR), i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  By default this option is disabled since passing a GPU pointer to an MPI library that is unaware of GPUs will lead to undefined behaviour (most likely a segmentation fault).  This can be enabled by setting the environment variable `QUDA_ENABLE_GDR=1`.
+
+When doing so, you should ensure that the MPI library you are using is also GPU enabled and the network drivers support it.  For Mellanox Infiniband, this means OFED v2.1 or v3.1 and later (which depends on which IB card is in your system). Details for Mellanox can be found [here](http://www.mellanox.com/page/products_dyn?product_family=116). As another note, GDR sometimes does not work if the GPUs are in exclusive mode.
 
 On systems that do not support GDR, but are running a CUDA-aware MPI library, e.g., OpenMPI, MVAPICH2, then the MPI library can automatically stage the MPI buffers in CPU memory if provided with a GPU pointer.  Typically letting the MPI library take care of this staging is slower than having QUDA do it since it introduces unnecessary synchronization.  However, we note that on systems that do not have a NIC available, enabling GDR support and using this in combination with GPU-aware MPI can be beneficial for debugging, if not performance.
 
@@ -65,11 +70,11 @@ Below we give an example run script of how to use OpenMPI with GDR support and i
 
 ### MVAPICH2
 
-Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/2.3/).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
+Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
 
 To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions are [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#mvapich2-1).
 
-### Cray MPI
+### Cray MPI (legacy, will be updated for Perlmutter)
 
 To GPU-awareness on Cray's MPI you need to set the environment variable `MPICH_RDMA_ENABLED_CUDA=1`.  At present Cray's implementation provides no user control over which messages will be exchanged using RDMA versus using host staging.  This means that MPI exchange can go through the CPU memory with no means to force enable RDMA.  The end result is that only very small volumes will utilize RDMA on Cray's XC platform, which most likely means only coarse grids with multigrid.
 
