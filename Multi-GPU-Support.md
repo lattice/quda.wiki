@@ -399,6 +399,97 @@ export MV2_IBA_HCA=${NIC_REORDER[lrank]}
 numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
 ```
 
+### SpectrumMPI
+
+A reference run script and binding script for Summit is given below. The script assumes that the environment variable `APP` has been defined as the full executable plus arguments.
+
+**Run script:**
+
+```
+#!/bin/bash -v
+#BSUB -P XXX
+#BSUB -W 2:00
+#BSUB -nnodes 432
+#BSUB -J jobname
+#BSUB -o jobOut.%J
+#BSUB -e jobErr.%J
+##### -cn_cu 'maxcus=48' # Set to num nodes / 18 to constrain racks; reduces throughput
+#BSUB -alloc_flags "smt4"
+
+# submit with
+# bsub run.lsf
+
+nodes=432
+ranks=$[${nodes} * 6]
+
+export QUDA_ENABLE_GDR=1
+export QUDA_RESOURCE_PATH=`pwd`/tunecache
+mkdir -p $QUDA_RESOURCE_PATH
+
+# Generally HISQ MG only
+#export QUDA_ENABLE_DEVICE_MEMORY_POOL=0
+#export QUDA_ENABLE_MANAGED_MEMORY=1
+#export QUDA_ENABLE_MANAGED_PREFETCH=1
+
+# Prepare executable name
+EXE=...
+ARGS=...
+export APP="${EXE} ${ARGS}"
+
+# Setup for jsrun
+export OMP_NUM_THREADS=7
+
+echo "START_RUN: `date`"
+
+# each resource set is one entire nodes, with 6 total MPI ranks each,
+# with complete visibility of all 6 GPUs and 42 CPU cores (both sockets)
+jsrun --nrs ${nodes} -a6 -g6 -c42 -dpacked -b packed:7 --latency_priority gpu-cpu --smpiargs="-gpu" ./bind-6gpu.sh
+
+echo "FINISH_RUN: `date`"
+```
+
+**Binding script:**
+
+```
+#!/bin/bash
+
+lrank=$(($PMIX_RANK % 6))
+
+echo $APP
+
+case ${lrank} in
+ [0])
+ export PAMI_IBV_DEVICE_NAME=mlx5_0:1
+ numactl --physcpubind=0,4,8,12,16,20,24 --membind=0 $APP
+ ;;
+
+ [1])
+ export PAMI_IBV_DEVICE_NAME=mlx5_0:1
+ numactl --physcpubind=28,32,36,40,44,48,52 --membind=0 $APP
+ ;;
+
+ [2])
+ export PAMI_IBV_DEVICE_NAME=mlx5_0:1
+ numactl --physcpubind=56,60,64,68,72,76,80 --membind=0 $APP
+ ;;
+
+ [3])
+ export PAMI_IBV_DEVICE_NAME=mlx5_3:1
+ numactl --physcpubind=88,92,96,100,104,108,112 --membind=8 $APP
+ ;;
+
+ [4])
+ export PAMI_IBV_DEVICE_NAME=mlx5_3:1
+ numactl --physcpubind=116,120,124,128,132,136,140 --membind=8 $APP
+ ;;
+
+ [5])
+ export PAMI_IBV_DEVICE_NAME=mlx5_3:1
+ numactl --physcpubind=144,148,152,156,160,164,168 --membind=8 $APP
+ ;;
+esac
+```
+
 ## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
 
 There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  However, since it has the lowest latency, QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.
