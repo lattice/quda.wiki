@@ -114,7 +114,7 @@ function run_milc() {
 ```
 
 Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
-```
+```diff
 #!/bin/bash -l
 #SBATCH --partition=regular
 #SBATCH --nodes=96
@@ -126,16 +126,16 @@ Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
 #SBATCH --partition=normal
 #SBATCH --constraint=gpu
 
-export QUDA_ENABLE_DEVICE_MEMORY_POOL=1 # to fit large problem on 32 nodes set this to 0
-export QUDA_MILC_HISQ_RECONSTRUCT=13 # set QUDA-MILC solver optimization
-export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
-export QUDA_RESOURCE_PATH=. # set path for storing tunecache file
-export QUDA_ENABLE_GDR=1 # enable GPU Direct RDMA (no benefit on Cray)
-export CUDA_DEVICE_MAX_CONNECTIONS=1
++export QUDA_ENABLE_DEVICE_MEMORY_POOL=1 # to fit large problem on 32 nodes set this to 0
++export QUDA_MILC_HISQ_RECONSTRUCT=13 # set QUDA-MILC solver optimization
++export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
++export QUDA_RESOURCE_PATH=. # set path for storing tunecache file
++export QUDA_ENABLE_GDR=1 # enable GPU Direct RDMA (no benefit on Cray)
++export CUDA_DEVICE_MAX_CONNECTIONS=1
 
-export MPICH_RDMA_ENABLED_CUDA=1 # enable GPU Direct RDMA (no benefit on Cray)
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-module load daint-gpu
++export MPICH_RDMA_ENABLED_CUDA=1 # enable GPU Direct RDMA (no benefit on Cray)
++export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
++module load daint-gpu
 
   # load the run_milc() function
   . milc_in.sh
@@ -171,11 +171,11 @@ module load daint-gpu
   nz=72
   nt=144
 
-  # set process topology: custom addition
-  px=2
-  py=2
-  pz=3
-  pt=8
++ # set process topology: custom addition
++ px=2
++ py=2
++ pz=3
++ pt=8
 
  [...]
 ```
