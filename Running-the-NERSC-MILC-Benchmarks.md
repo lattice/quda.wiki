@@ -77,7 +77,7 @@ More information on these environment variables is available on the [QUDA Enviro
 
 ## Single GPU / single CPU systems
 
-For running on systems with one GPU and one CPU per node, e.g., Cray systems, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
+For running on systems with one GPU and one CPU per node, e.g., Piz Daint, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
 
 The listings below show the modified milc_in.sh (in `MILC_APEX/benchmarks` directory) and run_large.sh (in `MILC_APEX/benchmarks/large`) scripts required for running the large problem MILC benchmark on 96 nodes of Piz Daint using QUDA.  The required environmental variables for running with QUDA are set in run_large.sh.
 
@@ -110,88 +110,7 @@ function run_milc() {
       command="cat ";
       echo "Debugging script with cat"
     fi
-    $command <<EOI
-    prompt 0
-    nx $nx
-    ny $ny
-    nz $nz
-    nt $nt
-    iseed 4563421
-    n_pseudo 5
-    load_rhmc_params rationals_m001m05m5.test1
-    beta 6.3
-    n_dyn_masses 3
-    dyn_mass .001 .05 .5
-    dyn_flavors 2 1 1
-    u0  0.890
- 
-    warms $warms
-    trajecs 0
-    traj_between_meas 40
-    microcanonical_time_step .05
-    steps_per_trajectory 20
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 0
-    fresh
-    $save_cmd
-
-    warms 0
-    trajecs $trajecs
-    traj_between_meas 2
-    microcanonical_time_step .0333
-    steps_per_trajectory 30
-    cgresid_md_fa_gr 1e-5 1e-5 1e-5
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 3
-    max_cg_prop 500
-    max_cg_prop_restarts 1
-    npbp_reps 1
-    prec_pbp 2
-    mass 0.01
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.05
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.5
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    $reload_cmd
-    forget
-EOI
-}
+    [...]
 ```
 
 Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
@@ -252,53 +171,22 @@ module load daint-gpu
   nz=72
   nt=144
 
-  # set process topology
+  # set process topology: custom addition
   px=2
   py=2
   pz=3
   pt=8
 
-  N=$(( $total_nodes*$cores_per_node/$threads_per_rank ))  # total ranks
-  S=$(( $N/$total_nodes/$numa_per_node ))                 # ranks per socket
-
-  # sanity check for parameters
-  if [ $(( $N*$threads_per_rank )) -gt $(( total_nodes*$cores_per_node )) ]; then
-    echo "$0: ERROR, number of threads exceeds total concurrency, aborting"
-    exit;
-  else
-    echo "$0: Using $N MPI rank(s), $S rank(s) per NUMA domain, $threads_per_rank thread(s) per rank"
-  fi
-
-  dimension=${nx}x${ny}x${nz}x${nt}
-  checklat=$dimension.chklat
-  if [ "$build_lattice" == "true" ]; then
-    warms=40
-    trajecs=2
-    save_cmd="save_serial $checklat"
-    reload_cmd="continue"
-    echo "$0: Building lattice $dimension on $total_nodes nodes"
-  else
-    warms=0
-    trajecs=2
-    save_cmd="forget"
-    reload_cmd="reload_parallel $checklat"
-    echo "$0: Running lattice $dimension on $total_nodes nodes"
-  fi
-
-  # Run MILC
-  export OMP_NUM_THREADS=$threads_per_rank
-  echo -n "$0: Begin time: "; date
-  run_milc
-  echo -n "$0: End time: "; date
+ [...]
 ```
 
 ### Multi-GPU and / or multi-GPU dual-socket systems
 
-See also the discussion [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) for instructions on how to use OpenMPI/UCX and/or MVAPICH MPI.
+See the discussion [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) for instructions on how to use OpenMPI/UCX and/or MVAPICH MPI.
 
 On systems with multiple GPUs and / or multiple NICs, it is important to bind each process to the correct CPU core, and to ensure that a given GPU uses the correct NIC to minimize on-node memory traffic and maximize inter-node bandwidth.  Peer-to-peer communication and GPU Direct RDMA performance are critical for the scalability of MILC.
 
-In order to achieve correct NUMA placement we have found numactl to be most robust method on systems with multiple GPUs and CPUs.  To this end, we found it easier to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file).  We thus use the run.sh script (Listing 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
+In order to achieve correct NUMA placement we have found `numactl` to be most robust method on systems with multiple GPUs and CPUs. One easy approach is to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file). In this case, we use the run.sh script (Listing 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
 
 As an example, we now consider running the medium benchmark using 8 GPUs.  With a global problem size 36x36x36x72, we decompose the problem onto 8 processes.  In general, we seek a local volume that minimizes surface area (e.g., symmetric decompositions), while also minimizing the splitting of the fastest running X dimension.  E.g., 1x1x2x4 is superior to 2x2x1x2, although they have equal volumes, the former does not split the X dimension and so there are no strided memory access patterns when updating the halos.  We set the node topology with the node_geometry option in the sixth line of the input.  With a topology 1x1x2x4 this gives each GPU a problem of size 36x36x18x18.  
 
@@ -318,9 +206,10 @@ module load openmpi/1.10.7
 mpirun -np 8 -npernode 8 --bind-to none --mca btl sm,self,openib \
    --mca btl_openib_want_cuda_gdr 1 --mca btl_openib_cuda_rdma_limit 4000000000 \
     -x APP="./su3_rhmd_hisq input" ./run.sh
+```
 
-
-Table 4  "run.sh" script
+Listing 4 "run.sh" script
+```
 #!/bin/bash
 # Number of physical CPU cores per GPU
 export OMP_NUM_THREADS=4
@@ -383,7 +272,7 @@ export OMPI_MCA_btl_openib_if_include=mlx5_3
 esac
 ```
 
-Listing 4: Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
+Listing 5: Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 36
@@ -467,7 +356,7 @@ Listing 4: Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
     forget
 ```
 
-Listing 5: Large input file: the only difference from the medium input file above are the problem sizes (nx,ny,nz,nt) and the name of the checkpoint file to use (reload_parallel).  A minimum of 32x (16 GiB) GPUs are required.
+Listing 6: Large input file: the only difference from the medium input file above are the problem sizes (nx,ny,nz,nt) and the name of the checkpoint file to use (reload_parallel).  A minimum of 32x (16 GiB) GPUs are required.
 ```
     prompt 0
     nx 72
