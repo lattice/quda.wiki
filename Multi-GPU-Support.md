@@ -11,6 +11,8 @@
 * [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
 * [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
+* [Legacy Information](https://github.com/lattice/quda/wiki/Multi-GPU-Support/_edit#legacy-information)
+
 ## Compiling for Multi-GPU
 
 To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=ON` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  `cmake` should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand). If you are using OpenMPI, we recommend using version 4.0.x.
@@ -63,10 +65,9 @@ It should be noted that enabling GDR will never make the performance worse, sinc
 
 ### OpenMPI
 
-Instructions for building CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=buildcuda).
-Instructions for running CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=runcuda).
+We recommend taking advantage of OpenMPI provided by your system administrator and working with them if you see sub-par performance. Below we give an example run script of how to use OpenMPI with GDR support and instructions for optimal process placement.
 
-Below we give an example run script of how to use OpenMPI with GDR support and instructions for optimal process placement.
+For reference, for ex. for local workstation experiments, instructions for building CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=buildcuda) and instructions for running CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=runcuda).
 
 ### MVAPICH2
 
@@ -115,144 +116,9 @@ We see that there are eight GPUs and four NICs as expected.  The critical point 
 
 ### Open MPI <= 3 (without UCX)
 
-The script below (for OpenMPI) achieves that.  To use this script with QUDA's dslash_test, running on 16 nodes of DGX-1, it would be launched with something like
-```
-mpirun 
- -np 128                                                                    # total number of processes
- -npernode 8                                                                # number of processes per node
- --bind-to none                                                             # lets the user overrule binding using numactl
- -hostfile ./hostfile                                                       # list of hosts we want to run on
- --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
- --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
- --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
- -x EXE="./dslash_test"                                                     # executable
- -x ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
- ./run.sh                                                                   # name of the below script
-```
-In the `run.sh` script we set the order of CUDA devices as how they will be mapped to the local MPI ranks (the `REORDER` variable).  Given this order, we ensure that the closest NIC for a given process is assigned, and furthermore we set the the CPU cores available for each process to obtain the correct non-overlapping NUMA mapping.
-```bash
-#!/bin/bash                                                                                                                                                                                                                                                
+Moved to the legacy section [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support/_edit#open-mpi--3-without-ucx-1). Best practices is to use the most up-to-date version of OpenMPI with UCX.
 
-# QUDA specific-environment variables                                                                                                                                                                                                                      
 
-# set the QUDA tunecache path                                                                                                                                                                                                                              
-export QUDA_RESOURCE_PATH=.
-
-# enable GDR support                                                                                                                                                                                                                                       
-export QUDA_ENABLE_GDR=1
-
-export CUDA_DEVICE_MAX_CONNECTIONS=1
-
-# this is the list of GPUs we have                                                                                                                                                                                                                         
-GPUS=(0 1 2 3 4 5 6 7)
-
-# This is the list of NICs we should use for each GPU                                                                                                                                                                                                      
-# e.g., associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3                                                                                                                                                                
-NICS=(mlx5_0 mlx5_0 mlx5_1 mlx5_1 mlx5_2 mlx5_2 mlx5_3 mlx5_3)
-
-# This is the list of CPU cores we should use for each GPU                                                                                                                                                                                                 
-# e.g., 2x20 core CPUs split into 4 threads per process with correct NUMA assignment                                                                                                                                                                       
-CPUS=(1-4 5-8 10-13 15-18 21-24 25-28 30-33 35-38)
-
-# Number of physical CPU cores per GPU                                                                                                                                                                                                                     
-export OMP_NUM_THREADS=4
-
-# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)                                                                                                                                                                      
-REORDER=(0 1 2 3 4 5 6 7)
-
-# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                                
-export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]},${GPUS[${REORDER[6]}]},${GPUS[${REORDER[7]}]}"
-NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]} ${NICS[${REORDER[6]}]} ${NICS[${REORDER[7]}]})
-CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]} ${CPUS[${REORDER[6]}]} ${CPUS[${REORDER[7]}]})
-
-APP="$EXE $ARGS"
-
-lrank=$OMPI_COMM_WORLD_LOCAL_RANK
-
-export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
-
-numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
-```
-In the example above, the `REORDER` variable tells us the order we want the GPUs to map to the local MPI process.  Here we have only used the default ordering, e.g., `REORDER=(0 1 2 3 4 5 6 7)`, which would produce an optimal mapping for a local 1x2x2x2 process topology (e.g., given the NVLink topology of DGX-1, GPU 0 can communicate with GPUs 1, 2 and 4 which are the only GPUs needed for this 3-d topology).  However, if we were running with 1x1x2x4 local process topology (given that the default MPI process topology is `((pt*Nz + pz)Ny + py)Nx + px` then process 0 would need to be able to communicate with processes 1 (Z +/-), 2 (T+) and  6 (T-), but GPU 0 only has connections to GPUs 1, 2, 3, and 4.**  So in this case, we would want to use `REORDER=(0 1 2 3 6 7 4 5)` which would map GPU 4 to process 6 providing the optimal peer-to-peer connectivity matrix.
-
-** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
-
-### Asymmetric Topologies
-
-On asymmetric systems where some GPUs are on one side of the QPI bus and the NIC is on the other, care must be taken since the QPI bus cannot efficiently forward the memory traffic between attached PCIe devices.  For example the following system has four GPUs and a NIC one socket, with two GPUs and not NIC on the other socket.  This system will only give efficient GDR support for the first four GPUs, with the other two needing to stage their inter-node memory traffic explicitly through CPU memory.
-```
-	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	mlx5_0	CPU Affinity
-GPU0	 X 	PIX	PHB	PHB	SOC	SOC	PHB	0-9
-GPU1	PIX	 X 	PHB	PHB	SOC	SOC	PHB	0-9
-GPU2	PHB	PHB	 X 	PIX	SOC	SOC	PHB	0-9
-GPU3	PHB	PHB	PIX	 X 	SOC	SOC	PHB	0-9
-GPU4	SOC	SOC	SOC	SOC	 X 	PHB	SOC	10-19
-GPU5	SOC	SOC	SOC	SOC	PHB	 X 	SOC	10-19
-mlx5_0	PHB	PHB	PHB	PHB	SOC	SOC	 X 	
-```
-
-To enable such a setup, the environment variable `QUDA_ENABLE_GDR_BLACKLIST` can be used to exclude a given number of GPUs from using GDR, and instead will fallback to using explicit staging through CPU memory.  The below is an example of how to do this for the above topology using OpenMPI. 
-```
-mpirun
- -np 48                                                                     # total number of processes
- -npernode 6                                                                # number of processes per node
- --bind-to none                                                             # lets the user overrule binding using numactl
- -hostfile ./hostfile                                                       # list of hosts we want to run on
- --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
- --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
- --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
- -x EXE="./dslash_test"                                                     # executable
- -x ARGS="--gridsize 2 2 2 6 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
- ./run.sh
-```
-where run.sh would be as given below
-```bash
-#!/bin/bash
-
-# QUDA specific-environment variables
-
-# set the QUDA tunecache path
-export QUDA_RESOURCE_PATH=.
-
-# enable GDR support
-export QUDA_ENABLE_GDR=1
-
-# exclude GPUs 4 and 5 from GDR since it's across QPI
-export QUDA_ENABLE_GDR_BLACKLIST="4,5"
-
-export CUDA_DEVICE_MAX_CONNECTIONS=1
-
-# this is the list of GPUs we have
-GPUS=(0 1 2 3 4 5)
-
-# This is the list of NICs we should use for each GPU
-NICS=(mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0)
-
-# This is the list of CPU cores we should use for each GPU
-# e.g., 2x10 core CPUs split into 2 threads per process with correct NUMA assignment
-CPUS=(1-2 3-4 5-6 7-8 10-11 15-16)
-
-# Number of physical CPU cores per GPU
-export OMP_NUM_THREADS=2
-
-# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)
-REORDER=(0 1 2 3 4 5)
-
-# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                         
-       
-export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]}"
-NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]})
-CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]})
-
-APP="$EXE $ARGS"
-
-lrank=$OMPI_COMM_WORLD_LOCAL_RANK
-
-export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
-
-numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
-
-```
 
 ### OpenMPI 4 with UCX
 
@@ -302,7 +168,11 @@ numactl --physcpubind=${CPU_REORDER[$lrank]} \
 
 ```
 
-The corresponding MPI launch command is then
+In the example above, the `REORDER` variable tells us the order we want the GPUs to map to the local MPI process.  Here we have only used the default ordering, e.g., `REORDER=(0 1 2 3 4 5 6 7)`, which would produce an optimal mapping for a local 1x2x2x2 process topology (e.g., given the NVLink topology of DGX-1, GPU 0 can communicate with GPUs 1, 2 and 4 which are the only GPUs needed for this 3-d topology).  However, if we were running with 1x1x2x4 local process topology (given that the default MPI process topology is `((pt*Nz + pz)Ny + py)Nx + px` then process 0 would need to be able to communicate with processes 1 (Z +/-), 2 (T+) and  6 (T-), but GPU 0 only has connections to GPUs 1, 2, 3, and 4.**  So in this case, we would want to use `REORDER=(0 1 2 3 6 7 4 5)` which would map GPU 4 to process 6 providing the optimal peer-to-peer connectivity matrix.
+
+** This is the default for QUDA and MILC.  BQCD on the other hand uses the inverse of this mapping `((px*Ny + py)Nz + pz)Nt + pt`.  In this case, BQCD mapping would actually provide the optimal peer-to-peer mapping with the default GPU order.
+
+Given the above binding script, the corresponding MPI launch command is then **(note: update with latest version of UCX)**:
 
 ```
 export UCX_TLS=rc,sm,cuda_copy,gdr_copy,cuda_ipc                           # select transports
@@ -551,3 +421,144 @@ By combining the explicit policy choice with the above variables, we can benchma
 For communication benchmarking, the dslash_test and staggered_dslash_test programs will report the effective bi-directional bandwidth sustained by the algorithm (just grep the output for “bi”).  See the below results for an example taken between two GPUs connected using PCIe peer-to-peer.  With the full computation enabled we are unable to see what the actual achieved bi-directional bandwidth is, e.g., it plateaus once all the communications are hidden by the local computation, but when you only do the communications we see the expected behavior and the bi-directional bandwidth is saturating at 19 GB/s.  What we can also see is the bandwidth doesn't saturate until a relatively large local volume: this is the motivation for future work using a SHMEM-style programming model where all peer-to-peer reads and write will be done by reading and writing directly to neighboring GPUs, which has significantly lower latency.
 
 ![](https://github.com/lattice/lattice.github.com/blob/master/results/bidir.png)
+
+# Legacy Information
+
+## Asymmetric Topologies
+
+On asymmetric systems where some GPUs are on one side of the QPI bus and the NIC is on the other, care must be taken since the QPI bus cannot efficiently forward the memory traffic between attached PCIe devices.  For example the following system has four GPUs and a NIC one socket, with two GPUs and not NIC on the other socket.  This system will only give efficient GDR support for the first four GPUs, with the other two needing to stage their inter-node memory traffic explicitly through CPU memory.
+```
+	GPU0	GPU1	GPU2	GPU3	GPU4	GPU5	mlx5_0	CPU Affinity
+GPU0	 X 	PIX	PHB	PHB	SOC	SOC	PHB	0-9
+GPU1	PIX	 X 	PHB	PHB	SOC	SOC	PHB	0-9
+GPU2	PHB	PHB	 X 	PIX	SOC	SOC	PHB	0-9
+GPU3	PHB	PHB	PIX	 X 	SOC	SOC	PHB	0-9
+GPU4	SOC	SOC	SOC	SOC	 X 	PHB	SOC	10-19
+GPU5	SOC	SOC	SOC	SOC	PHB	 X 	SOC	10-19
+mlx5_0	PHB	PHB	PHB	PHB	SOC	SOC	 X 	
+```
+
+To enable such a setup, the environment variable `QUDA_ENABLE_GDR_BLACKLIST` can be used to exclude a given number of GPUs from using GDR, and instead will fallback to using explicit staging through CPU memory.  The below is an example of how to do this for the above topology using OpenMPI. 
+```
+mpirun
+ -np 48                                                                     # total number of processes
+ -npernode 6                                                                # number of processes per node
+ --bind-to none                                                             # lets the user overrule binding using numactl
+ -hostfile ./hostfile                                                       # list of hosts we want to run on
+ --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
+ --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
+ --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
+ -x EXE="./dslash_test"                                                     # executable
+ -x ARGS="--gridsize 2 2 2 6 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
+ ./run.sh
+```
+where run.sh would be as given below
+```bash
+#!/bin/bash
+
+# QUDA specific-environment variables
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+
+# exclude GPUs 4 and 5 from GDR since it's across QPI
+export QUDA_ENABLE_GDR_BLACKLIST="4,5"
+
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
+# this is the list of GPUs we have
+GPUS=(0 1 2 3 4 5)
+
+# This is the list of NICs we should use for each GPU
+NICS=(mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0 mlx5_0)
+
+# This is the list of CPU cores we should use for each GPU
+# e.g., 2x10 core CPUs split into 2 threads per process with correct NUMA assignment
+CPUS=(1-2 3-4 5-6 7-8 10-11 15-16)
+
+# Number of physical CPU cores per GPU
+export OMP_NUM_THREADS=2
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)
+REORDER=(0 1 2 3 4 5)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                         
+       
+export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]})
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
+
+numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
+
+```
+
+## Open MPI <= 3 (without UCX)
+
+The script below (for OpenMPI) achieves that.  To use this script with QUDA's dslash_test, running on 16 nodes of DGX-1, it would be launched with something like
+```
+mpirun 
+ -np 128                                                                    # total number of processes
+ -npernode 8                                                                # number of processes per node
+ --bind-to none                                                             # lets the user overrule binding using numactl
+ -hostfile ./hostfile                                                       # list of hosts we want to run on
+ --mca btl sm,self,openib                                                   # enable intra-node, loop back to self, and IB
+ --mca btl_openib_want_cuda_gdr 1                                           # enable GDR for MPI
+ --mca btl_openib_cuda_rdma_limit 1000000000                                # set the largest message size for GDR
+ -x EXE="./dslash_test"                                                     # executable
+ -x ARGS="--gridsize 2 2 4 8 --dim 24 24 24 24 --prec double --niter 10000" # executable run-time options
+ ./run.sh                                                                   # name of the below script
+```
+In the `run.sh` script we set the order of CUDA devices as how they will be mapped to the local MPI ranks (the `REORDER` variable).  Given this order, we ensure that the closest NIC for a given process is assigned, and furthermore we set the the CPU cores available for each process to obtain the correct non-overlapping NUMA mapping.
+```bash
+#!/bin/bash                                                                                                                                                                                                                                                
+
+# QUDA specific-environment variables                                                                                                                                                                                                                      
+
+# set the QUDA tunecache path                                                                                                                                                                                                                              
+export QUDA_RESOURCE_PATH=.
+
+# enable GDR support                                                                                                                                                                                                                                       
+export QUDA_ENABLE_GDR=1
+
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
+# this is the list of GPUs we have                                                                                                                                                                                                                         
+GPUS=(0 1 2 3 4 5 6 7)
+
+# This is the list of NICs we should use for each GPU                                                                                                                                                                                                      
+# e.g., associate GPU0,1 with MLX0, GPU2,3 with MLX1, GPU4,5 with MLX2 and GPU6,7 with MLX3                                                                                                                                                                
+NICS=(mlx5_0 mlx5_0 mlx5_1 mlx5_1 mlx5_2 mlx5_2 mlx5_3 mlx5_3)
+
+# This is the list of CPU cores we should use for each GPU                                                                                                                                                                                                 
+# e.g., 2x20 core CPUs split into 4 threads per process with correct NUMA assignment                                                                                                                                                                       
+CPUS=(1-4 5-8 10-13 15-18 21-24 25-28 30-33 35-38)
+
+# Number of physical CPU cores per GPU                                                                                                                                                                                                                     
+export OMP_NUM_THREADS=4
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)                                                                                                                                                                      
+REORDER=(0 1 2 3 4 5 6 7)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping                                                                                                                                                
+export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]},${GPUS[${REORDER[4]}]},${GPUS[${REORDER[5]}]},${GPUS[${REORDER[6]}]},${GPUS[${REORDER[7]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]} ${NICS[${REORDER[4]}]} ${NICS[${REORDER[5]}]} ${NICS[${REORDER[6]}]} ${NICS[${REORDER[7]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]} ${CPUS[${REORDER[4]}]} ${CPUS[${REORDER[5]}]} ${CPUS[${REORDER[6]}]} ${CPUS[${REORDER[7]}]})
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export OMPI_MCA_btl_openib_if_include=${NIC_REORDER[lrank]}
+
+numactl --physcpubind=${CPU_REORDER[$lrank]} $APP
+```
+
