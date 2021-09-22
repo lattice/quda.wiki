@@ -34,7 +34,7 @@ where `N` is the number of cores / threads that the compilation node has.  We ty
 make install
 ```
 
-Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, QMP will fail to build unless OpenMPI has been configured with the MPI-1 compatibility option `--enable-mpi1-compatibility`.  The solution is to either enable this option in the OpenMPI build or trivially edit the QMP source code to change the single occurrence of `MPI_Type_struct` to `MPI_type_create_struct` in `usqcd/src/QMP/lib/mpi/QMP_mem_mpi.c`.  Fixing this issue in QMP is tracked [here](https://github.com/usqcd-software/qmp/issues/8).
+Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, the the QMP version needs to be 2.5.3 (or higher). This happens automatically when using `-DQUDA_DOWNLOAD_USQCD=ON`. Alternatively, you can use an older version of QMP if you compile MPI with the compatibility option `--enable-mpi1-compatibility`, though in practice this should be unnecessary.
 
 ## Obtaining and compiling MILC
 
@@ -119,3 +119,5 @@ The main changes are:
 * Overriding the version of QIO downloaded to use `qio2-5-0` as described above.
 
 The instructions for building MILC are unchanged, just be mindful of the specific `git` commit id above. Finally, when running MILC with this version of QUDA, you will need to include the path to the QUDA shared library in your `LD_LIBRARY_PATH`.
+
+Note that the comment on compiling OpenMPI 4.x with `--enable-mpi1-compatibility` above still applies, since this requires QMP 2.5.2. Alternatively, one can trivially edit the QMP source code to change the single occurrence of `MPI_Type_struct` to `MPI_type_create_struct` in `usqcd/src/QMP/lib/mpi/QMP_mem_mpi.c`.
