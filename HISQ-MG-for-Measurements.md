@@ -1,9 +1,11 @@
 **This page is a WIP.**
 
-At the time of writing, HISQ MG can be used through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
+At the time of writing, HISQ MG can be used most effectively through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
-* QUDA: `release/1.1.x`
+* QUDA: `feature/optimized-kd-cleanup`
 * MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
+
+Note that, at this time, the recent optimized Kahler-Dirac work has not been ported to the generic kernels (GK) framework. This will be addressed as soon as possible after GK has been merged into develop.
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
 
@@ -21,7 +23,7 @@ USQCD_FLAGS="-DQUDA_DOWNLOAD_USQCD=ON"
 pushd .
 if [ ! -d $QUDA_SRC ]
 then
-  git clone --branch release/1.1.x https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
+  git clone --branch feature/optimized-kd-cleanup https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
 else
   cd $QUDA_SRC; git pull; cd ..
 fi
@@ -41,45 +43,25 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 ## Building MILC with HISQ MG
 
-At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in. As noted above, you need the `feature/staggMG` branch of [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/) to use HISQ MG in MILC.
+At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in. As noted above, you need the `feature/staggMG` branch of [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/) to use HISQ MG in MILC. There is a script in the `ks_spectrum` subdirectory that can be used to simplify building MILC with MG support. The script takes in the following command line arguments:
+
+* **Required**: `PATH_TO_CUDA` --- location of CUDA, most commonly `/usr/local/cuda` but may vary on some machines (for ex Summit), use `which nvcc` to help find the CUDA directory
+* **Required**: `PATH_TO_QUDA` --- location of the QUDA build
+* **Required**: `PATH_TO_QMP` --- location of a QMP _install_. When using QUDA to build QMP, this is `${PATH_TO_QUDA}/usqcd`
+* **Required**: `PATH_TO_QIO` --- location of a QIO _install_. When using QUDA to build QIO, this is `${PATH_TO_QUDA}/usqcd`
+* **Optional**: `POWER9` --- this can be set to `1` to add Power 9 specific compile flags to the MILC build
+
+A representative workflow that downloads and builds MILC is given below. Note that the `[...]` needs to be filled in as appropriate for your machine. Instead of passing environment variables before the call to the compile script, `PATH_TO_CUDA`, etc, can be `export`ed on the command line.
 
 ```
-QUDA_BUILD=$DESIRED_QUDA_BUILD_LOCATION
-USQCD_BUILD=${QUDA_BUILD}/usqcd
-
 pushd .
 git clone https://github.com/milc-qcd/milc_qcd.git
 cd milc_qcd
 git checkout feature/staggMG
 cd ks_spectrum
-cp ../Makefile .
+# cp ../Makefile . # unnecessary, the compile script handles this for you.
 
-# Uncomment ARCH, COMPILER, OPT for power9
-# Remove CTIME to remove overly verbose timing output. Useful for debugging.
-#ARCH="pow9" \
-#COMPILER="gnu" \
-#OPT="-O3 -Ofast" \
-MY_CC=mpicc \
-MY_CXX=mpicxx \
-CUDA_HOME=${PATH_TO_CUDA} \
-QUDA_HOME=${QUDA_BUILD} \
-WANTQUDA=true \
-WANT_FN_CG_GPU=true \
-WANT_FL_GPU=true \
-WANT_GF_GPU=true \
-WANT_FF_GPU=true \
-WANT_MIXED_PRECISION_GPU=2 \
-PRECISION=2 \
-MPP=true \
-OMP=true \
-WANTQIO=true \
-WANTQMP=true \
-QIOPAR=${USQCD_BUILD} \
-QMPPAR=${USQCD_BUILD} \
-CGEOM="-DFIX_NODE_GEOM -DFIX_IONODE_GEOM" \
-KSCGMULTI="-DKS_MULTICG=HYBRID -DMULTISOURCE -DMULTIGRID" \
-CTIME="-DNERSC_TIME -DCGTIME -DFFTIME -DGFTIME -DREMAP -DPRTIME -DIOTIME" \
-make -j 1 ks_spectrum_hisq
+PATH_TO_CUDA=[...] PATH_TO_QUDA=[...] PATH_TO_QMP=[...] PATH_TO_QIO=[...] ./compile_ks_spectrum_quda.sh
 
 popd
 ```
@@ -235,6 +217,8 @@ The following `mgparam.txt` file is tuned for a 16^4, beta = 6.5 quenched config
 mg_levels 4 # number of levels, not including deflation level.
 verify_results false # true; for debugging purposes only
 preconditioner_precision half # single; for sanity-check purposes only
+use_mma true # false; use tensor cores for the coarse operator construction (false is there for debugging only)
+optimized_kd true # false; this approach creates an optimized Kahler-Dirac operator which reduces memory overheads
 
 # misc
 mg_verbosity 0 true # false
@@ -245,8 +229,9 @@ mg_verbosity 3 true # false
 # setup
 
 # build level 2 from level 1
-nvec 1 64 # or 96, but 64 generally suffices
-geo_block_size 1 2 2 2 2 # cannot be changed: this is required for Kahler-Dirac preconditioning
+nvec 1 64 # or 96, which may be necessary for moderately configures
+geo_block_size 1 4 4 4 4 # coarsening of pseudo-fine Kahler-Dirac level
+# geo_block_size 1 2 2 2 2 # necessary for "optimized_kd false"
 setup_inv 1 cgnr # empirical; bicgstab, cgne also supported
 setup_tol 1 1e-5 # empirical
 setup_maxiter 1 500 # empirical
