@@ -12,7 +12,7 @@ Here we just describe a quick start, assuming you clone the latest development v
 4. Select options `ccmake .` This will show all options and you can modify them. A short description of the options is included as well.
 5. Run make using a parallel build `make -j 16`. In general the number of processes to use in parallel for building should match or slightly exceed the number of cores on your system,
 
-More details can be found at [[QUDA-Build-With-CMake]].
+Make sure you used the correct architecture for your GPUs in step 3. Default architecture is `sm_70` but you may want to specify different architectures such as `DQUDA_GPU_ARCH=sm_60` for a Pascal GPU or `-DQUDA_GPU_ARCH=sm_80` for A100. More details can be found at [[QUDA-Build-With-CMake]].
 
 ## Internal Tests
 
