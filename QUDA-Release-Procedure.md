@@ -26,9 +26,8 @@ to single, and keep memory requirements under 512 MB).
         git tag -a v0.4.0 -m 'Release 0.4.0'
         git push origin v0.4.0
 
-* Perform a `git archive master | tar xv` into a new directory
-(replacing "master" with the relevant branch name when doing a point
-release).
+* Perform a `git archive release/x.y.z | tar xv --directory` into a new directory
+(replacing "x.y.z" with the relevant branch name).
 
 * Remove the .gitignore file.
 
