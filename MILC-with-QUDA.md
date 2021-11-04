@@ -33,6 +33,7 @@ where `N` is the number of cores / threads that the compilation node has.  We ty
 ```
 make install
 ```
+**Note that this is required for the development version of QUDA since Nov 2021.** If you don't specify `-DCMAKE_INSTALL_PREFIX=[path]`) it will install in `<build_dir>/usqcd`.
 
 Finally note that when building with OpenMPI 4.x and above, due to the use of the deprecated `MPI_Type_struct`, the the QMP version needs to be 2.5.3 (or higher). This happens automatically when using `-DQUDA_DOWNLOAD_USQCD=ON`. Alternatively, you can use an older version of QMP if you compile MPI with the compatibility option `--enable-mpi1-compatibility`, though in practice this should be unnecessary.
 
