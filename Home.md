@@ -43,7 +43,6 @@ These pages give information on how to build QUDA using MPI
 
 QUDA has several features one can take advantage of to accelerate operator inversion. We list here some of the algorithms currently available.
 
-* [[Even-odd Preconditioning]]
 * [[EigCG, GMRES-DR, and FGMRES-DR]]
     1. [EigCG](https://github.com/lattice/quda/wiki/EigCG%2C-GMRES-DR%2C-and-FGMRES-DR#eigcg)
     2. [GMRES-DR](https://github.com/lattice/quda/wiki/EigCG%2C-GMRES-DR%2C-and-FGMRES-DR#gmres-dr)
@@ -98,6 +97,7 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 
 ## Using QUDA In Your LQCD applications
 
+* [[Clover Fermions]]
 * [[MILC with QUDA]]
     1. [Compiling QUDA](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-quda)
     2. [Compiling MILC](https://github.com/lattice/quda/wiki/MILC-with-QUDA#obtaining-and-compiling-milc)
