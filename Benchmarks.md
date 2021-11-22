@@ -35,7 +35,7 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 | Selene  | MG + FG   | NVIDIA A100 SXM	  | 64   |      241 |
 | Selene  | MG + FG   | NVIDIA A100 SXM	  | 128  |      150 |
 | Spock   | MG + FG   | AMD MI100	  | 64   |     640  |
-| Spock   | MG + FG   | AMD MI100	  | 64   |     485  |
+| Spock   | MG + FG   | AMD MI100	  | 128  |     485  |
 | Borg    | MG + FG   | AMD MI250	  | 64 (128x GCD) | 386 |
 
 ![](https://github.com/lattice/lattice.github.com/blob/master/results/chroma_ecp.png)
