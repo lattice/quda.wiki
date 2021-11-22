@@ -2,9 +2,6 @@ Here we give (hopefully) up-to date performance data from using QUDA (through a 
 
 Feel free to suggest any particular benchmark that we can add to this page.
 
-# Solver strong scaling
-
-(TODO)
 
 # Gauge Generation
 
