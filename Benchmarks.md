@@ -16,7 +16,7 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 * The one-flavor determinant contribution is evaluated using RHMC
 * A two-level time integration is used, with a fourth-order force-gradient integrator deployed`*`.  The pure-gauge contribution and heaviest two-flavor fermionic contributions are on the fine timescale, with all fermionic contributions on the coarse timescale. 
 
-`*` The original Titan baseline and Summit-noMG results used a minimum-norm Omelyan second-order integrator.
+`*` The original Titan-baseline and Summit-baseline results used a minimum-norm Omelyan second-order integrator.
 
 ### Solver Details
 
@@ -41,6 +41,8 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 | Spock   | MG + FG   | AMD MI100	  | 64   |     485  |
 | Borg    | MG + FG   | AMD MI250	  | 64 (128x GCD) | 386 |
 
+![](https://github.com/lattice/lattice.github.com/blob/master/results/chroma_ecp.png)
+
 
 Credits
 * Titan, Summit, Spock and Borg results: Bálint Joó (ORNL)
@@ -50,6 +52,8 @@ Credits
 * Chroma's force-gradient integrator implemented by Boram Yoon (Los Alamos)
 
 Spock and Borg results computed from speedup numbers [here](https://www.youtube.com/watch?v=Jj7o9iiy9qw&t=4s) relative to Titan baseline, accounting for reduction in numbers of GPUs.
+
+
 
 ## MILC
 
