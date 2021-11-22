@@ -14,7 +14,7 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 ### Monte Carlo Algorithm Details
 * The two-flavor determinant contribution is preconditioned using three levels of Hasenbusch mass preconditioning
 * The one-flavor determinant contribution is evaluated using RHMC
-* A two-level time integration is used, with a fourth-order force-gradient integrator deployed`*`.  The pure-gauge contribution is on the fine timescale, with all fermionic contributions on the coarse timescale. 
+* A two-level time integration is used, with a fourth-order force-gradient integrator deployed`*`.  The pure-gauge contribution and heaviest two-flavor fermionic contributions are on the fine timescale, with all fermionic contributions on the coarse timescale. 
 
 `*` The original Titan baseline and Summit-noMG results used a minimum-norm Omelyan second-order integrator.
 
@@ -47,11 +47,11 @@ Credits
 * Juelich Booster and Selene results: Mathias Wagner (NVIDIA)
 * qdpjit: Frank Winter (Jlab)
 * Chroma: Robert Edwards (Jlab) and Bálint Joó (ORNL)
-* Chroma's force-gradient integrator implemented by B
+* Chroma's force-gradient integrator implemented by Boram Yoon (Los Alamos)
 
 ## MILC
 
-The MILC ECP RHMC benchmark concerning running a 2+1+1 flavor HISQ-improved staggered fermion simulation.
+The MILC NERSC RHMC benchmark concerning running a 2+1+1 flavor HISQ-improved staggered fermion simulation.
 
 # Analysis
 
