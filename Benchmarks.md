@@ -45,6 +45,7 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 
 
 Credits
+* Chroma-QUDA multigrid HMC developed jointly by Kate Clark (NVIDIA) and Bálint Joó (ORNL)  
 * Titan, Summit, Spock and Borg results: Bálint Joó (ORNL)
 * Juelich Booster and Selene results: Mathias Wagner (NVIDIA)
 * qdpjit: Frank Winter (Jlab)
