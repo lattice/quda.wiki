@@ -49,7 +49,7 @@ Credits
 * Chroma: Robert Edwards (Jlab) and Bálint Joó (ORNL)
 * Chroma's force-gradient integrator implemented by Boram Yoon (Los Alamos)
 
-Spock and Borg results computed from speedup numbers [here](https://www.youtube.com/watch?v=Jj7o9iiy9qw&t=4s) relative to Titan baseline, accounting for reduction in numbers of GPUs.
+Spock and Borg results computed from speedup numbers [here](https://www.youtube.com/watch?v=Jj7o9iiy9qw&t=4s) relative to Titan baseline, accounting for reduction in numbers of GPUs.  For example, the Borg number is computed as (4006/166)*(1024/64) = 386 seconds.
 
 
 
