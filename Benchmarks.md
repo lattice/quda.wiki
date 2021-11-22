@@ -49,6 +49,8 @@ Credits
 * Chroma: Robert Edwards (Jlab) and Bálint Joó (ORNL)
 * Chroma's force-gradient integrator implemented by Boram Yoon (Los Alamos)
 
+Spock and Borg results computed from speedup numbers [here](https://www.youtube.com/watch?v=Jj7o9iiy9qw&t=4s) relative to Titan baseline, accounting for reduction in numbers of GPUs.
+
 ## MILC
 
 The MILC NERSC RHMC benchmark concerning running a 2+1+1 flavor HISQ-improved staggered fermion simulation.
