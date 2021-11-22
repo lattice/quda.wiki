@@ -1,4 +1,6 @@
-Here we give (hopefully) up-to date performance data from using QUDA (through a host application).  Given the nature of performance optimization and algorithmic innovation, this is an evolving document.  Feel free to suggest any particular benchmark.
+Here we give (hopefully) up-to date performance data from using QUDA (through a host application).  Given the nature of performance optimization and algorithmic innovation, this is an evolving document.  One has to take benchmarks between different machines that are significantly separated in time with a large pinch of salt.  E.g., the multigrid algorithm we were running in 2018 is not the same as the one running today.
+
+Feel free to suggest any particular benchmark that we can add to this page.
 
 # Solver strong scaling
 
@@ -30,14 +32,14 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 | Titan   | baseline  |	NVIDIA Tesla K20X | 1024 |     4006 |
 | Titan   | MG + FG   | NVIDIA Tesla K20X | 512  |      974 |
 | Summit  | baseline  | NVIDIA Tesla V100 | 128	 |     2878 |
-| Summit  | MG 	      | NVIDIA Tesla V100 | 128	 |      329 |
+| Summit  | MG + FG   | NVIDIA Tesla V100 | 128	 |      329 |
 | Juelich booster | MG | NVIDIA A100 SXM  | 64   |	285 |
 | Juelich booster | MG | NVIDIA A100 SXM  | 128  |	166 |
-| Selene  | MG        | NVIDIA A100 SXM	  | 64   |      241 |
-| Selene  | MG        | NVIDIA A100 SXM	  | 128  |      150 |
-| Spock   | MG        | AMD MI100	  | 64   |     640  |
-| Spock   | MG        | AMD MI100	  | 64   |     485  |
-| Borg    | MG        | AMD MI250	  | 64 (128x GCD) | 386 |
+| Selene  | MG + FG   | NVIDIA A100 SXM	  | 64   |      241 |
+| Selene  | MG + FG   | NVIDIA A100 SXM	  | 128  |      150 |
+| Spock   | MG + FG   | AMD MI100	  | 64   |     640  |
+| Spock   | MG + FG   | AMD MI100	  | 64   |     485  |
+| Borg    | MG + FG   | AMD MI250	  | 64 (128x GCD) | 386 |
 
 
 Credits
