@@ -7,6 +7,23 @@ The MILC NERSC RHMC benchmark concerning running a 2+1+1 flavor HISQ-improved st
 | Large     |  72^3 x 144 |
 | X-Large   | 144^3 x 288 |
 
+When running with MILC on QUDA, the following routines are offloaded to QUDA
+* Multi-shift CG solver
+* CG solver
+* Gauge Force
+* Fermion Force
+* Gauge update
+* Reunitarization
+
+## Monte Carlo Algorithm Details
+* The two-flavor determinant contribution is preconditioned by the strange quark
+* All fermionic contributions are including using RHMC.
+* A two-level time integration is used, with a second-order minimum norm integrator employed (Omelyan) on both levels.  The gauge force is applied on the fine time scale, with all fermionic contributions on the coarse timescale.
+
+## Solver Details
+* All fermionic contributions in the RHMC utilize a mixed-precision multi-shift CG algorithm, where the multi-shift solver is run in double-single precision, with per-shift refinement applied in double-half precision.
+* The solves required as part of inline measurement at the end of each trajectory are performed using mixed-precision (double-half) CG.
+
 # Medium
 
 The medium benchmark is suitable for scaling up to 16 GPUs.
