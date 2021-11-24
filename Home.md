@@ -149,6 +149,8 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 
 * [The-Exact-One-Flavor-Algorithm (EOFA)](https://github.com/lattice/quda/wiki/The-Exact-One-Flavor-Algorithm-(EOFA))
 
+### [[Benchmarks]]
+
 ### Miscellaneous features
 
 * [[Clover]]
