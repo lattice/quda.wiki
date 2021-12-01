@@ -68,23 +68,27 @@ do
 done # tuning and post-tune run
 ```
 
-# Testing `multigrid_evolve_test`
+# Testing Staggered-type modifications
 
-This test is intentionally less rigorous that the above test, under the assumption that the above test passing is sufficiently aggressive with covering all corner cases. Instead, this test uses a larger lattice, and adds some factors of 3.
+There are currently three approaches to multigrid with staggered-type operators:
 
-**WIP**
+* MG with the optimized Kahler-Dirac operator (preferred) --- depends on the branch `feature/optimized-kd-gk`
+* MG with the coarse pseudo-fine operator (less preferred but functionally correct)
+* Direct aggregation MG (functionally correct, non-convergent)
 
-# Testing staggered MG with the coarse pseudo-fine operator
+The first test, the optimized Kahler-Dirac operator, is the most robust approach to staggered multigrid and thus is tested more rigorously. The other two approaches are smaller tests that only target the key components that aren't covered by the optimized Kahler-Dirac tests.
 
-The (second) biggest bash for loop ever:
+These tests require the following build options:
+
 * Build with `-DQUDA_PRECISION=14` (quarter isn't templated over yet)
 * This test requires compiling with staggered `-DQUDA_DIRAC_STAGGERED=ON`.
 * This test requires building with MPI or QMP to test `--partition 15`. 
-* This test uses a reference 24^4, beta = 7.0, quenched configuration. Reach out to Evan (@weinbe2) for a copy.
+* This test uses a reference 16^4, beta = 7.0, quenched configuration. Reach out to Evan (@weinbe2) for a copy.
 * This test only greps the iteration counts on a solve as a proxy for stability; if a line doesn't give any output that means there was an error.
 
-```
-for r in 1 2 # one tuning run, one post-tuning run
+## Testing MG with the optimized KD operator
+
+for r in 1 2 # one tuning run, one post-tune run
 do
   for PARTITION in " 0" 15
   do
@@ -94,42 +98,86 @@ do
       do
         for DSLASH in staggered "   asqtad"
         do
-          for OP_2 in "   direct" direct-pc # test the level 2 coarse op, this is to validate different builds
+          for OP_0 in "   direct" direct-pc # test using the full vs Schur outer operator
           do
-            for OP_3 in "   direct" direct-pc # test the level 3 coarse op
+            for OP_2 in "   direct" direct-pc # test the level 2 coarse op
             do
-              for COARSE_NC_2 in 64
+              for OP_3 in "   direct" direct-pc # test the level 3 coarse op
               do
-                for COARSE_NC_3 in 96
+                for COARSE_NC_2 in 64 96
                 do
-                  echo -n "$PARTITION $MG_MMA $PREC $DSLASH $OP_2 $OP_3 $COARSE_NC_2 $COARSE_NC_3 "
-                  ./staggered_invert_test \
-                  --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
-                  --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
-                  --dim 24 24 24 24 --gridsize 1 1 1 1 --load-gauge l24t24b7p0 --partition $PARTITION \
-                  --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
-                  --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
-                  --inv-multigrid true --mg-levels 4 \
-                  --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
-                  --mg-block-size 1 3 3 3 2 --mg-nvec 1 $COARSE_NC_2 \
-                  --mg-block-size 2 2 2 2 3 --mg-nvec 2 $COARSE_NC_3 \
-                  --mg-setup-tol 1 1e-5 --mg-setup-tol 2 1e-5 --mg-setup-inv 1 cgnr --mg-setup-inv 2 cgnr \
-                  --nsrc 1 --niter 250 \
-                  --mg-use-mma $MG_MMA \
-                  --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct    --mg-nu-pre 0 0 --mg-nu-post 0 4 \
-                  --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 direct-pc --mg-nu-pre 1 0 --mg-nu-post 1 4 \
-                  --mg-smoother 2 ca-gcr --mg-smoother-solve-type 2 $OP_2 --mg-nu-pre 2 0 --mg-nu-post 2 4 \
-                  --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
-                  --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 $OP_2 --mg-coarse-solver-tol 2 0.35 --mg-coarse-solver-maxiter 2 10 \
-                  --mg-coarse-solver 3 gcr --mg-coarse-solve-type 3 $OP_3 --mg-coarse-solver-tol 3 0.01 --mg-coarse-solver-maxiter 3 20 \
-                  --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose --mg-verbosity 3 verbose 2>&1 | grep "Done\|ERROR"
-                done # COARSE_NC_2
-              done # COARSE_NC_1
-            done # direct, direct-pc
-          done # direct, direct-pc
-        done # dslash type
-      done # precision
-    done # mma on/off
+                  for COARSE_NC_3 in 96 # empirically 64 -> 64 isn't helpful, so we don't compile it
+                  do
+                    echo -n "$PARTITION $MG_MMA $PREC $DSLASH $OP_0 $OP_2 $OP_3 $COARSE_NC_2 $COARSE_NC_3 "
+                    ./staggered_invert_test \
+                      --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
+                      --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
+                      --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
+                      --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
+                      --verbosity verbose --solve-type $OP_0 --solution-type mat --inv-type gcr \
+                      --inv-multigrid true --mg-levels 4 --mg-coarse-solve-type 0 $OP_0 \
+                      --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
+                      --mg-block-size 1 4 4 4 4 --mg-nvec 1 $COARSE_NC_2 \
+                      --mg-block-size 2 2 2 2 2 --mg-nvec 2 $COARSE_NC_3 \
+                      --mg-setup-tol 1 1e-5 --mg-setup-tol 2 1e-5 --mg-setup-inv 1 cgnr --mg-setup-inv 2 cgnr \
+                      --nsrc 1 --niter 25 \
+                      --mg-use-mma $MG_MMA \
+                      --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 $OP_0  --mg-nu-pre 0 0 --mg-nu-post 0 4 \
+                      --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 direct --mg-nu-pre 1 0 --mg-nu-post 1 4 \
+                      --mg-smoother 2 ca-gcr --mg-smoother-solve-type 2 $OP_2  --mg-nu-pre 2 0 --mg-nu-post 2 4 \
+                      --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-maxiter 1 16 \
+                      --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 $OP_2 --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter 2 16 \
+                      --mg-coarse-solver 3 ca-gcr --mg-coarse-solve-type 3 $OP_3 --mg-coarse-solver-tol 3 0.25 --mg-coarse-solver-maxiter 3 16 \
+                      --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose --mg-verbosity 3 verbose 2>&1 | grep "Done\|ERROR"
+                    done
+                  done
+                done
+              done
+            done
+          done
+        done
+      done
+    done
+  done
+done
+
+
+## Testing staggered MG with the coarse pseudo-fine operator
+
+This is maintained for legacy reasons because it's sub-optimal. It may be removed in future versions.
+
+```
+for r in 1 2 # one tuning run, one post-tuning run
+do
+  for PARTITION in " 0" 15
+  do
+    for PREC in "  half" single
+    do
+      for DSLASH in staggered "   asqtad"
+      do
+        for COARSE_NC_2 in 64 96
+        do
+          echo -n "$PARTITION $PREC $DSLASH $COARSE_NC_2 "
+          ./staggered_invert_test \
+            --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
+            --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
+            --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
+            --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
+            --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
+            --inv-multigrid true --mg-levels 3 \
+            --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
+            --mg-block-size 1 2 2 2 2 --mg-nvec 1 $COARSE_NC_2 \
+            --mg-setup-tol 1 1e-5 --mg-setup-inv 1 cgnr \
+            --nsrc 1 --niter 25 \
+            --mg-use-mma true \
+            --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct    --mg-nu-pre 0 0 --mg-nu-post 0 4 \
+            --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 direct-pc --mg-nu-pre 1 0 --mg-nu-post 1 4 \
+            --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.35 --mg-coarse-solver-maxiter 1 10 \
+            --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.01 --mg-coarse-solver-maxiter 2 20 \
+            --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose 2>&1 | grep "Done\|ERROR"
+        done # COARSE_NC_2
+      done # dslash type
+    done # precision
   done # partition 0, 15
 done # tuning and post-tune run
 ```
@@ -149,7 +197,7 @@ do
       do
         for OP_1 in "   direct" # direct-pc is implicitly tested in the staggered KD test
         do
-          for COARSE_NC_1 in 64
+          for COARSE_NC_1 in 64 96
           do
             echo -n "$PARTITION $PREC $DSLASH $OP_1 $COARSE_NC_1 "
             ./staggered_invert_test \
@@ -159,7 +207,7 @@ do
             --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
             --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
             --inv-multigrid true --mg-levels 2  --mg-staggered-coarsen-type aggregate \
-            --mg-block-size 0 4 4 2 2 --mg-nvec 0 $COARSE_NC_1 \
+            --mg-block-size 0 4 4 4 4 --mg-nvec 0 $COARSE_NC_1 \
             --mg-setup-tol 0 1e-5 --mg-setup-inv 0 cgnr \
             --nsrc 1 --niter 20 \
             --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct --mg-nu-pre 0 0 --mg-nu-post 0 4 \
@@ -173,34 +221,3 @@ do
 done # tuning and post-tune run
 ```
 
-# Testing MG with the optimized KD operator
-
-Note: there isn't support for coarsening the optimized KD operator. This test purely exists to make sure the optimized KD op is functional, in large part by making sure iteration counts are sane.
-
-```
-for r in 1 2 # one tuning run, one post-tuning run
-do
-  for PARTITION in " 0" 15
-  do
-    for PREC in "  half" single
-    do
-      for DSLASH in staggered "   asqtad"
-      do
-        echo -n "$PARTITION $PREC $DSLASH "
-        ./staggered_invert_test \
-        --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
-        --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
-        --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
-        --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
-        --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
-        --inv-multigrid true --mg-levels 2  --mg-coarse-solve-type 0 direct --mg-staggered-coarsen-type kd-optimized \
-        --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
-        --nsrc 1 --niter 250 \
-        --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-smoother-solve-type 1 direct \
-        --mg-coarse-solver 1 cgnr --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 0.025 --mg-coarse-solver-maxiter 1 1024 \
-        --mg-verbosity 0 verbose --mg-verbosity 1 verbose 2>&1 | grep "Done\|ERROR"
-      done # dslash type
-    done # precision
-  done # partition 0, 15
-done # tuning and post-tune run
-```
