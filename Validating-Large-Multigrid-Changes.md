@@ -116,7 +116,7 @@ do
                       --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
                       --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
                       --verbosity verbose --solve-type $OP_0 --solution-type mat --inv-type gcr \
-                      --inv-multigrid true --mg-levels 4 --mg-coarse-solve-type 0 $OP_0 \
+                      --inv-multigrid true --mg-levels 4 --mg-coarse-solve-type 0 $OP_0 --mg-staggered-coarsen-type kd-optimized \
                       --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
                       --mg-block-size 1 4 4 4 4 --mg-nvec 1 $COARSE_NC_2 \
                       --mg-block-size 2 2 2 2 2 --mg-nvec 2 $COARSE_NC_3 \
@@ -165,7 +165,7 @@ do
             --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
             --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
             --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
-            --inv-multigrid true --mg-levels 3 \
+            --inv-multigrid true --mg-levels 3 --mg-staggered-coarsen-type kd-coarsen \
             --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
             --mg-block-size 1 2 2 2 2 --mg-nvec 1 $COARSE_NC_2 \
             --mg-setup-tol 1 1e-5 --mg-setup-inv 1 cgnr \
