@@ -88,6 +88,7 @@ These tests require the following build options:
 
 ## Testing MG with the optimized KD operator
 
+```
 for r in 1 2 # one tuning run, one post-tune run
 do
   for PARTITION in " 0" 15
@@ -140,7 +141,7 @@ do
     done
   done
 done
-
+```
 
 ## Testing staggered MG with the coarse pseudo-fine operator
 
