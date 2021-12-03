@@ -130,7 +130,6 @@ do
                       --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 $OP_2 --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter 2 16 \
                       --mg-coarse-solver 3 ca-gcr --mg-coarse-solve-type 3 $OP_3 --mg-coarse-solver-tol 3 0.25 --mg-coarse-solver-maxiter 3 16 \
                       --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose --mg-verbosity 3 verbose 2>&1 | grep "Done\|ERROR"
-                    done
                   done
                 done
               done
@@ -165,7 +164,7 @@ do
             --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
             --dslash-type $DSLASH --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
             --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
-            --inv-multigrid true --mg-levels 3 --mg-staggered-coarsen-type kd-coarsen \
+            --inv-multigrid true --mg-levels 3 --mg-staggered-coarsen-type kd-coarse \
             --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
             --mg-block-size 1 2 2 2 2 --mg-nvec 1 $COARSE_NC_2 \
             --mg-setup-tol 1 1e-5 --mg-setup-inv 1 cgnr \
