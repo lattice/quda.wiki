@@ -37,7 +37,7 @@ do
                   if [ "$COARSE_NC_2" -ge "$COARSE_NC_1" ]
                   then
                     echo -n "$FLOAT $PARTITION $MG_MMA $PREC $DSLASH $OP_0 $OP_1 $COARSE_NC_1 $COARSE_NC_2 "
-                    ./invert_test \
+                    mpirun -np 1 ./invert_test \
                     --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
                     --recon 12 --recon-sloppy 8 --recon-precondition 8 \
                     --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
@@ -110,7 +110,7 @@ do
                   for COARSE_NC_3 in 96 # empirically 64 -> 64 isn't helpful, so we don't compile it
                   do
                     echo -n "$PARTITION $MG_MMA $PREC $DSLASH $OP_0 $OP_2 $OP_3 $COARSE_NC_2 $COARSE_NC_3 "
-                    ./staggered_invert_test \
+                    mpirun -np 1 ./staggered_invert_test \
                       --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
                       --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
                       --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
@@ -158,7 +158,7 @@ do
         for COARSE_NC_2 in 64 96
         do
           echo -n "$PARTITION $PREC $DSLASH $COARSE_NC_2 "
-          ./staggered_invert_test \
+          mpirun -np 1 ./staggered_invert_test \
             --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
             --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
             --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
@@ -200,7 +200,7 @@ do
           for COARSE_NC_1 in 64 96
           do
             echo -n "$PARTITION $PREC $DSLASH $OP_1 $COARSE_NC_1 "
-            ./staggered_invert_test \
+            mpirun -np 1 ./staggered_invert_test \
             --prec double --prec-sloppy single --prec-null $PREC --prec-precondition $PREC \
             --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
             --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 --partition $PARTITION \
