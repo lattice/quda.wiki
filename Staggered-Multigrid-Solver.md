@@ -51,6 +51,16 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 
 This setup takes advantage of recursive preconditioning on each subsequent coarse level. In contrast to the 2-d paper, this was found to be ideal.
 
+## Notes
+
+By default, the Kahler-Dirac preconditioned operator corresponding to the asqtad operator will contain both the fat links and the long links; likewise, both types of links will be aggregated when coarsening the HISQ Kahler-Dirac operator. You can opt into using the Kahler-Dirac preconditioned _naive staggered_ (i.e., one-hop only) instead by using the flag `--mg-staggered-coarsen-type kd-optimized-drop-long`.
+
+In a similar vein: when an aggregation dimension is smaller than 3, the long links can not be safely aggregated because they would generate a two-hop term on the coarse operator, which breaks the Schur decomposition. This results in a runtime error. You can opt into dropping the long links during the aggregation with the explicit flag `--mg-staggered-allow-drop-long true`.
+
+As a worked example: the flags `--mg-block-size 1 3 3 3 2 --mg-staggered-allow-drop-long true` correspond to aggregating both the one-hop links and long links in the `x`, `y`, and `z` dimensions, then only aggregating the one-hop term in the `t` direction. Without the `--mg-staggered-allow-drop-long true` flag, this will lead to a runtime error.
+
+Note that `--mg-staggered-coarsen-type kd-optimized-drop-long` implies long links are dropped -> `--mg-staggered-allow-drop-long true`.
+
 ## Environment variables:
 
 ### `${LOCAL_DIM}` and `${GRIDSIZE}`
