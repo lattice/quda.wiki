@@ -4,57 +4,52 @@ The content on this page generally assumes you've read the page on Wilson-type m
 
 # Compiling
 
-This compile command assumes a machine with Volta GPUs---if you're running on a Pascal, etc, modify the `-DQUDA_GPU_ARCH` flag appropriately. It also assumes you want to take advantage of the automated USQCD software download and compile. (I hit some issues using that with OpenMPI 4.0.1, so I've also provided an alternative script below.)
+This compile command assumes a machine with Ampere GPUs. If you're running with Volta or older, modify the `-DQUDA_GPU_ARCH` flag appropriately. It also assumes you want to take advantage of the automated USQCD software download and compile.
 
 This command assumes the source directory lives in the environment variable `${QUDA_SRC_DIRECTORY}`. 
 
 ```
 cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
-  -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
+  -DQUDA_GPU_ARCH=sm_80 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
   -DQUDA_DOWNLOAD_USQCD=ON -DQUDA_QIO=ON -DQUDA_QMP=ON \
   -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON ${QUDA_SRC_DIRECTORY}
+make -j
+make install
 ```
 
-## Compiling with an explicit USQCD install
+Please note that `make install` does _not_ attempt to install to `/usr/local` or someplace of the sort; it will install it to the build directory.
 
-This command assumes the QMP and QIO install directories are stored in the environment variables `QMP_INSTALL` and `QIO_INSTALL`, respectively.
+# Optimized Kahler-Dirac Operator
 
-```
-cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
-  -DQUDA_GPU_ARCH=sm_70 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
-  -DQUDA_QIO=ON -DQUDA_QMP=ON \
-  -DQUDA_LIMEHOME=${QIO_INSTALL} -DQUDA_QIOHOME=${QIO_INSTALL} -DQUDA_QMPHOME=${QMP_INSTALL} \
-  -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON ${QUDA_SRC_DIRECTORY}
-```
-
-# Running w/out deflation on the coarsest level
+The default option for staggered aggregation is the optimized Kahler-Dirac preconditioned operator, which is implimented by applying the staggered/asqtad fine stencil, then applying the Kahler-Dirac inverse to the output spinor. This can be verbosely set via the flag `--mg-staggered-coarsen-type kd-optimized`. It requires solving the level 1 operator (the Kahler-Dirac preconditioned operator) with `--mg-coarse-solve-type 1 direct`, as the operator has a "direct" implementation, that is, it is applied to full spinors (as opposed to single parity).
+The operator also requires `--mg-block-size 0 1 1 1 1`, since the KD operator still acts on the full volume of a fine spinor. Likewise, it requires `--mg-nvec 0 3`, again corresponding to how it still acts on Nc = 3 fine spinors.
 
 In practice, there are plenty of values that are best kept fixed. Values that need to be tuned are given environment variables in the command and then discussed below.
 
 ```
 ./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
---dslash-type asqtad --solve-type direct --compute-fat-long true \
---load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
---prec double --prec-sloppy single --prec-precondition half --prec-null half \
---recon 13 --recon-sloppy 13 --recon-precondition 9 \
---mg-levels 4 --mg-coarse-solve-type 0 direct \
---mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
---mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
---mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 5e-2 \
---mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
---mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
---mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
---mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
---mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
---mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
---mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
---mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
---mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
---mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
---mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
+  --dslash-type asqtad --solve-type ${OUTER_OPERATOR} --solution-type mat --compute-fat-long true \
+  --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+  --prec double --prec-sloppy single --prec-precondition half --prec-null half \
+  --recon 13 --recon-sloppy 13 --recon-precondition 9 \
+  --mg-levels 4 --mg-coarse-solve-type 0 ${OUTER_OPERATOR} --mg-staggered-coarsen-type kd-coarse \
+  --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
+  --mg-smoother-solve-type 0 ${OUTER_OPERATOR} --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
+  --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 5e-2 \
+  --mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
+  --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+  --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
+  --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
+  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+  --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
+  --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
+  --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
+  --mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
 ```
 
-This setup takes advantage of recursive preconditioning on each level. In contrast to the 2-d paper, this was found to be ideal. The choice of 8 iterations of post-smoother on the outermost level as opposed to only 2 iterations on coarser levels was intentional: HISQ MG drops the Naik (long link) term on going from the fine to pseudo-fine level, so the additional smoothing is needed to address this perturbative correction. 
+This setup takes advantage of recursive preconditioning on each subsequent coarse level. In contrast to the 2-d paper, this was found to be ideal.
 
 ## Environment variables:
 
@@ -68,27 +63,35 @@ Due to constraints in implementation and the nature of the staggered MG algorith
 
 Self explanatory.
 
+### `${OUTER_OPERATOR}`
+
+The optimized operator supports using both the `direct` operator, that is, the full parity staggered/asqtad operator, and the `direct-pc` operator, that is, the Schur operator. The latter case works by constructing a full parity linear system from the Schur system before restricting the fine residual, and prolongating the error correct only to the fine sites.
+
+For the time being, it does not seem like there is a benefit to using the `direct-pc` operator unless absolutely necessary. This is because a solve of the full system to a tolerance of `${TOL}` requires a solve to a tolerance of `${MASS} * ${TOL}` for the Schur system, which requires more iterations.
+
 ### `${FIRST_AGGREGATE}` and `${SECOND_AGGREGATE}`
 
-These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As a note, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `2 2 2 2`, that is, a 2x2x2x2 aggregate.
+These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As a note, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `1 1 1 1 1`, that is, a lack of aggregation, owing to the optimized KD operator still acting on the fine lattice.
 
 Some worked examples (up to permutations):
 
-Fine local volume `24x24x24x24` -> pseudo-fine volume `12x12x12x12`: `FIRST_AGGREGATE="3 3 3 2"`, `SECOND_AGGREGATE="2 2 2 3"`
+Fine local volume `24x24x24x24`: `FIRST_AGGREGATE="6 6 6 4"`, `SECOND_AGGREGATE="2 2 2 3"`
 
-Fine local volume `16x32x32x24` -> pseudo-fine volume `8x16x16x12`: `FIRST_AGGREGATE="2 4 4 3"`, `SECOND_AGGREGATE="2 2 2 2"`
+Fine local volume `16x32x32x24`: `FIRST_AGGREGATE="4 8 8 6"`, `SECOND_AGGREGATE="2 2 2 2"`
 
-Fine local volume `48 48 12 12` -> pseudo-fine volume `24x24x6x6`: `FIRST_AGGREGATE="2 4 3 3"`, `SECOND_AGGREGATE="6 3 1 1"`
+Fine local volume `48 48 12 12`: `FIRST_AGGREGATE="4 8 6 6"`, `SECOND_AGGREGATE="6 3 1 1"`
 
-Fine local volume `24x48x24x36` -> pseudo-fine volume `12x24x12x18`: `FIRST_AGGREGATE="3 4 3 3"`, `SECOND_AGGREGATE="2 3 2 3"`
+Fine local volume `24x48x24x36`: `FIRST_AGGREGATE="6 8 6 6"`, `SECOND_AGGREGATE="2 3 2 3"`
 
-Fine local volume `32x32x32x32` -> pseudo-fine volume `16x16x16x16`: `FIRST_AGGREGATE="4 4 4 4"` or `"4 4 4 2"`, `SECOND_AGGREGATE="2 2 2 2"`
+Fine local volume `32x32x32x32`: `FIRST_AGGREGATE="8 8 8 8"` or `"8 8 8 4"`, `SECOND_AGGREGATE="2 2 2 2"`
+
+Note that there is no requirement that the components of the first aggregate are even; an aggregation size of "3 3 4 4" is perfectly valid. In particular, for coarser lattices or very small masses, it may make sense to keep the coarsening minimally aggressive.
 
 Some intuition to work with when setting your own:
 
-It's more instructive to first set the intermediate to coarsest aggregate, then work backwards to find the pseudo-fine to intermediate aggregate. On a 16 GB GPU, the coarsest level should have a local volume of 2x2x2x2 (odd dimensions are not allowed), and the intermediate to coarsest aggregate should be a site thinning of roughly a factor of 16. For this reason, `${SECOND_AGGREGATE}` should be (up to a permutation) something along the lines of `2 2 2 2`, `4 2 2 1`, `2 3 2 2`, etc. 
+It's more instructive to first set the intermediate to coarsest aggregate, then work backwards to find the pseudo-fine to intermediate aggregate. The coarsest level should have a local volume of roughly 2x2x2x2 (odd dimensions are not allowed), and the intermediate to coarsest aggregate should be a site thinning of roughly a factor of 16. For this reason, `${SECOND_AGGREGATE}` should be (up to a permutation) something along the lines of `2 2 2 2`, `4 2 2 1`, `2 3 2 2`, etc. 
 
-Once `${SECOND_AGGREGATE}` has been determined, `${FIRST_AGGREGATE}` follows by figuring out what takes you from the pseudo-fine to intermediate level consistent to what the intermediate level local volume should be via the process above.
+Once `${SECOND_AGGREGATE}` has been determined, `${FIRST_AGGREGATE}` follows by figuring out what takes you from the fine to intermediate level consistent to what the intermediate level local volume should be via the process above.
 
 # Running with CG
 
@@ -99,10 +102,8 @@ CGTOL=$(echo "$MASS $TOL" | awk ' { print $1*$2; } ')
 ./staggered_invert_test --dim ${LOCALSIZE} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
 --dslash-type asqtad --test 1 --compute-fat-long true \
 --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${CGTOL} \
---prec double --recon 18 --prec-sloppy half --recon-sloppy 13
+--prec double --recon 13 --prec-sloppy half --recon-sloppy 9
 ```
-
-Note above that we could be using `--recon 13 --recon-sloppy 9`, but for particularly ill-conditioned operators it seems to not making much of a time-to-solution.
 
 # Running with deflation on the coarsest level
 
@@ -110,29 +111,28 @@ When running with deflation on the coarsest level, most of the command line argu
 
 ```
 ./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
---dslash-type asqtad --solve-type direct --compute-fat-long true \
---load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
---prec double --prec-sloppy single --prec-precondition half --prec-null half \
---recon 13 --recon-sloppy 13 --recon-precondition 9 \
---mg-levels 4 --mg-coarse-solve-type 0 direct \
---mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
---mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
---mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 5e-2 \
---mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
---mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
---mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
---mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
---mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
---mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
---mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
---mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
---mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
---mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 0.25 \
---mg-coarse-solver 3 ca-gcr --mg-coarse-solver-ca-basis-size 3 16 --mg-coarse-solver-maxiter 3 16 \
---mg-eig 3 true --mg-eig-type 3 trlm --mg-eig-use-dagger 3 false --mg-eig-use-normop 3 true \
---mg-nvec 3 ${COARSEST_NVEC} --mg-eig-n-ev 3 ${COARSEST_NEV} --mg-eig-n-kr 3 ${COARSEST_NKR} --mg-eig-tol 3 1e-4 \ 
---mg-eig-poly-deg 3 ${COARSEST_POLY_DEG} --mg-eig-amin 3 ${COARSEST_AMIN} --mg-eig-amax 3 ${COARSEST_AMAX} \
---mg-eig-max-restarts 3 1000
+  --dslash-type asqtad --solve-type ${OUTER_OPERATOR} --solution-type mat --compute-fat-long true \
+  --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+  --prec double --prec-sloppy single --prec-precondition half --prec-null half \
+  --recon 13 --recon-sloppy 13 --recon-precondition 9 \
+  --mg-levels 4 --mg-coarse-solve-type 0 ${OUTER_OPERATOR} --mg-staggered-coarsen-type kd-coarse \
+  --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
+  --mg-smoother-solve-type 0 ${OUTER_OPERATOR} --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
+  --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 5e-2 \
+  --mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
+  --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+  --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
+  --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
+  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+  --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
+  --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
+  --mg-coarse-solver 3 ca-gcr --mg-coarse-solver-ca-basis-size 3 16 --mg-coarse-solver-maxiter 3 16 \
+  --mg-eig 3 true --mg-eig-type 3 trlm --mg-eig-use-dagger 3 false --mg-eig-use-normop 3 true \
+  --mg-nvec 3 ${COARSEST_NVEC} --mg-eig-n-ev 3 ${COARSEST_NEV} --mg-eig-n-kr 3 ${COARSEST_NKR} --mg-eig-tol 3 1e-4 \ 
+  --mg-eig-poly-deg 3 ${COARSEST_POLY_DEG} --mg-eig-amin 3 ${COARSEST_AMIN} --mg-eig-amax 3 ${COARSEST_AMAX} \
+  --mg-eig-max-restarts 3 1000
 ```
 
 ## Environment variables:
@@ -153,55 +153,83 @@ The last step is setting the order of the Chebyshev polynomial via `COARSEST_POL
 
 A further indicator that you should increase the order of your Chebyshev polynomial is monitoring the rate of convergence of the TRLM. If the number of converged eigenvalues monotonically increases per restart, your Chebyshev polynomial is high enough order. If it stalls, or does not increase monotonically, you should increase the order of the polynomial.
 
-# Running an aggregation-based solve
+# Explicit Coarse Kahler-Dirac
 
-Note: While QUDA supports a solve based on directly coarsening the staggered operator, it is not recommended due to extreme ill-conditioning of the coarsened operators. The origin of these small eigenvalues is described in [arxiv:1801.07823](https://arxiv.org/abs/1801.07823). 
+The original implementation of the Kahler-Dirac preconditioned operator explicitly built an (Nc = 24 x Ns = 2) operator, reflecting how a 2^4 hypercube of fine sites corresponds to a single Kahler-Dirac block with (2^4 x Nc == 3) degrees of freedom. While this greatly inflates memory requirements, there are some cases where it is still useful because the operator supports a Schur decomposition on super-sites.
 
-(Once feature/optimized-kd has been merged,) Direct Galerkin coarsening of the staggered operator is enabled by the command-line flag `--mg-staggered-coarsen-type aggregate`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_AGGREGATE;` via the interface.
+The key option that enables using the explicit coarse operator is `--mg-staggered-coarsen-type kd-coarse`. It requires solving the level 1 operator (the Kahler-Dirac preconditioned operator) with `--mg-coarse-solve-type 1 direct-pc`, as the preconditioning imples the block-Jacobi preconditioning of the staggered operator. The operator (intuitively) requires `--mg-block-size 0 2 2 2 2`, the super-site aggregate, and --mg-nvec 0 24`, corresponding to the Nc = 24 degrees of freedom per super-site (times 2 for fine even/odd => coarse chirality).
 
-An example command:
-```
-./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
---dslash-type asqtad --solve-type direct --compute-fat-long true \
---load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
---prec double --prec-sloppy single --prec-precondition half --prec-null half \
---recon 13 --recon-sloppy 13 --recon-precondition 9 \
---mg-levels 3 --mg-staggered-coarsen-type aggregate \
---mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 \
---mg-block-size 0 ${FIRST_AGGREGATE} --mg-nvec 0 64 --mg-n-block-ortho 0 2 \
---mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 \
---mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.25 \
---mg-coarse-solver-maxiter 1 16   --mg-coarse-solver 1 gcr \
---mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
---mg-block-size 1 ${SECOND_AGGREGATE} --mg-nvec 1 96 --mg-n-block-ortho 1 2 \
---mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
---mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 2e-2 \
---mg-coarse-solver-maxiter 2 1024   --mg-coarse-solver 2 cgnr
-```
-# Preliminary: running a two-level optimized Kahler-Dirac preconditioned solve
-
-(Once feature/optimized-kd has been merged,) QUDA will support an optimized version of the coarsened Kahler-Dirac operator that leverages the highly-optimized fine staggered or HISQ operator with an additional block-local inverse operation. While this operator does not support coarsening yet, it can be tested in a two level staggered solve. This can be enabled by passing the command line flag `--mg-staggered-coarsen-type kd-optimized`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_COPY;` via the interface.
+Note that the coarse KD operator drops the long links in the asqtad/hisq case, as the long links would give 2-hop contributions to the super-site operator, breaking the Schur decomposition. This is also related to why we use rather aggressive smoothing on the outer level, 8 iterations instead of 2, to correct for the perturbative effect of dropping the long links.
 
 A reference command is given by:
 
 ```
-ARGSTR="--dim 24 24 24 24 --prec double --prec-sloppy single --prec-precondition half --prec-null half --dslash-type staggered --solve-type direct --compute-fat-long true --partition 0 --verbosity verbose --nsrc 3 --inv-multigrid true "
-ARGSTR=$ARGSTR"--load-gauge l24t24b7p0 --mass 0.01 --tadpole-coeff 0.9 "
-ARGSTR=$ARGSTR"--mg-levels 2 --mg-coarse-solve-type 0 direct --mg-verbosity 0 verbose --mg-staggered-coarsen-type kd-optimized "
-ARGSTR=$ARGSTR"--mg-block-size 0 1 1 1 1 --mg-nvec 0 3  --mg-coarse-solve-type 1 direct    --mg-smoother-solve-type 0 direct    --mg-smoother-solve-type 1 direct --mg-coarse-solve-type 1 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.025 --mg-coarse-solver-maxiter 1 1024   --mg-coarse-solver 1 cgnr --mg-coarse-solver-ca-basis-size 1 16 --mg-verbosity 1 verbose "
-ARGSTR=$ARGSTR"--mg-eig 1 true --mg-eig-type 1 trlm --mg-eig-use-dagger 1 false --mg-eig-use-normop 1 true --mg-eig-use-poly-acc 1 true "
-ARGSTR=$ARGSTR"--mg-nvec 1 96 --mg-eig-n-ev 1 96 --mg-eig-n-kr 1 192 --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 100 --mg-eig-amin 1 0.5 "
-./staggered_invert_test $ARGSTR
+./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+  --dslash-type asqtad --solve-type direct --compute-fat-long true \
+  --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+  --prec double --prec-sloppy single --prec-precondition half --prec-null half \
+  --recon 13 --recon-sloppy 13 --recon-precondition 9 \
+  --mg-levels 4 --mg-coarse-solve-type 0 direct --mg-staggered-coarsen-type kd-coarse \
+  --mg-block-size 0 2 2 2 2 --mg-nvec 0 24 \
+  --mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
+  --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 5e-2 \
+  --mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
+  --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+  --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
+  --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
+  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+  --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
+  --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
+  --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
+  --mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
 ```
 
-The comparable (though not indentical in practice) command with the explicitly coarsened KD operator is:
+## Notes on Environment Variables
 
+### `${FIRST_AGGREGATE}` and `${SECOND_AGGREGATE}`
+
+These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As noted above, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `2 2 2 2`, that is, a 2x2x2x2 aggregate. Due to the fact that the first "coarsening" is a 2x2x2x2, the next coarsening should be roughly half the size, per dimension, of coarsenings for the optimized operator.
+
+Some worked examples (up to permutations):
+
+Fine local volume `24x24x24x24` -> pseudo-fine volume `12x12x12x12`: `FIRST_AGGREGATE="3 3 3 2"`, `SECOND_AGGREGATE="2 2 2 3"`
+
+Fine local volume `16x32x32x24` -> pseudo-fine volume `8x16x16x12`: `FIRST_AGGREGATE="2 4 4 3"`, `SECOND_AGGREGATE="2 2 2 2"`
+
+Fine local volume `48x48x12x12` -> pseudo-fine volume `24x24x6x6`: `FIRST_AGGREGATE="2 4 3 3"`, `SECOND_AGGREGATE="6 3 1 1"`
+
+Fine local volume `24x48x24x36` -> pseudo-fine volume `12x24x12x18`: `FIRST_AGGREGATE="3 4 3 3"`, `SECOND_AGGREGATE="2 3 2 3"`
+
+Fine local volume `32x32x32x32` -> pseudo-fine volume `16x16x16x16`: `FIRST_AGGREGATE="4 4 4 4"` or `"4 4 4 2"`, `SECOND_AGGREGATE="2 2 2 2"`
+
+Some intuition to work with when setting your own:
+
+It's more instructive to first set the intermediate to coarsest aggregate, then work backwards to find the pseudo-fine to intermediate aggregate. On a 16 GB GPU, the coarsest level should have a local volume of 2x2x2x2 (odd dimensions are not allowed), and the intermediate to coarsest aggregate should be a site thinning of roughly a factor of 16. For this reason, `${SECOND_AGGREGATE}` should be (up to a permutation) something along the lines of `2 2 2 2`, `4 2 2 1`, `2 3 2 2`, etc. 
+
+# Aggregation-based Staggered Solve
+
+Note: While QUDA supports a solve based on directly coarsening the staggered operator, it is not recommended due to extreme ill-conditioning of the coarsened operators. The origin of these small eigenvalues is described in [arxiv:1801.07823](https://arxiv.org/abs/1801.07823). 
+
+Direct Galerkin coarsening of the staggered operator is enabled by the command-line flag `--mg-staggered-coarsen-type aggregate`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_AGGREGATE;` via the interface.
+
+An example command:
 ```
-ARGSTR="--dim 24 24 24 24 --prec double --prec-sloppy single --prec-precondition half --prec-null half --dslash-type staggered --solve-type direct --compute-fat-long true --partition 0 --verbosity verbose --nsrc 3 --inv-multigrid true "
-ARGSTR=$ARGSTR"--load-gauge l24t24b7p0 --mass 0.01 --tadpole-coeff 0.9 "
-ARGSTR=$ARGSTR"--mg-levels 2 --mg-coarse-solve-type 0 direct --mg-verbosity 0 verbose "
-ARGSTR=$ARGSTR"--mg-block-size 0 2 2 2 2 --mg-nvec 0 24  --mg-coarse-solve-type 1 direct    --mg-smoother-solve-type 0 direct    --mg-smoother-solve-type 1 direct-pc --mg-coarse-solve-type 1 direct-pc --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 4 --mg-smoother-tol 0 1e-10 --mg-coarse-solver-tol 1 0.025 --mg-coarse-solver-maxiter 1 1024   --mg-coarse-solver 1 cgnr --mg-coarse-solver-ca-basis-size 1 16 --mg-verbosity 1 verbose "
-ARGSTR=$ARGSTR"--mg-eig 1 true --mg-eig-type 1 trlm --mg-eig-use-dagger 1 false --mg-eig-use-normop 1 true --mg-eig-use-poly-acc 1 true "
-ARGSTR=$ARGSTR"--mg-nvec 1 96 --mg-eig-n-ev 1 96 --mg-eig-n-kr 1 192 --mg-eig-tol 1 1e-6 --mg-eig-poly-deg 1 100 --mg-eig-amin 1 0.5 "
-./staggered_invert_test $ARGSTR
+./staggered_invert_test --inv-multigrid true --dim ${LOCAL_DIM} --gridsize ${GRIDSIZE} --verbosity verbose --nsrc 1 \
+  --dslash-type asqtad --solve-type direct --compute-fat-long true \
+  --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
+  --prec double --prec-sloppy single --prec-precondition half --prec-null half \
+  --recon 13 --recon-sloppy 13 --recon-precondition 9 \
+  --mg-levels 3 --mg-staggered-coarsen-type aggregate \
+  --mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 \
+  --mg-block-size 0 ${FIRST_AGGREGATE} --mg-nvec 0 64 --mg-n-block-ortho 0 2 \
+  --mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 \
+  --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.25 \
+  --mg-coarse-solver-maxiter 1 16   --mg-coarse-solver 1 gcr \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-block-size 1 ${SECOND_AGGREGATE} --mg-nvec 1 96 --mg-n-block-ortho 1 2 \
+  --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
+  --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 2e-2 \
+  --mg-coarse-solver-maxiter 2 1024   --mg-coarse-solver 2 cgnr
 ```
