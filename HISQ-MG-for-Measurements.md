@@ -2,7 +2,7 @@
 
 At the time of writing, HISQ MG can be used most effectively through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
-* QUDA: `feature/optimized-kd-cleanup`
+* QUDA: `feature/optimized-kd-gk`
 * MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
 
 Note that, at this time, the recent optimized Kahler-Dirac work has not been ported to the generic kernels (GK) framework. This will be addressed as soon as possible after GK has been merged into develop.
@@ -218,7 +218,11 @@ mg_levels 4 # number of levels, not including deflation level.
 verify_results false # true; for debugging purposes only
 preconditioner_precision half # single; for sanity-check purposes only
 use_mma true # false; use tensor cores for the coarse operator construction (false is there for debugging only)
-optimized_kd true # false; this approach creates an optimized Kahler-Dirac operator which reduces memory overheads
+optimized_kd true # false or drop
+                  # "true" creates an optimized Kahler-Dirac operator which reduces memory overheads
+                  # "drop" creates an optimized Kahler-Dirac operator with the long links dropped
+                  # "false" uses the legacy explicit coarse Kahler-Dirac operator
+allow_drop_long false # true; when the aggregation size in a direction is less than 3, skip the long links instead of erroring out
 
 # misc
 mg_verbosity 0 true # false
