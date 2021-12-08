@@ -32,7 +32,7 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
   --load-gauge ${GAUGE_PATH} --mass ${MASS} --tadpole-coeff ${TADPOLE_COEFF} --tol ${TOL} \
   --prec double --prec-sloppy single --prec-precondition half --prec-null half \
   --recon 13 --recon-sloppy 13 --recon-precondition 9 \
-  --mg-levels 4 --mg-coarse-solve-type 0 ${OUTER_OPERATOR} --mg-staggered-coarsen-type kd-coarse \
+  --mg-levels 4 --mg-coarse-solve-type 0 ${OUTER_OPERATOR} --mg-staggered-coarsen-type kd-optimized \
   --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
   --mg-smoother-solve-type 0 ${OUTER_OPERATOR} --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
   --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 5e-2 \
