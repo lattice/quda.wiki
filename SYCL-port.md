@@ -10,5 +10,5 @@ Outstanding changes/issues
 * multi blas Args may not fit in max_kernel_arg_size (using max_constant_size instead)
 * quda_target.h needs to be included from quda_internal.h
 * block size in dslash_coarse kernel must evenly divide threads
-* FAST_COMPILE_REDUCE version of block_orthogonalize.cu and restrictor.cu can't go larger than max_block_size
+* ~FAST_COMPILE_REDUCE version of block_orthogonalize.cu and restrictor.cu can't go larger than max_block_size~
 
