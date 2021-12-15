@@ -142,6 +142,8 @@ do
 done
 ```
 
+Note that multigrid with the asqtad operator supports dropping the long links by replacing `--mg-staggered-coarsen-type kd-optimized` with `--mg-staggered-coarsen-type kd-optimized-drop-long`. This doesn't need to be tested separately because the "dropped" long link operator is just the naive staggered operator.
+
 ## Testing staggered MG with the coarse pseudo-fine operator
 
 This is maintained for legacy reasons because it's sub-optimal. It may be removed in future versions.
