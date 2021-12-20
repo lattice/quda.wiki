@@ -21,7 +21,7 @@ Please note that `make install` does _not_ attempt to install to `/usr/local` or
 
 # Optimized Kahler-Dirac Operator
 
-The default option for staggered aggregation is the optimized Kahler-Dirac preconditioned operator, which is implimented by applying the staggered/asqtad fine stencil, then applying the Kahler-Dirac inverse to the output spinor. This can be verbosely set via the flag `--mg-staggered-coarsen-type kd-optimized`. It requires solving the level 1 operator (the Kahler-Dirac preconditioned operator) with `--mg-coarse-solve-type 1 direct`, as the operator has a "direct" implementation, that is, it is applied to full spinors (as opposed to single parity).
+The default option for staggered aggregation is the optimized Kahler-Dirac preconditioned operator, which is implemented by applying the staggered/asqtad fine stencil, then applying the Kahler-Dirac inverse to the output spinor. This can be verbosely set via the flag `--mg-staggered-coarsen-type kd-optimized`. It requires solving the level 1 operator (the Kahler-Dirac preconditioned operator) with `--mg-coarse-solve-type 1 direct`, as the operator has a "direct" implementation, that is, it is applied to full spinors (as opposed to single parity).
 The operator also requires `--mg-block-size 0 1 1 1 1`, since the KD operator still acts on the full volume of a fine spinor. Likewise, it requires `--mg-nvec 0 3`, again corresponding to how it still acts on Nc = 3 fine spinors.
 
 In practice, there are plenty of values that are best kept fixed. Values that need to be tuned are given environment variables in the command and then discussed below.
