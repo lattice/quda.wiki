@@ -51,15 +51,24 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
 
 This setup takes advantage of recursive preconditioning on each subsequent coarse level. In contrast to the 2-d paper, this was found to be ideal.
 
-## Notes
+## Notes and Advanced Parameters
+
+At this time, each aggregation length for the optimized Kahler-Dirac operator (both naive staggered and asqtad) must be even.
+
+### `--mg-staggered-coarsen-type kd-optimized-drop-long`
 
 By default, the Kahler-Dirac preconditioned operator corresponding to the asqtad operator will contain both the fat links and the long links; likewise, both types of links will be aggregated when coarsening the HISQ Kahler-Dirac operator. You can opt into using the Kahler-Dirac preconditioned _naive staggered_ (i.e., one-hop only) instead by using the flag `--mg-staggered-coarsen-type kd-optimized-drop-long`.
+### `--mg-staggered-allow-drop-long true`
 
-In a similar vein: when an aggregation dimension is smaller than 3, the long links can not be safely aggregated because they would generate a two-hop term on the coarse operator, which breaks the Schur decomposition. This results in a runtime error. You can opt into dropping the long links during the aggregation with the explicit flag `--mg-staggered-allow-drop-long true`.
+When an aggregation dimension is smaller than 3, the long links can not be safely aggregated because they would generate a two-hop term on the coarse operator, which breaks the Schur decomposition. This results in a runtime error. You can opt into dropping the long links during the aggregation with the explicit flag `--mg-staggered-allow-drop-long true`.
 
-As a worked example: the flags `--mg-block-size 1 3 3 3 2 --mg-staggered-allow-drop-long true` correspond to aggregating both the one-hop links and long links in the `x`, `y`, and `z` dimensions, then only aggregating the one-hop term in the `t` direction. Without the `--mg-staggered-allow-drop-long true` flag, this will lead to a runtime error.
+As a worked example: the flags `--mg-block-size 1 4 4 4 4 2 --mg-staggered-allow-drop-long true` correspond to aggregating both the one-hop links and long links in the `x`, `y`, and `z` dimensions, then only aggregating the one-hop term in the `t` direction. Without the `--mg-staggered-allow-drop-long true` flag, this will lead to a runtime error.
 
 Note that `--mg-staggered-coarsen-type kd-optimized-drop-long` implies long links are dropped -> `--mg-staggered-allow-drop-long true`.
+
+### `--mg-staggered-kd-dagger-approximation true`
+
+In the free field, the Kahler-Dirac inverse block `Xinv` is proportional to the dagger of the Kahler-Dirac block `X`. While this form has not been rigorously investigated, it can be tested by setting `--mg-staggered-kd-dagger-approximation true`
 
 ## Environment variables:
 
@@ -81,7 +90,7 @@ For the time being, it does not seem like there is a benefit to using the `direc
 
 ### `${FIRST_AGGREGATE}` and `${SECOND_AGGREGATE}`
 
-These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As a note, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `1 1 1 1 1`, that is, a lack of aggregation, owing to the optimized KD operator still acting on the fine lattice.
+These two variables inform the aggregation sizes going from level 2 to 3 (pseudo-fine to intermediate) and level 3 to 4 (intermediate to coarsest). As a note, due to the nature of the staggered MG algorithm, the level 1 to level 2 aggregate (fine to pseudo-fine) is fixed to `1 1 1 1 1`, that is, a lack of aggregation, owing to the optimized KD operator still acting on the fine lattice. Note that all numbers in `FIRST_AGGREGATE` must be even.
 
 Some worked examples (up to permutations):
 
@@ -94,8 +103,6 @@ Fine local volume `48 48 12 12`: `FIRST_AGGREGATE="4 8 6 6"`, `SECOND_AGGREGATE=
 Fine local volume `24x48x24x36`: `FIRST_AGGREGATE="6 8 6 6"`, `SECOND_AGGREGATE="2 3 2 3"`
 
 Fine local volume `32x32x32x32`: `FIRST_AGGREGATE="8 8 8 8"` or `"8 8 8 4"`, `SECOND_AGGREGATE="2 2 2 2"`
-
-Note that there is no requirement that the components of the first aggregate are even; an aggregation size of "3 3 4 4" is perfectly valid. In particular, for coarser lattices or very small masses, it may make sense to keep the coarsening minimally aggressive.
 
 Some intuition to work with when setting your own:
 
@@ -196,7 +203,7 @@ A reference command is given by:
   --mg-coarse-solver-maxiter 3 1024   --mg-coarse-solver 3 cgnr
 ```
 
-## Notes on Environment Variables
+## Notes on Environment Variables for the Explicit Coarse Operator
 
 ### `${FIRST_AGGREGATE}` and `${SECOND_AGGREGATE}`
 
@@ -223,6 +230,8 @@ It's more instructive to first set the intermediate to coarsest aggregate, then 
 Note: While QUDA supports a solve based on directly coarsening the staggered operator, it is not recommended due to extreme ill-conditioning of the coarsened operators. The origin of these small eigenvalues is described in [arxiv:1801.07823](https://arxiv.org/abs/1801.07823). 
 
 Direct Galerkin coarsening of the staggered operator is enabled by the command-line flag `--mg-staggered-coarsen-type aggregate`, or by setting `(QudaMultigridParam).transfer_type[0] = QUDA_TRANSFER_AGGREGATE;` via the interface.
+
+Unlike the Kahler-Dirac preconditioned operator, aggregation lengths can be odd.
 
 An example command:
 ```
