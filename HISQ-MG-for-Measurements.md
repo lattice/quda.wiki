@@ -223,6 +223,7 @@ optimized_kd true # false or drop
                   # "drop" creates an optimized Kahler-Dirac operator with the long links dropped
                   # "false" uses the legacy explicit coarse Kahler-Dirac operator
 allow_drop_long false # true; when the aggregation size in a direction is less than 3, skip the long links instead of erroring out
+dagger_approximation false # true; whether or not to use the dagger approximation to the KD inverse
 
 # misc
 mg_verbosity 0 true # false
