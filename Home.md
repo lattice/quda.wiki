@@ -124,13 +124,23 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 * [[Validating Large Multigrid Changes]]
 
 ### Resources
-
 * [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
 * [[QUDA Release Procedure]]
 * [[QUDA Release Testing]]
 * [[QUDA Debugging]]
 * [[Timing QUDA build]]
 * [[External QUDA mods]]
+
+### Projects in development
+These projects have branches associated with them, but have not yet made been pulled
+into mainline QUDA (develop branch). Some projects are in a useful state, others
+are in early stages. We list here some of the more prominent 
+* [[Meson/Baryon contractions]]
+* [[Color agnostic LQCD]]
+* [[Full (R)HMC functionality]]
+* [[(Stochastic) Laplace-Heavisde spectroscopy]]
+* [[Deflation using Split Grid]]
+* [[Compressed Thick Restarted Eigensolver]]
 
 ## Case Studies: Pedagogical Instructions On Using Some of QUDA's Key Features
 
