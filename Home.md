@@ -141,6 +141,7 @@ are in early stages. We list here some of the more prominent
 * [[(Stochastic) Laplace-Heavisde spectroscopy]]
 * [[Deflation using Split Grid]]
 * [[Compressed Thick Restarted Eigensolver]]
+* [[Exponentiated Clover Action]]
 
 ## Case Studies: Pedagogical Instructions On Using Some of QUDA's Key Features
 
