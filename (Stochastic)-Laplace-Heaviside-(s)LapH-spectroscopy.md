@@ -19,6 +19,7 @@ The 3D matrix-vector Laplace operator is a variant of native 4D Laplace operator
 At restart, there are T rotation matrices to compute. This is done by eigensolving the T arrow matrices sequentially. Subsequent rotations of the 3D Krylov spaces is also done sequentially. Copy engines construct 3D Krylov spaces and QUDA's powerful multi-BLAS engines compute the rotation. The rotated spaces are coped back into the 4D array, and the process is repeated.
 
 ### 3D Utils
-All the required 
-### Caveats
+All the required utilities such as block orthonormalisation, reordering, guess construction, etc, have 3D counterparts, which the user can study.
 
+### Caveats
+The 3D BLAS routines are correct, but experimental in the native 4D environment of QUDA. As a consequence, they do not "play nice" with the tuning routines. Initial tuning runs will give incorrect data, but subsequent runs are fine. We therefore insist that users run the initial configuration in an ensemble twice, and ensure correctness before taking data.
