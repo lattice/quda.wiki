@@ -138,7 +138,7 @@ are in early stages. We list here some of the more prominent
 * [[Meson/Baryon contractions]]
 * [[Color agnostic LQCD]]
 * [[Full (R)HMC functionality]]
-* [[(Stochastic) Laplace-Heaviside spectroscopy]]
+* [[(Stochastic) Laplace Heaviside (s)LapH spectroscopy]]
 * [[Deflation using Split Grid]]
 * [[Compressed Thick Restarted Eigensolver]]
 * [[Exponentiated Clover Action]]
