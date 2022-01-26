@@ -13,24 +13,33 @@ The outer product of these options give 4 different preconditioners:
 A test command: (note the options for `--precon-type`, `--precon-schwarz-type` and `--precon-accelerator-type`)
 
 ```
+for INNER_SOLVER in "cg"
+do
+for ACCELERATOR_TYPE in "madwf" "invalid"
+do
+for SCHWARZ_TYPE in "additive" "invalid"
+do
+$EXE \
  --dim ${LOCALSIZE} --gridsize ${GRIDSIZE} \
- --load-gauge ${GAUGE} \
  --dslash-type mobius --Lsdim 12 --m5 -1.1 --b5 1.5 --c5 0.5 --mass 0.00152 \
  --verbosity verbose --verbosity-precondition summarize \
- --nsrc 6 \
+ --nsrc 1 \
  --solution-type mat --matpc even-even --solve-type normop-pc \
  --prec double --prec-sloppy half --prec-precondition half \
  --recon 12 \
  --reliable-delta 0.1 --alternative-reliable true \
- --inv-type pcg --precon-type cg/ca-cg --precon-schwarz-type additive/invalid --precon-accelerator-type madwf/invalid \
- --tol 1e-10 --tol-precondition 1e-6 --niter 14000 --maxiter-precondition 6 \
- --madwf-diagonal-suppressor 0.850 \
+ --inv-type pcg --precon-type ${INNER_SOLVER} --precon-schwarz-type ${SCHWARZ_TYPE} --precon-accelerator-type ${ACCELERATOR_TYPE} \
+ --tol 1e-10 --tol-precondition 1e-6 --niter 14000 --maxiter-precondition 6 --ca-basis-type-precondition chebyshev  \
+ --madwf-diagonal-suppressor 0.310 \
  --madwf-ls 4 \
- --madwf-null-miniter 100 \
+ --madwf-null-miniter 10 \
  --madwf-null-tol 1e-6 \
- --madwf-train-maxiter 600 \
+ --madwf-train-maxiter 160 \
  --madwf-param-load true \
- --madwf-param-save false \
+ --madwf-param-save true \
  --madwf-param-infile ${QUDA_RESOURCE_PATH} \
  --madwf-param-outfile ${QUDA_RESOURCE_PATH}
+done
+done
+done
 ```
