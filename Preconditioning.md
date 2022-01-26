@@ -13,7 +13,7 @@ The outer product of these options give 4 different preconditioners:
 A test command: (note the options for `--precon-type`, `--precon-schwarz-type` and `--precon-accelerator-type`)
 
 ```
-for INNER_SOLVER in "cg"
+for INNER_SOLVER in "cg" "ca-cg"
 do
 for ACCELERATOR_TYPE in "madwf" "invalid"
 do
@@ -35,7 +35,7 @@ $EXE \
  --madwf-null-miniter 10 \
  --madwf-null-tol 1e-6 \
  --madwf-train-maxiter 160 \
- --madwf-param-load true \
+ --madwf-param-load false \
  --madwf-param-save true \
  --madwf-param-infile ${QUDA_RESOURCE_PATH} \
  --madwf-param-outfile ${QUDA_RESOURCE_PATH}
@@ -43,3 +43,4 @@ done
 done
 done
 ```
+Note that running with `--madwf-param-load false` with MADWF will trigger a parameter training, so you probably do not want to run with that with multiple sources.
