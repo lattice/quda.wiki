@@ -2,10 +2,8 @@
 
 At the time of writing, HISQ MG can be used most effectively through MILC in `ks_spectrum_hisq` by using the following branches of MILC and QUDA:
 
-* QUDA: `feature/optimized-kd-gk`
+* QUDA: `develop`
 * MILC: Repository [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/), branch `feature/staggMG`
-
-Note that, at this time, the recent optimized Kahler-Dirac work has not been ported to the generic kernels (GK) framework. This will be addressed as soon as possible after GK has been merged into develop.
 
 As a top-level remark, HISQ MG tends to break down (i.e., not converge) for beta < 6.5; finer is better. Depending on tuning HISQ MG tends to break even relative to double-half CG around the strange quark mass, with emphasis on "tends to."
 
@@ -237,7 +235,8 @@ mg_verbosity 3 true # false
 nvec 1 64 # or 96, which may be necessary for moderately configures
 geo_block_size 1 4 4 4 4 # coarsening of pseudo-fine Kahler-Dirac level
 # geo_block_size 1 2 2 2 2 # necessary for "optimized_kd false"
-setup_inv 1 cgnr # empirical; bicgstab, cgne also supported
+setup_inv 1 cgnr # empirical; bicgstab, cgne, bicgstab-l, ca-cgnr, ca-cgne also supported
+# setup_ca_basis-size 1 4 # CA basis size for CA-CGN(R/E), or L parameter for bicgstab-l, ignored otherwise
 setup_tol 1 1e-5 # empirical
 setup_maxiter 1 500 # empirical
 mg_vec_infile 1 l16_vectors # change as appropriate
@@ -248,6 +247,7 @@ mg_vec_infile 1 l16_vectors # change as appropriate
 nvec 2 96 # empirical
 geo_block_size 2 2 2 2 2
 setup_inv 2 cgnr # again, empirical
+# setup_ca_basis-size 2 4 # see above
 setup_tol 2 1e-5
 setup_maxiter 2 500
 mg_vec_infile 2 l16_vectors
@@ -279,9 +279,10 @@ nu_post 2 2 # empirical, generally not worth changing
 
 # level 3, coarsest, doesn't need smoother info
 coarse_solve_type 3 direct-pc # direct, *-pc corresponds to the preconditioned op
-coarse_solver 3 ca-gcr
+coarse_solver 3 ca-gcr # or bicgstab-l, ca-cgnr, ca-cgne
+# coarse_solve_ca_basis_size 3 16 # basis size of ca-gcr, bicgstab-l, ca-cgnr, ca-cgne
 coarse_solver_tol 3 0.25 # empirical, not worth changing
-coarse_solver_maxiter 3 16 # empirical, not worth changing
+coarse_solver_maxiter 3 16 # empirical, not worth changing; uses an optimal codepath when it matches the ca_basis_size
 
 # deflation
 nvec 3 0 # 32 # if set to zero, do not deflate
