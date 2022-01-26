@@ -29,7 +29,7 @@ $EXE \
  --recon 12 \
  --reliable-delta 0.1 --alternative-reliable true \
  --inv-type pcg --precon-type ${INNER_SOLVER} --precon-schwarz-type ${SCHWARZ_TYPE} --precon-accelerator-type ${ACCELERATOR_TYPE} \
- --tol 1e-10 --tol-precondition 1e-6 --niter 14000 --maxiter-precondition 6 --ca-basis-type-precondition chebyshev  \
+ --tol 1e-10 --tol-precondition 1e-6 --niter 14000 --maxiter-precondition 6 --ca-basis-type-precondition chebyshev \
  --madwf-diagonal-suppressor 0.310 \
  --madwf-ls 4 \
  --madwf-null-miniter 10 \
@@ -43,4 +43,4 @@ done
 done
 done
 ```
-Note that running with `--madwf-param-load false` with MADWF will trigger a parameter training, so you probably do not want to run with that with multiple sources.
+Note that running with `--madwf-param-load false` with MADWF will trigger a parameter training, so you probably do not want to run with that with multiple sources. Once the trained parameter has been saved, one can run directly with `--madwf-param-save true`.
