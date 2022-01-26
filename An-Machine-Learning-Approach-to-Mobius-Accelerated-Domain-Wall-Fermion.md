@@ -52,3 +52,4 @@ or formally
     /** Path to save to the file system */
     char madwf_param_outfile[256];
 ```
+When `madwf_param_load` is set to `false`, the MADWF parameters (the transfer matrix) will be trained automatically; otherwise QUDA looks for the parameter file in the directory specified by `madwf_param_infile`. When `madwf_param_save` is set to `true`, the trained MADWF parameters will be saved to the directory specified by `madwf_param_outfile`
