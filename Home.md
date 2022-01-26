@@ -71,7 +71,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
         + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
 
 
-* [MSPCG/additive Schwarz](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method)
+* [Preconditioning](https://github.com/lattice/quda/wiki/Preconditioning)
 
 * [Split Grid](https://github.com/lattice/quda/wiki/Split-Grid)
 
