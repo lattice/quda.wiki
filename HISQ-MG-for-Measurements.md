@@ -48,7 +48,6 @@ At the time of writing, the MILC HISQ MG branch has not been merged into the `de
 * **Required**: `PATH_TO_QMP` --- location of a QMP _install_. When using QUDA to build QMP, this is `${PATH_TO_QUDA}/usqcd`
 * **Required**: `PATH_TO_QIO` --- location of a QIO _install_. When using QUDA to build QIO, this is `${PATH_TO_QUDA}/usqcd`
 * **Optional**: `MULTIGRID` -- this can be set to `1` to add `-DMULTIGRID` to the compile flags, enabling the MG interface in MILC
-* **Optional**: `POWER9` --- this can be set to `1` to add Power 9 specific compile flags to the MILC build
 
 A representative workflow that downloads and builds MILC is given below. Note that the `[...]` needs to be filled in as appropriate for your machine. Instead of passing environment variables before the call to the compile script, `PATH_TO_CUDA`, etc, can be `export`ed on the command line.
 
