@@ -12,7 +12,7 @@ The build insturctions below have been tested with ROCm v4.5.0 and CMake v3.22.1
 * `QUDA_GPU_ARCH` -- use this to set the GPU architecture (e.g. `gfx908`). You can also set a list ( e.g. `gfx906;gfx908;gfx90a` )
 * `CMAKE_CXX_COMPILER=hipcc` -- use HIPCC as the C++ compiler
 * `CMAKE_C_COMPILER=hipcc`   -- use HIPCC as the C compiler
-* `ROCM_PATH=<path to toplevel rocm e.g. in $ROCM_PATH>` -- point to the ROCM installation to use
+* `ROCM_PATH=<path to toplevel rocm e.g. ${ROCM_PATH} >` -- point to the ROCm installation to use
 
 The remaining options should work as for normal QUDA. 
 In the case of QDP-JIT, it helps also to supply some QDP_JIT related cache variables
@@ -129,3 +129,6 @@ cmake --install .
 ```
 
 NB: The `-DQUDA_DOWNLOAD_USQCD` CMake option should work as before. 
+
+## FIXME/Todo Items
+* Allow building using GCC/G++ and using HIPCC only for compiling specific HIP codes
