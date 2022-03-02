@@ -14,6 +14,7 @@ The following pages give information on QUDA's build system and dependencies
     3. [Building QUDA using CMake](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#building-quda-using-cmake)
     4. [Reducing QUDA build time](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#reducing-qudas-build-time)
     5. [Building QUDA with clang-cuda](https://github.com/lattice/quda/wiki/QUDA-Build-With-CMake#building-quda-with-clang-as-cuda-compiler)
+    5. [Building QUDA with HIP/ROCm] (https://github.com/lattice/quda/wiki/Building-QUDA-With-HIP)
 * [[QUDA (Optional) Dependencies]]
     1. [ARPACK](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#arpack)
     2. [OpenBLAS](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#openblas)
