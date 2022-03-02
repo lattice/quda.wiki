@@ -127,7 +127,7 @@ cmake --build . -j 32  -v
 cmake --install .
 ```
 
-NB: The `-DQUDA_DOWNLOAD_USQCD` CMake option should work as before. 
+NB: The `QUDA_DOWNLOAD_USQCD` CMake option should work as before. 
 
 ## FIXME/Todo Items
 * Allow building using GCC/G++ and using HIPCC only for compiling specific HIP codes
