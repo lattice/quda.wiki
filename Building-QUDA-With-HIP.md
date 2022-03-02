@@ -28,7 +28,6 @@ A simple way is to use a script to set up modules and the environment as well as
 An example such file, appropriate for the `Spock` system at OLCF at the time of writing (using Cray MPICH 8.1.12) would look like so:
 
 ```bash$
-
 ### Load the modules 
 module load craype-accel-amd-gfx908
 module unload PrgEnv-cray
