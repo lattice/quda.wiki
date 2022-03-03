@@ -14,6 +14,16 @@ The build insturctions below have been tested with ROCm v4.5.0 and CMake v3.22.1
 * `CMAKE_C_COMPILER=hipcc`   -- use HIPCC as the C compiler
 * `ROCM_PATH=<path to toplevel rocm e.g. ${ROCM_PATH} >` -- point to the ROCm installation to use
 
+The table below lists the AMD architecture names to the various GPU models and ISAs.
+
+
+| Architecture Name |  ISA         |          GPUs          |
+|-------------------|--------------|------------------------|
+|     gfx906        | Vega20(GCN5) |        MI50, MI60      | 
+|     gfx908        | Vega20+CDNA  |          MI100         |
+|     gfx90a        | Vega20+CDNA2 |   MI200, MI250, MI250X |
+
+
 The remaining options should work as for normal QUDA. 
 In the case of QDP-JIT, it helps also to supply some QDP_JIT related cache variables
 * `LLVN_DIR=${ROCM_PATH}/llvm/lib/cmake/llvm` -- the location of the `LLVMConfig.cmake` files
