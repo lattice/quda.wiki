@@ -21,7 +21,7 @@ The table below lists the AMD architecture names to the various GPU models and I
 |-------------------|--------------|------------------------|
 |     gfx906        | Vega20(GCN5) |        MI50, MI60      | 
 |     gfx908        | Vega20+CDNA  |          MI100         |
-|     gfx90a        | Vega20+CDNA2 |   MI200, MI250, MI250X |
+|     gfx90a        | Vega20+CDNA2 |   MI210, MI250, MI250X |
 
 
 The remaining options should work as for normal QUDA. 
