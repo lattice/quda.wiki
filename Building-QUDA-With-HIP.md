@@ -4,8 +4,13 @@
 QUDA can now be built with HIP/ROCm using the `hipcc` compiler as both the C++ and the HIP compiler.
 The procedure utilizes Native HIP language support in CMake and this requires minimally CMake 3.21.5.
 
+### Which branch shall I use? 
+The HIP support has been merged into `develop` and should be available with that branch.
+
 ### Current ROCm and CMake 
-The build insturctions below have been tested with ROCm v4.5.0 and CMake v3.22.1 
+The build insturctions below have been tested with ROCm v4.5.2 and CMake v3.22.1 
+
+*PLEASE NOTE* Some issues have been reported building with ROCm-5.0.x
 
 ## CMake Settings needed to build with HIP
 * `QUDA_TARGET_TYPE="HIP" -- use this to enable a HIP/ROCm build
