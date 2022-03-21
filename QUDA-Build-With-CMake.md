@@ -86,6 +86,32 @@ The following are advanced options that can be specified directly to `cmake` wit
 
 By default, QUDA builds as a shared library and takes advantage of [rpath](https://en.wikipedia.org/wiki/Rpath) to avoid needing to set `LD_LIBRARY_PATH` in most cases. If, for some reason, you would prefer a static library build you can set `QUDA_BUILD_SHAREDLIB=OFF`. We do not recommend this because it creates a large spike in link time and binary sizes.
 
+### Improving build times with Ninja
+
+You can use [Ninja](https://ninja-build.org) instead of make to improve parallel builds by specifying it as cmake generator in the initial cmake run
+```
+cmake -GNinja ...
+```
+and then build using 
+```
+ninja
+```
+or just use
+
+```
+cmake --build .
+```
+
+
+### Improving link times with Mold
+
+A further reduction of the overall build time can be achieved by using an alternative linker like LLVM's lld or
+[mold](https://github.com/rui314/mold).
+For using mold you can just use
+```sh
+mold -run ninja
+```
+
 ## Specifying a separate Eigen installation (if absolutely necessary)
 
 By default, QUDA will automatically download Eigen (version 3.3.9 at time of writing) as part of the build process. As part of this, the CMake configuration scripts bake in a checksum to verify the download. While neither of these are issues the majority of the time, we do provide a way via `cmake` to specify a local copy of Eigen which bypasses the download (for example, for a machine without an external internet connection) and checksum verification (in the rare cases where the the downloaded tarball is updated and the checksum changes).
