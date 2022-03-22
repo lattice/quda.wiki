@@ -18,6 +18,8 @@ With these obtained, the input lattice files can be obtained from [here](https:/
 | Large | 72x72x72x144 | 72x72x72x144.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/72x72x72x144.chklat) |
 | Grand Challenge | 144x144x144x288 | 144x144x144x288.chklat | [here](https://portal.nersc.gov/project/m888/apex/MILC_lattices/144x144x144x288.chklat) |
 
+For reference: the `Medium` problem size can fit on one 32GB GPU. By extension, the `Large` problem size can fit on 16 such GPUs, and the `Grand Challenge` can fit on 256 GPUs. The `Small` problem is too small to effectively saturate a modern GPU and should only be used for diagnostics/debugging.
+
 ## Background
 
 For general running tips when using QUDA, we refer to QUDA [start guide](https://github.com/lattice/quda/wiki/QUDA-Quick-Start-Guide) and [multi-GPU guide](https://github.com/lattice/quda/wiki/Multi-GPU-Support). Note that on first call to any given GPU kernel, QUDA will autotune the launch parameters for optimal performance, and save these parameters to disk for subsequent reuse. The default name for this cachefile is `tunecache.tsv`, and it is saved in the directory specified in the environment variable `QUDA_RESOURCE_PATH` as noted in the QUDA start guide.
@@ -75,7 +77,154 @@ export QUDA_ENABLE_MANAGED_MEMORY=1
 
 More information on these environment variables is available on the [QUDA Environment Variables](https://github.com/lattice/quda/wiki/QUDA-Environment-Variables) page.
 
-## Single GPU / single CPU systems
+## Multi-GPU systems
+
+See the discussion [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) for instructions on how to use OpenMPI/UCX and/or MVAPICH MPI.
+
+On systems with multiple GPUs and / or multiple NICs, it is important to bind each process to the correct CPU cores, and to ensure that a given GPU uses the correct NIC to minimize on-node memory traffic and maximize inter-node bandwidth.  Peer-to-peer communication and GPU Direct RDMA performance are critical for the scalability of MILC. In order to achieve correct NUMA placement we have found `numactl` to be most robust method on systems with multiple GPUs and CPUs.
+
+The easiest way to accomplish this is a wrapper script called by `mpirun` that correctly sets bindings (such as process affinity and NIC assignments) and launches the MILC RHMC executable. A sample reference script, and a description of its derivation, is given [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#openmpi-4-with-ucx). We will refer to such a script as `run.sh`.
+
+First, for simplicity, we replace the `milc_in.sh` script, which generates the input file "on the fly" and calls `mpirun`/`srun`/etc, with a static input file which can be passed to the MILC RHMC executable directly. The input file, with `diff` shown between the contents of `milc_in.sh` and the modifications for the "medium" problem size, is given below.
+
+```diff
+    prompt 0
+-   nx $nx
+-   ny $ny
+-   nz $nz
+-   nt $nt
++   nx 36
++   ny 36
++   nz 36
++   nt 72
+    iseed 4563421
+    n_pseudo 5
+    load_rhmc_params rationals_m001m05m5.test1
+    beta 6.3
+    n_dyn_masses 3
+    dyn_mass .001 .05 .5
+    dyn_flavors 2 1 1
+    u0  0.890
+
+-   warms $warms
++   warms 0
+    trajecs 0
+    traj_between_meas 40
+    microcanonical_time_step .05
+    steps_per_trajectory 20
+    cgresid_md_fa_gr 1 1 1
+    max_multicg_md_fa_gr  5  5  5
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1 1 1
+    max_multicg_md_fa_gr  5  5  5
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1 1 1
+    max_multicg_md_fa_gr  5  5  5
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1 1 1
+    max_multicg_md_fa_gr  5  5  5
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1 1 1
+    max_multicg_md_fa_gr  5  5  5
+    cgprec_md_fa_gr  2 2 2
+    prec_ff 2
+    number_of_pbp_masses 0
+    fresh
+-   $save_cmd
++   forget
+
+    warms 0
+-   trajecs $trajecs
++   trajecs 2
+    traj_between_meas 2
+    microcanonical_time_step .0333
+    steps_per_trajectory 30
+    cgresid_md_fa_gr 1e-5 1e-5 1e-5
+    max_multicg_md_fa_gr  2500  2500  2500
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1e-7 1e-7 1e-7
+    max_multicg_md_fa_gr  2500  2500  2500
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1e-7 1e-7 1e-7
+    max_multicg_md_fa_gr  2500  2500  2500
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1e-7 1e-7 1e-7
+    max_multicg_md_fa_gr  2500  2500  2500
+    cgprec_md_fa_gr  2 2 2
+    cgresid_md_fa_gr 1e-7 1e-7 1e-7
+    max_multicg_md_fa_gr  2500  2500  2500
+    cgprec_md_fa_gr  2 2 2
+    prec_ff 2
+    number_of_pbp_masses 3
+    max_cg_prop 500
+    max_cg_prop_restarts 1
+    npbp_reps 1
+    prec_pbp 2
+    mass 0.01
+    naik_term_epsilon 0
+    error_for_propagator 1e-8
+    rel_error_for_propagator 0
+    mass 0.05
+    naik_term_epsilon 0
+    error_for_propagator 1e-8
+    rel_error_for_propagator 0
+    mass 0.5
+    naik_term_epsilon 0
+    error_for_propagator 1e-8
+    rel_error_for_propagator 0
+-   $reload_cmd
++   reload_parallel 36x36x36x72.chklat
+    forget
+```
+
+The values for `$nx`, `$ny`, `$nz`, `$nt`, `$warms`, `$save_cmd`, `$trajecs`, and `$reload_cmd` are all based on the values set in `run_medium.sh`. We note that everything except the problem sizes and reload command are fixed across different problem sizes. The values for different problem sizes are as follows:
+
+| Benchmark | `$nx`, `$ny`, `$nz` | `$nt` | `$reload_cmd` |
+| ----- | ----- | ----- | ----- |
+| Small | 18 | 36 | `reload_parallel 18x18x18x36.chklat` |
+| Medium | 36 | 72 | `reload_parallel 36x36x36x72.chklat` |
+| Large | 72 | 144 | `reload_parallel 72x72x72x144.chklat` |
+| Grand Challenge | 144 | 288 | `reload_parallel 144x144x144x288.chklat` |
+
+With this abstraction in place, the next step is determining a problem decomposition. As an example, we consider running the medium benchmark using 8 GPUs. As an example, we now consider running the medium benchmark using 8 GPUs. With a global problem size 36x36x36x72, we decompose the problem onto 8 processes. In general, we seek a local volume that minimizes surface area (e.g., symmetric decompositions), while also minimizing the splitting of the fastest running X dimension.  E.g., 1x1x2x4 is superior to 2x2x1x2. Even though they have equal volumes, the former does not split the X dimension and so there are no strided memory access patterns when updating the halos. With a topology 1x1x2x4 this gives each GPU a problem of size 36x36x18x18. 
+
+When MILC is built with QMP for communications (recommended), the node topology is specified by the command line flag `-qmp-geom 1 1 2 4` for the example above. In addition, it can help to change the decomposition order, as in, `t` fastest as opposed to `x` fastest. This can be specified by the command line flags `-qmp-logic-map 3 2 1 0 -qmp-alloc-map 3 2 1 0`, where "3 2 1 0" corresponds to reversing the order of "x y z t".
+
+When building MILC without QMP (not recommended), the node topology needs to be set explicitly in the input file by adding the line `    node_geometry 1 2 2 8` below `nt` (the fifth line).
+
+Another optimization point to be aware of is the node topology: QUDA (and therefore MILC) takes advantage of peer-to-peer connections between GPUs in a node. On systems that are not fully connected, e.g., GPUs on either side of QPI, there can be a large performance impact versus having the GPUs directly connected (via NVLink or PCIe). At startup QUDA will list which process pairs have peer-to-peer connectively allowing visual confirmation of the node topology. This is described on the Multi-GPU Support page, along with environment flags for ideal OpenMPI performance including enabling GPU Direct RDMA.
+
+The following is an example script that was used to launch the `medium` benchmark. It assumes that the custom input file described above is in the file `in.medium' in the same directory. The example here is for an 8 GPU job as described above, and is modified from the example on the Multi-GPU guidance page:
+
+```
+#!/bin/bash
+export UCX_TLS=rc,sm,cuda_copy,gdr_copy,cuda_ipc                           # select transports
+export UCX_MEMTYPE_CACHE=n                                                 # see https://github.com/openucx/ucx/wiki/NVIDIA-GPU-Support
+export UCX_RNDV_SCHEME=get_zcopy                                           # improves GPUDirectRDMA performance
+export UCX_RNDV_THRESH=131304                                              # your mileage may vary
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+
+# set QUDA-MILC solver optimization
+export QUDA_MILC_HISQ_RECONSTRUCT=13       # set QUDA-MILC solver optimization
+export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
+
+# set executable and command line arguments
+export EXE="./su3_rhmd_hisq"
+export ARGS="in.medium -qmp-geom 1 1 2 4 -qmp-alloc-map 3 2 1 0 -qmp-logic-map 3 2 1 0"
+
+# call mpirun
+# most should be self explanatory; `--bind-to none` is there
+# because `numactl` in the wrapper script handles the necessary bindings.
+mpirun -np 8 -npernode 8 --bind-to none ./run.sh
+```
+
+# LEGACY: Single GPU / single CPU systems
 
 For running on systems with one GPU and one CPU per node, e.g., Piz Daint, we can use the run scripts as provided with minor modifications.  We set the geometry with an additional parameter to the binary, and parametrize this with new parameters px, py, pz, and pt which are now set in the appropriate run.sh scripts.
 
@@ -178,264 +327,4 @@ Listing 2: Modified run_large.sh script, suitable for 96 nodes of Piz Daint.
 + pt=8
 
  [...]
-```
-
-### Multi-GPU and / or multi-GPU dual-socket systems
-
-See the discussion [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) for instructions on how to use OpenMPI/UCX and/or MVAPICH MPI.
-
-On systems with multiple GPUs and / or multiple NICs, it is important to bind each process to the correct CPU core, and to ensure that a given GPU uses the correct NIC to minimize on-node memory traffic and maximize inter-node bandwidth.  Peer-to-peer communication and GPU Direct RDMA performance are critical for the scalability of MILC.
-
-In order to achieve correct NUMA placement we have found `numactl` to be most robust method on systems with multiple GPUs and CPUs. One easy approach is to use a separate input parameter file as opposed to relying on the milc_in.sh script (which generates the implicit input file). In this case, we use the run.sh script (Listing 4) which sets the process affinity, assigns processes to NICs as well as setting any required environment variables for QUDA.
-
-As an example, we now consider running the medium benchmark using 8 GPUs.  With a global problem size 36x36x36x72, we decompose the problem onto 8 processes.  In general, we seek a local volume that minimizes surface area (e.g., symmetric decompositions), while also minimizing the splitting of the fastest running X dimension.  E.g., 1x1x2x4 is superior to 2x2x1x2, although they have equal volumes, the former does not split the X dimension and so there are no strided memory access patterns when updating the halos.  We set the node topology with the node_geometry option in the sixth line of the input.  With a topology 1x1x2x4 this gives each GPU a problem of size 36x36x18x18.  
-
-Another optimization point to be aware of is the node topology: QUDA (and therefore MILC) take advantage of peer-to-peer connections between GPUs in a node.  On systems that are not fully connected, e.g., GPUs on either side of QPI, there can be a large performance impact versus having the GPUs directly connected (via NVLink or PCIe). At startup QUDA will list which process pairs have peer-to-peer connectively allowing visual confirmation of the node topology.
-
-Similarly, for optimal GPU Direct RDMA performance, we need to ensure that the MPI process assigned to each GPU uses the closest NIC to that GPU.  This can be achieved through setting the “OMPI_MCA_btl_openib_if_include” to the appropriate NIC using OpenMPI.  In Table 3 below we include the appropriate OpenMPI flags for enabling GPU Direct RDMA.
-
-The following is an example script that was used to launch an 8 GPU job running on a DGX-1 system using numactl to achieve the correct binding.  This system has 8 GPUs in a node, with pairs of GPUs connected to a common NIC.
-
-Listing 3 job launch script (e.g., for slurm)
-```
-#!/bin/bash
-module purge
-module load gcc/6.2.0
-module load cuda/9.0.103
-module load openmpi/1.10.7
-mpirun -np 8 -npernode 8 --bind-to none --mca btl sm,self,openib \
-   --mca btl_openib_want_cuda_gdr 1 --mca btl_openib_cuda_rdma_limit 4000000000 \
-    -x APP="./su3_rhmd_hisq input" ./run.sh
-```
-
-Listing 4 "run.sh" script
-```
-#!/bin/bash
-# Number of physical CPU cores per GPU
-export OMP_NUM_THREADS=4
-
-export QUDA_ENABLE_DEVICE_MEMORY_POOL=1 # to fit large problem on 32 nodes set this to 0
-export CUDA_DEVICE_MAX_CONNECTIONS=1
-
-# set the QUDA tunecache path
-export QUDA_RESOURCE_PATH=.
-
-# enable GDR support
-export QUDA_ENABLE_GDR=1
-
-# set QUDA-MILC solver optimization
-export QUDA_MILC_HISQ_RECONSTRUCT=13 # set QUDA-MILC solver optimization
-export QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY=9 # set QUDA-MILC solver optimization
-
-lrank=$OMPI_COMM_WORLD_LOCAL_RANK
-case ${lrank} in
-[0])
-export OMPI_MCA_btl_openib_if_include=mlx5_0
-  numactl --physcpubind=1-4 \
-  $APP
-  ;;
-[1])
-export OMPI_MCA_btl_openib_if_include=mlx5_0
-  numactl --physcpubind=5-8 \
-  $APP
-  ;;
-[2])
-export OMPI_MCA_btl_openib_if_include=mlx5_1
-  numactl --physcpubind=10-13 \
-  $APP
-  ;;
-[3])
-export OMPI_MCA_btl_openib_if_include=mlx5_1
-  numactl --physcpubind=15-18 \
-  $APP
-  ;;
-[4])
-export OMPI_MCA_btl_openib_if_include=mlx5_2
-  numactl --physcpubind=21-24 \
-$APP
-  ;;
-[5])
-export OMPI_MCA_btl_openib_if_include=mlx5_2
-  numactl --physcpubind=25-28 \
-  $APP
-  ;;
-[6])
-export OMPI_MCA_btl_openib_if_include=mlx5_3
-  numactl --physcpubind=30-33 \
-  $APP
-  ;;
-[7])
-export OMPI_MCA_btl_openib_if_include=mlx5_3
-  numactl --physcpubind=35-38 \
-  $APP
-  ;;
-esac
-```
-
-Listing 5: Medium input file.  A minimum of 2x (16 GiB) GPUs are required.
-```
-    prompt 0
-    nx 36
-    ny 36
-    nz 36
-    nt 72
-    node_geometry 1 1 2 4
-    iseed 4563421
-    n_pseudo 5
-    load_rhmc_params rationals_m001m05m5.test1
-    beta 6.3
-    n_dyn_masses 3
-    dyn_mass .001 .05 .5
-    dyn_flavors 2 1 1
-    u0  0.890
- 
-    warms 0
-    trajecs 0
-    traj_between_meas 40
-    microcanonical_time_step .05
-    steps_per_trajectory 20
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 0
-    fresh
-    forget
-
-    warms 0
-    trajecs 2
-    traj_between_meas 2
-    microcanonical_time_step .0333
-    steps_per_trajectory 30
-    cgresid_md_fa_gr 1e-5 1e-5 1e-5
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 3
-    max_cg_prop 500
-    max_cg_prop_restarts 1
-    npbp_reps 1
-    prec_pbp 2
-    mass 0.01
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.05
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.5
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    reload_parallel 36x36x36x72.chklat
-    forget
-```
-
-Listing 6: Large input file: the only difference from the medium input file above are the problem sizes (nx,ny,nz,nt) and the name of the checkpoint file to use (reload_parallel).  A minimum of 32x (16 GiB) GPUs are required.
-```
-    prompt 0
-    nx 72
-    ny 72
-    nz 72
-    nt 144
-    node_geometry 1 2 2 8
-    iseed 4563421
-    n_pseudo 5
-    load_rhmc_params rationals_m001m05m5.test1
-    beta 6.3
-    n_dyn_masses 3
-    dyn_mass .001 .05 .5
-    dyn_flavors 2 1 1
-    u0  0.890
- 
-    warms 0
-    trajecs 0
-    traj_between_meas 40
-    microcanonical_time_step .05
-    steps_per_trajectory 20
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1 1 1
-    max_multicg_md_fa_gr  5  5  5
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 0
-    fresh
-    forget
-
-    warms 0
-    trajecs 2
-    traj_between_meas 2
-    microcanonical_time_step .0333
-    steps_per_trajectory 30
-    cgresid_md_fa_gr 1e-5 1e-5 1e-5
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    cgresid_md_fa_gr 1e-7 1e-7 1e-7
-    max_multicg_md_fa_gr  2500  2500  2500
-    cgprec_md_fa_gr  2 2 2
-    prec_ff 2
-    number_of_pbp_masses 3
-    max_cg_prop 500
-    max_cg_prop_restarts 1
-    npbp_reps 1
-    prec_pbp 2
-    mass 0.01
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.05
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    mass 0.5
-    naik_term_epsilon 0
-    error_for_propagator 1e-8
-    rel_error_for_propagator 0
-    reload_parallel 72x72x72x144.chklat
-    forget
 ```
