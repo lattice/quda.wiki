@@ -389,11 +389,10 @@ Since the optimum Dslash overlapping computation and communication strategy vari
 * `QUDA_FUSED_ZERO_COPY_PACK_GDR_RECV_DSLASH=11`
 * `QUDA_DSLASH_FUSED_PACK=12`: fused dslash and halo packer kernel, the first thread blocks in the grid will pack the halo buffer and subsequent blocks will apply the interior dslash
 * `QUDA_DSLASH_FUSED_PACK_FUSED_HALO=13`: fused dslash and halo packer kernel and fused halo update kernel
-* `QUDA_DSLASH_NC=14`: For dslash kernels with no communication, e.g., Dslash5 dwf operator.  Not used by policy tuner.
-* `QUDA_SHMEM_UBER_PACKINTRA_DSLASH=15`: NVSHMEM policy using an Uber-kernel with packing for intra-node, interior and exterior fused into a single kernel, separate kernel for inter-node packing
-* `QUDA_SHMEM_UBER_PACKFULL_DSLASH=16`: NVSHMEM policy using an Uber-kernel with packing, interior and exterior fused into a single kernel
-* `QUDA_SHMEM_PACKINTRA_DSLASH=17`: NVSHMEM policy with intra-node packing and interior fused into a single kernel, separate inter-node packing and exterior kernels
-* `QUDA_SHMEM_PACKFULL_DSLASH=18`: NVSHMEM policy with packing and interior fused into a single kernel, separate exterior kernel
+* `QUDA_SHMEM_UBER_PACKINTRA_DSLASH=14`: NVSHMEM policy using an Uber-kernel with packing for intra-node, interior and exterior fused into a single kernel, separate kernel for inter-node packing
+* `QUDA_SHMEM_UBER_PACKFULL_DSLASH=15`: NVSHMEM policy using an Uber-kernel with packing, interior and exterior fused into a single kernel
+* `QUDA_SHMEM_PACKINTRA_DSLASH=16`: NVSHMEM policy with intra-node packing and interior fused into a single kernel, separate inter-node packing and exterior kernels
+* `QUDA_SHMEM_PACKFULL_DSLASH=17`: NVSHMEM policy with packing and interior fused into a single kernel, separate exterior kernel
 
 Note the GDR policies are only enabled if `QUDA_ENABLE_GDR` is set.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
 
