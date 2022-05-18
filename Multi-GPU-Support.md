@@ -11,7 +11,7 @@
 * [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
 * [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
-* [Legacy Information](https://github.com/lattice/quda/wiki/Multi-GPU-Support/_edit#legacy-information)
+* [Legacy Information](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#legacy-information)
 
 ## Compiling for Multi-GPU
 
@@ -116,7 +116,7 @@ We see that there are eight GPUs and four NICs as expected.  The critical point 
 
 ### Open MPI <= 3 (without UCX)
 
-Moved to the legacy section [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support/_edit#open-mpi--3-without-ucx-1). Best practices is to use the most up-to-date version of OpenMPI with UCX.
+Moved to the legacy section [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#open-mpi--3-without-ucx-1). Best practices is to use the most up-to-date version of OpenMPI with UCX.
 
 
 
