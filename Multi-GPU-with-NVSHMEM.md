@@ -78,3 +78,35 @@ _TODO_
 
 At runtime, you can opt out of using NVSHMEM by setting the environment variable `QUDA_ENABLE_NVSHMEM=0`, where the default value is equivalent to one.  This will disable all use of NVSHMEM Dslash policies, relying purely on CUDA IPC and MPI message exchange as supported by the system being run used.
 
+## NVSHMEM on Summit
+
+We recommend building and installing your own version of NVSHMEM from source when running on Summit, which is a standard MPI install. The challenge on Summit is finding the locations of GDRCopy, MPI, etc, to pass to the NVSHMEM `make` command as described above. These instructions have been tested with the following modules:
+
+```
+$ module list
+
+Currently Loaded Modules:
+  1) lsf-tools/2.0   3) darshan-runtime/3.3.0-lite   5) cuda/11.0.3   7) spectrum-mpi/10.4.0.3-20210112   9) cmake/3.20.2                11) nsight-compute/2021.2.1
+  2) hsi/5.0.2.p5    4) DefApps                      6) gcc/9.3.0     8) git/2.31.1                      10) nsight-systems/2021.3.1.54  12) gdrcopy/2.2
+```
+
+The modules `cuda/11.0.3`, `gcc/9.3.0`, `spectrum-mpi/10.4.0.3-20210112`, and `gdrcopy/2.2` are what's most relevant, though there is likely freedom to choose other versions of GCC. Other versions of CUDA are not officially supported on Summit and thus we do not consider them here.
+
+With these options, the environment variables passed to `make` for NVSHMEM are (as of May 25, 2022):
+
+* `CUDA_HOME=/sw/summit/cuda/11.0.3` (parsed from `which nvcc`)
+* `GDRCOPY_HOME=/sw/summit/spack-envs/base/opt/linux-rhel8-ppc64le/gcc-8.3.1/gdrcopy-2.2-xk2w6ftqfas57fuzgcxcc7p5pebgthth` (parsed from `echo $LD_LIBRARY_PATH`)
+* `MPI_HOME=/sw/summit/spack-envs/base/opt/linux-rhel8-ppc64le/gcc-9.3.0/spectrum-mpi-10.4.0.3-20210112-6depextb6p6ulrvmehgtbskbmcsyhtdi` (parsed from `which mpicc`)
+
+NVSHMEM can then be built and installed locally by using the `make` command above, for ex:
+
+```
+export NVSHMEM_HOME=/my/path/to/nvshmem
+CUDA_HOME=[..] GDRCOPY_HOME=[...] MPI_HOME=[...] NVSHMEM_MPI_SUPPORT=1 NVSHMEM_PREFIX=$NVSHMEM_HOME make -j4 install
+```
+
+Be sure to append the libraries directory of the install directory to your `LD_LIBRARY_PATH` environment variable appropriately, either in your default environment and/or in your LSF submit script via
+
+```
+export LD_LIBRARY_PATH=$NVSHMEM_HOME/lib:${LD_LIBRARY_PATH}
+```
