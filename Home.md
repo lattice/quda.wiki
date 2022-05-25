@@ -39,6 +39,7 @@ These pages give information on how to build QUDA using MPI
 * [[Installing MVAPICH2 GDR]]
 * [[QIO and QMP]]
 * [QUDA and NVSHMEM](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM)
+    1. [NVSHMEM on Summit](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM#nvshmem-on-summit)
 
 ## QUDA Solver Acceleration Strategies
 
