@@ -45,6 +45,7 @@ CUDA_HOME=/usr/local/cuda GDRCOPY_HOME=/usr/local/gdrcopy MPI_HOME=/usr/local/op
 export NVSHMEM_HOME=/usr/local/nvshmem
 ```
 
+For Summit-specific information, check the [Summit section below](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM#nvshmem-on-summit).
 
 ### Building QUDA with NVSHMEM
 
@@ -108,5 +109,5 @@ CUDA_HOME=[..] GDRCOPY_HOME=[...] MPI_HOME=[...] NVSHMEM_MPI_SUPPORT=1 NVSHMEM_P
 Be sure to append the libraries directory of the install directory to your `LD_LIBRARY_PATH` environment variable appropriately, either in your default environment and/or in your LSF submit script via
 
 ```
-export LD_LIBRARY_PATH=$NVSHMEM_HOME/lib:${LD_LIBRARY_PATH}
+export LD_LIBRARY_PATH="${NVSHMEM_HOME}/lib:${LD_LIBRARY_PATH}"
 ```
