@@ -54,6 +54,8 @@ If these tests do not pass then the parameters are incorrect or the user has com
 
 In the below table we describe each parameter and also note the matching command-line parameter that sets this parameter in invert_test (where applicable).  For the parameters that appear in an array of size `QUDA_MAX_MG_LEVEL`, each parameter can be set for each level independently.  For some parameters, it only makes sense to set these `[0, QUDA_MAX_MG_LEVEL-1)`, e.g., the `geo_block_size` since they concern the connection to the next coarsest level, where as others potentially need to be set for every level `[0, QUDA_MAX_MG_LEVEL-1]`, e.g., `--mg-schwarz-type`.
 
+### General Parameters
+
 | Name | Description | Comment | Command-line parameter |
 | -----| ----------- | ------- | ---------------------- |
 | `QudaInvertParam *invert_param` | Set the MG solver meta data such as precision, quark mass, Dirac operator type, etc.  | | |
@@ -63,13 +65,6 @@ In the below table we describe each parameter and also note the matching command
 | `int n_vec[QUDA_MAX_MG_LEVEL]` | Number of null-space vectors to use on each level | 24 or 32 is supported presently | `--mg-nvec <level nvec>` |
 | `QudaPrecision precision_null[QUDA_MAX_MG_LEVEL]` | Precision to store the null-space vectors and preconditioned coarse-link variables | Use `QUDA_HALF_PRECISION` for optimal performance | `--prec-null <double/single/half>` |
 | `QudaVerbosity verbosity[QUDA_MAX_MG_LEVEL]` |  Verbosity on each level of the multigrid | | `--mg-verbosity <level verb>`|
-| `QudaInverterType setup_inv_type[QUDA_MAX_MG_LEVEL]` | Inverter to use in the setup phase  | `QUDA_BICGSTAB_INVERTER` or `QUDA_CG_INVERTER` generally preferred | `--mg-setup-type <null/test>` |
-| `int num_setup_iter[QUDA_MAX_MG_LEVEL]` | Number of setup iterations | Experimental - keep this set to 1 | `--mg-setup-iters <level iter>` |
-| `double setup_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use in the setup phase | Usually around 5e-6 is good. | `--mg-setup-tol <level tol>` |
-| `int setup_maxiter[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for each setup solver | 500-1000 should work for most systems | `--mg-setup-maxiter <level iter>` |
-| `QudaSetupType setup_type` | Null-space type to use in the setup phase | Suggest setting to `QUDA_NULL_VECTOR_SETUP` | `--mg-setup-type <null/test>` |
-| `QudaBoolean pre_orthonormalize` | Pre orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_FALSE` | `--mg-pre-orth <true/false>` |
-| `QudaBoolean post_orthonormalize` | Post orthonormalize vectors in the setup phase | Suggest setting to `QUDA_BOOLEAN_TRUE` | `--mg-post-orth <true/false>` |
 | `QudaInverterType coarse_solver[QUDA_MAX_MG_LEVEL]` | The solver that wraps around the coarse grid correction and smoother | Set for all levels except 0.  Suggest using `QUDA_GCR_INVERTER` on all intermediate grids and `QUDA_CA_GCR_INVERTER` on the bottom. | `--mg-coarse-solver <level gcr/etc.>` |
 | `double coarse_solver_tol[QUDA_MAX_MG_LEVEL]` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting each level to 0.25 | `--mg-coarse-solver-tol <level gcr/etc.>` |
 | `double coarse_solver_maxiter[QUDA_MAX_MG_LEVEL] ` | Tolerance for the solver that wraps around the coarse grid correction and smoother | Suggest setting in the range 8-100 | `--mg-coarse-solver-maxiter <level n>` |
@@ -89,15 +84,111 @@ In the below table we describe each parameter and also note the matching command
 | `QudaBoolean generate_all_levels` | Whether to generate on all levels or just on level 0 | Set to `QUDA_BOOLEAN_TRUE` for all levels (required if nvec is changed between levels) | `--mg-generate-all-levels <true/false>` |
 | `double mu_factor[QUDA_MAX_MG_LEVEL]` | Multiplicative factor for the mu parameter | Only applicable for twisted-mass and twisted-clover fermions| `--mg-mu-factor <level factor>` |
 | `QudaBoolean run_verify` | Whether to run the verification checks once set up is complete | Keep set to `QUDA_BOOLEAN_TRUE` unless in final production | `--verify <true/false>` |
-| `char vec_infile[256]` | Filename prefix where to load the null-space vectors | Level suffix appended onto for each level | `--mg-load-vec file` |
-| `char vec_outfile[256]` | Filename prefix for where to save the null-space vectors | Level suffix appended onto for each level | ` --mg-save-vec file` |
 | `double gflops` | The Gflops rate of the multigrid solver setup | | |
 | `double sec` | The time taken by the multigrid solver setup | | |
 
-\* To have the MG setup generate and use the exact free-field null vectors, set `QudaComputeNullVector compute_null_vector` to `QUDA_COMPUTE_NULL_VECTOR_NO` (equivalently, specify `--mg-generate-nullspace false` for tests on the command line) and `char vec_infile[256]` to the null string (equivalently, do not specify `--mg-load-vec` for tests on the command line). For Wilson-type fermions, this requires setting `int n_vec[QUDA_MAX_MG_LEVEL]` to 6 (equivalently, specify `--mg-nvec <level> 6`) for each refinement level, where the 6 corresponds to 12 spin-color degrees of freedom divided by a chirality factor of 2.
-
 The instance of `QudaInvertParam` sets general metadata that needs to be set when driving a QUDA linear solver. Namely the precision, Dirac operator parameters, etc.  Note that regardless of the final solve being done, e.g. whether that of the regular linear system or the even-odd preconditioned system, `QudaMultigridParam::invert_param.solve_type` should be set to `QUDA_DIRECT_SOLVE` since the preconditioner is setup based on the full linear operator.  With respect to precision, the general advice here is to set `cuda_prec = QUDA_DOUBLE_PRECISION`, `cuda_prec_sloppy = QUDA_SINGLE_PRECISION` and `cuda_prec_precondition = QUDA_HALF_PRECISION` (in addition to setting `QudaMultigridParam::prec_null = QUDA_HALF_PRECISION`).
 
+
+### Near-null vector generation
+
+There are many options for generating near-null vectors in QUDA:
+
+ - Inverse iterations (default)
+ - Chebyshev filter (a la arXiv:2103.05034, P. Boyle and A. Yamaguchi)
+ - Eigenvectors
+ - Free field vectors
+ - Restricting as many near null vectors as possible from the finer level, then generating more from another method (that is --- if level 1 is Nc = 24, and level 2 is Nc = 32, then for level 2 all 24 near-null vectors from level 1 are restricted then 8 more are generated)
+ - WIP: Test vector generation, currently disabled
+
+There is also support for "polishing" near-null vectors generated by other methods with more iterations of inverse iterations.
+
+The setup type is controlled by `QudaNullVectorSetupType setup_type[QUDA_MAX_MG_LEVEL]`, which can be set to `QUDA_SETUP_NULL_VECTOR_INVERSE_ITERATIONS`,  `QUDA_SETUP_NULL_VECTOR_CHEBYSHEV_FILTER`, `QUDA_SETUP_NULL_VECTOR_EIGENVECTORS`, `QUDA_SETUP_NULL_VECTOR_TEST_VECTORS`, `QUDA_SETUP_NULL_VECTOR_RESTRICT_FINE`, or `QUDA_SETUP_NULL_VECTOR_FREE_FIELD`. The equivalent command line parameter is `--mg-setup-type [level] [method]`, where `[method]` can be one of `inverse-iterations` (default), `chebyshev-filter`, `eigenvectors`, `test-vectors`, `restrict-fine`, and `free-field`.
+
+Of note, pre-existing near-null vectors can be loaded, or generated near-null vectors can be saved, via the variables `char vec_infile[256]`/`char vec_outfile[256]`, or the command line arguments `--mg-load-vec <level file>`/`--mg-save-vec <level file>`. A suffix specifying the level and the number of near-nulls is appended to each filename. _When an input file is specified, it takes precedent, and all other generation parameters are ignored._
+
+Two other flags relevant for setup are `QudaBoolean pre_orthonomalize` and `QudaBoolean post_orthonormalize`, which control global orthonormalization of initial random vectors and the final near-null vectors before block-orthonormalization. The corresponding command line flag are `--mg-pre-orth <true/false>` and `--mg-post-orth <true/false>`; we recommend `true`.
+
+**Inverse iteration setup**
+
+Inverse iteration generation works by solving the homogeneous equation, `A x = 0`, with a random initial guess `x_0`. The motivation for this method is that iterative solvers converge low modes the most slowly, so after some number of iterations the solution is "rich" in low modes.
+
+| Name | Description | Comment | Command-line parameter |
+| -----| ----------- | ------- | ---------------------- |
+| `QudaInverterType setup_inv_type[QUDA_MAX_MG_LEVEL]` | Inverter to use in the setup phase  | `QUDA_BICGSTAB_INVERTER` or `QUDA_CGNR_INVERTER` generally preferred | `--mg-setup-inv <level bicgstab/cgnr/...>` |
+| `double setup_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use for inverse iteration setups | 1e-6 for CGNR/CGNE, 1e-5 otherwise. | `--mg-setup-tol <level tol>` |
+| `int setup_maxiter[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for each setup solver | 500-1000 should work for most systems | `--mg-setup-maxiter <level iter>` |
+| `int setup_maxiter_refresh[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for setup refreshes | 100 as a default | `--mg-setup-maxiter-refresh <level iter>` |
+| `QudaCABasis setup_ca_basis[QUDA_MAX_MG_LEVEL]` | Basis to use for CA solver setup | FIXME GET VALUE | `--mg-setup-ca-basis-type <level power/chebyshev>` |
+| `int setup_ca_basis_size[QUDA_MAX_MG_LEVEL]` | Basis size for CA solver setup | 4, higher requires Chebyshev basis | `--mg-setup-ca-basis-size <level size>` |
+| `double setup_ca_lambda_min[QUDA_MAX_MG_LEVEL]` | Minimum eigenvalue for Chebyshev CA basis | 0.0 to be safe | `--mg-setup-cheby-basis-eig-min <level value>` |
+| `double setup_ca_lambda_max[QUDA_MAX_MG_LEVEL]` | Maximum eigenvalue for Chebyshev CA basis | -1, triggers power iterations | `--mg-setup-cheby-basis-eig-max <level value>` |
+
+An example set of parameters is
+
+```
+--mg-setup-type 1 inverse-iterations --mg-setup-tol 1 5e-7 --mg-setup-inv 1 cgnr
+```
+
+**Chebyshev filter setup**
+
+Chebyshev filter setup, as described in arXiv:2103.05034, P. Boyle and A. Yamaguchi, first uses a Chebyshev low pass filter on a random vector to make it rich in low modes, then performs additional iterations of the Chebyshev polynomial over the entire eigenspace to generate additional near-null vectors.
+
+The Chebyshev filter has a flexible set of parameters describing generating a set of near-null vectors related to the initial low-pass filter, the number of starting vectors, and subsequent generation from a low-passed starting vector.
+
+| Name | Description | Comment | Command-line parameter |
+| -----| ----------- | ------- | ---------------------- |
+| `int filter_startup_vectors[QUDA_MAX_MG_LEVEL]` | Number of random starting vectors | Enough s.t. 16 near-nulls are generated per start | `--mg-setup-filter-startup-vectors <level iters>` |
+| `filter_startup_iterations[QUDA_MAX_MG_LEVEL]` | Number of iterations for initial low-pass | 1000-order polynomial | `--mg-setup-filter-startup-iterations <level iters>` |
+| `int filter_startup_rescale_frequency[QUDA_MAX_MG_LEVEL]` | Rescaling frequency for low-pass | 50 iterations | `--mg-setup-filter-startup-rescale-frequency <level iters>` |
+| `double filter_lambda_min[QUDA_MAX_MG_LEVEL]` | Bottom of filter window; eigenvalues below are enhanced | 1.0 for sufficient enhancement | `--mg-setup-filter-lambda-min <level value>` |
+| `double filter_lambda_max[QUDA_MAX_MG_LEVEL]` | Top of filter window | "-1", to calculate it via power iterations | `--mg-setup-filter-lambda-max <level value>` |
+| `int filter_iterations_between_vectors[QUDA_MAX_MG_LEVEL]` | Number of iterations between generated near-nulls | 150 iterations | `--mg-setup-filter-iterations-between-vectors <level iters>` |
+
+For the setup vectors, if the number of near-null vectors for level 1 is 24, `--mg-setup-filter-startup-vectors 1 1` corresponds to one starting vector with 24 near-nulls generated; `[...] 1 3` corresponds to three starting vectors with 3 near-nulls generated from each, etc. In cases like `[...] 1 5`, where 5 doesn't divide into 24, 5 near-null vectors are generated from the first four starting vectors, and 4 from the last --- 4 * 4 + 4 = 24. The "rescale frequency" is an empirical feature: since the norm of a vector could overflow (or individual values thereof), the vector can be renormalized with some frequency in a way that preserves the Chebyshev recursion.
+
+A reference setup where 4 base vectors are used -> 8 near-null vectors are generated from each base vector, the minimum of the low pass filter is 1.0, a 500 iteration low pass filter with rescaling every 50 iterations is used, and there are 100 iterations between subsequent near-nulls is:
+
+```
+--mg-setup-type 1 chebyshev-filter --mg-setup-filter-startup-vectors 1 4 --mg-setup-filter-startup-iterations 1 500 --mg-setup-filter-startup-rescale-frequency 1 50 --mg-setup-filter-lambda-min 1 1.0 --mg-setup-filter-iterations-between-vectors 1 50
+```
+
+
+**Eigenvectors**
+
+The variables and flags for eigenvectors are as described below. We don't necessarily recommend using eigenvectors as near-null vectors as it avoids capturing a rich set of low modes (by construction).
+
+A reference setup without polynomial acceleration is
+
+```
+--mg-setup-type 1 eigenvectors --mg-eig-type 1 trlm --mg-eig-use-dagger 1 false --mg-eig-use-normop 1 true --mg-eig-use-poly-acc 1 false --mg-eig-n-ev 1 36 --mg-eig-n-kr 1 64 --mg-eig-tol 1 1e-5
+```
+
+**Restricting fine-level near-null vectors**
+
+When restricting fine-level vectors, there is one additional flag to specify what to do when the number of fine near-nulls does not equal the number of coarse. As a concrete example: what to do for the remaining 8 vectors when `--mg-nvec 0 24` and `--mg-nvec 1 32`.
+
+This is controlled by the variable `QudaNullVectorSetupType setup_restrict_remaining_type[QUDA_MAX_MG_LEVEL]`, which can be set to inverse iterations, Chebyshev filter, or eigenvectors with the `enum`s described above. The corresponding command line flag is `--mg-setup-restrict-remaining-type [level] [method]`.
+
+The previously mentioned variables/command line flags for various setup types are reused for the setup of remaining near-null vectors.
+
+A reference setup with restriction, then using inverse iterations for the remaining 8 vectors (32 on level 2 minus 24 on level 1) is:
+
+```
+--mg-setup-type 1 restrict-fine --mg-setup-restrict-remaining-type 1 inverse-iterations --mg-setup-tol 1 5e-7 --mg-setup-inv 1 cgnr
+```
+
+`--mg-setup-restrict-remaining-type` can be changed appropriately, grabbing other reference flags as appropriate.
+
+**"Polishing" near-null vectors**
+
+"Polishing" near-null vectors with inverse iterations is enabled by specifying a non-zero number of polish iterations via `int setup_maxiter_inverse_iterations_polish[QUDA_MAX_MG_LEVEL]`; a recommended value is 50. Polishing is done after near-null vectors have been generated with the Cheyshev filter, eigenvectors, or restriction. The corresponding command line flag is `--mg-setup-maxiter-inverse-iterations-polish [level] [numbers]`. Parameters for polishing are taken from the flags for inverse iteration setup.
+
+As an example, the parameters for a Chebyshev filter can be included, and then they can be polished for 50 iterations via adding:
+
+```
+--mg-setup-maxiter-inverse-iterations-polish 1 50 --mg-setup-tol 1 5e-7 --mg-setup-inv 1 cgnr
+```
 
 ## Running the Multigrid Solver
 
