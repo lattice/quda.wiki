@@ -119,7 +119,7 @@ Inverse iteration generation works by solving the homogeneous equation, `A x = 0
 | `double setup_tol[QUDA_MAX_MG_LEVEL]` | Tolerance to use for inverse iteration setups | 1e-6 for CGNR/CGNE, 1e-5 otherwise. | `--mg-setup-tol <level tol>` |
 | `int setup_maxiter[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for each setup solver | 500-1000 should work for most systems | `--mg-setup-maxiter <level iter>` |
 | `int setup_maxiter_refresh[QUDA_MAX_MG_LEVEL]` | Maximum number of iterations for setup refreshes | 100 as a default | `--mg-setup-maxiter-refresh <level iter>` |
-| `QudaCABasis setup_ca_basis[QUDA_MAX_MG_LEVEL]` | Basis to use for CA solver setup | FIXME GET VALUE | `--mg-setup-ca-basis-type <level power/chebyshev>` |
+| `QudaCABasis setup_ca_basis[QUDA_MAX_MG_LEVEL]` | Basis to use for CA solver setup | `QUDA_CHEBYSHEV_BASIS` for stability | `--mg-setup-ca-basis-type <level power/chebyshev>` |
 | `int setup_ca_basis_size[QUDA_MAX_MG_LEVEL]` | Basis size for CA solver setup | 4, higher requires Chebyshev basis | `--mg-setup-ca-basis-size <level size>` |
 | `double setup_ca_lambda_min[QUDA_MAX_MG_LEVEL]` | Minimum eigenvalue for Chebyshev CA basis | 0.0 to be safe | `--mg-setup-cheby-basis-eig-min <level value>` |
 | `double setup_ca_lambda_max[QUDA_MAX_MG_LEVEL]` | Maximum eigenvalue for Chebyshev CA basis | -1, triggers power iterations | `--mg-setup-cheby-basis-eig-max <level value>` |
