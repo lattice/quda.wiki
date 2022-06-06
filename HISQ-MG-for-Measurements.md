@@ -21,7 +21,7 @@ USQCD_FLAGS="-DQUDA_DOWNLOAD_USQCD=ON"
 pushd .
 if [ ! -d $QUDA_SRC ]
 then
-  git clone --branch feature/optimized-kd-cleanup https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
+  git clone --branch develop https://github.com/lattice/quda $QUDA_SRC # clone QUDA to the desired directory
 else
   cd $QUDA_SRC; git pull; cd ..
 fi
