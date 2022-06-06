@@ -43,7 +43,7 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 ## Building MILC with HISQ MG
 
-At the time of writing, the MILC HISQ MG branch has not been merged into the `develop` branch of MILC. This section reflects that and will be updated when it has been merged in. As noted above, you need the `feature/staggMG` branch of [https://github.com/weinbe2/milc_qcd/](https://github.com/weinbe2/milc_qcd/) to use HISQ MG in MILC. There is a script in the `ks_spectrum` subdirectory that can be used to simplify building MILC with MG support. The script takes in the following command line arguments:
+In the `ks_spectrum` subdirectory of the `develop` branch of MILC, there is a script `compile_ks_spectrum_hisq_quda.sh` that can be used to simplify building MILC with MG support. The script takes in the following command line arguments:
 
 * **Required**: `PATH_TO_CUDA` --- location of CUDA, most commonly `/usr/local/cuda` but may vary on some machines (for ex Summit), use `which nvcc` to help find the CUDA directory
 * **Required**: `PATH_TO_QUDA` --- location of the QUDA build
@@ -55,10 +55,8 @@ A representative workflow that downloads and builds MILC is given below. Note th
 
 ```
 pushd .
-git clone https://github.com/milc-qcd/milc_qcd.git
-cd milc_qcd
-git checkout feature/staggMG
-cd ks_spectrum
+git clone --branch develop https://github.com/milc-qcd/milc_qcd.git
+cd milc_qcd/ks_spectrum
 # cp ../Makefile . # unnecessary, the compile script handles this for you.
 
 PATH_TO_CUDA=[...] PATH_TO_QUDA=[...] PATH_TO_QMP=[...] PATH_TO_QIO=[...] ./compile_ks_spectrum_hisq_quda.sh
