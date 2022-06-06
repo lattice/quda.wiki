@@ -15,7 +15,7 @@ QUDA uses `cmake` to set compilation options.  For running with HISQ fermions, e
 mkdir build
 cd build
 cmake ../quda -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_GPU_ARCH=sm_70 -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
-  -DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON
+              -DQUDA_QMP=ON -DQUDA_QIO=ON -DQUDA_DOWNLOAD_USQCD=ON
 ```
 Above, we implicitly assume that the CUDA and MPI compilers are present in the `$PATH`.  Here we are setting the the GPU architecture to `sm_70` which corresponds to Volta.  Choices include: 
 * `sm_35` for Kepler (Tesla K20 / K40 / K80)
@@ -24,6 +24,8 @@ Above, we implicitly assume that the CUDA and MPI compilers are present in the `
 * `sm_80` for Ampere (NVIDIA A100)
 
 Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.  The final three arguments concern the installation of the USQCD companion libraries QMP and QIO.  QUDA can automate their download and installation, and that is what we have enabled here. You can optionally specify an install directory with `-DCMAKE_INSTALL_PREFIX=[path]`, though for MILC bindings it's sufficient to just work from the build directory.
+
+**Note:** Previous to June 2, 2022, the `cmake` flags `-DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON` were also required when compiling QUDA for MILC RHMC. This changed as of [commit 1285](https://github.com/lattice/quda/pull/1285).
 
 To build QUDA, you should use a parallel build as QUDA can take a long time to build,
 ```
