@@ -23,7 +23,7 @@ The following pages give information on QUDA's build system and dependencies
 
 ## Multi-GPU QUDA
 
-These pages give information on how to build QUDA using MPI
+These pages give information on how to build QUDA using MPI, including some machine-specific instructions
 * [[Multi GPU Support]]
     1. [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#compiling-for-multi-gpu)
     2. [Running](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running)
