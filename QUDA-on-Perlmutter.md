@@ -162,4 +162,42 @@ srun -n 4 ./staggered_invert_test --gridsize 1 1 2 2
 
 ## Submitting a SLURM script
 
-**WIP**
+A reference SLURM script for a 2 node, 4xGPU per node run is as follows. This script assumes the environment noted at the top of the page has been properly set.
+
+**Note:** this script has not been fully pipe cleaned; bindings and environment variables may not be ideal yet.
+
+
+```
+#SBATCH -A m[####]_g      # Update for your account
+#SBATCH -C gpu
+### #SBATCH -q debug      # Update as appropriate
+#SBATCH -t 1:00:00        # One hour runtime
+#SBATCH -n 8              # This is the total number of MPI ranks, ideally 4 x the number of nodes
+#SBATCH -J job_nae
+#SBATCH --gpus-per-task=1 # 1 GPU per MPI task
+#SBATCH --gpu-bind=none   # This is necessary to let all 4 ranks on a node access all 4 GPUs.
+#SBATCH -c 32             # Possibly 32 cores per node; to be verified
+
+ranks=8 # TBD: find how to determine this via SLURM environment variables
+
+### MPI flags
+export MPICH_RDMA_ENABLED_CUDA=1
+export MPICH_GPU_SUPPORT_ENABLED=1
+export MPICH_NEMESIS_ASYNC_PROGRESS=1
+
+### Cray/Slurm flags
+export OMP_NUM_THREADS=16
+export SLURM_CPU_BIND=cores
+export CRAY_ACCEL_TARGET=nvidia80
+
+### QUDA specific flags
+export QUDA_RESOURCE_PATH=`pwd`/tunecache # location of QUDA autotune cache file
+mkdir -p $QUDA_RESOURCE_PATH
+export QUDA_ENABLE_GDR=1
+
+EXE="./staggered_invert_test"
+ARGS="--dim 32 32 32 32 --gridsize 1 1 2 4"
+
+APP="$EXE $ARGS"
+srun -n $ranks ${APP}
+```
