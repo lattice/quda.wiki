@@ -49,6 +49,8 @@ To aid compilation of MILC with QUDA support, there is a provided helper script 
 
 Note that we need to point MILC to the installed QMP and QIO as part of the QUDA installation, these will be located in the `usqcd` directory in the QUDA **build** directory.
 
+**Note 2**: At this time, you also need to add the flag `PATH_TO_NVHPCSDK=""` to the `make` command at the bottom of the `compile_*` script. This will be addressed in the near future.
+
 After modifying `ks_imp_rhmc/compute_su3_rhmd_hisq_quda.sh` appropriately, the MILC RHMC driver can be built via
 ```
 cd ks_imp_rhmc
