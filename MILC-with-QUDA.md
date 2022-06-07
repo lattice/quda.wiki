@@ -2,6 +2,8 @@ These instructions are intended to be a quick start guide to getting MILC runnin
 
 These instructions assume you are using the recommended branches of QUDA and MILC, `develop` in both cases. For instructions on using MILC with the current stable release branch (not recommended), `release/1.0.x`, see the notes at the bottom of this page.
 
+For extra Perlmutter-specific information, check the [QUDA on Perlmutter](https://github.com/lattice/quda/wiki/QUDA-on-Perlmutter) page.
+
 ## Obtaining and compiling QUDA
 
 You can obtain QUDA using the following:
