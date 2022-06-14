@@ -52,7 +52,7 @@ MILC can be downloaded as
 git clone --branch develop https://github.com/milc-qcd/milc_qcd
 ```
 
-Compiling MILC with QMP+QIO+QUDA requires finding the CUDA path, as well as the directories to the QMP+QIO+QUDA installs. These can be found via
+Compiling MILC with QMP+QIO+QUDA requires providing the directories to the QMP+QIO+QUDA installs. These can be found via
 
 ```
 # Automated method to find the path to CUDA
@@ -93,6 +93,8 @@ MILC RHMC can be compiled from the Makefile as:
   make -j 1 su3_rhmd_hisq
 ```
 
+_Note_: In principle, the `cudatoolkit` module should set the environment variable `CUDA_HOME` for you, so you may not need that line in the `make` command. It is included only for robustness/completeness.
+
 ### MILC Spectrum Measurements
 
 The MILC spectrum measurement executable can be built as:
@@ -122,6 +124,8 @@ The MILC spectrum measurement executable can be built as:
   KSCGMULTI="-DKS_MULTICG=HYBRID -DMULTISOURCE" \
   make -j 1 ks_spectrum_hisq
 ```
+
+_Note_: In principle, the `cudatoolkit` module should set the environment variable `CUDA_HOME` for you, so you may not need that line in the `make` command. It is included only for robustness/completeness.
 
 # Running
 
