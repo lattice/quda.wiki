@@ -160,9 +160,10 @@ A representative command for calculating the low eigenvalues of the Schur-precon
 
 ```
 ./staggered_eigensolve_test --dim [dimensions] --gridsize [node decomposition] --load-gauge [field] \
---dslash-type asqtad --mass [mass] --compute-fat-long true --tadpole-coeff [tadpole] --test 3 \
+--dslash-type asqtad --mass [mass] --compute-fat-long true --tadpole-coeff [tadpole] \
 --prec double --recon 18 \
---eig-n-conv 16 --eig-n-ev 18 --eig-n-kr 32 --eig-tol 1e-4 --eig-use-normop false --eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2 --eig-amax 24 
+--eig-n-conv 16 --eig-n-ev 18 --eig-n-kr 32 --eig-tol 1e-4 --eig-spectrum SR \
+--eig-use-pc true --eig-use-normop false ---eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2
 ```
 
 Breaking down the command further:
@@ -176,7 +177,6 @@ Second line:
 * `--mass`: mostly self-explanatory, but of note QUDA has the convention that the mass in the staggered operator is 2x the input mass (thus the 4 m^2 in the Schur operator noted above).
 * `--compute-fat-long true`: specifies that the HISQ fat and long links should be constructed.
 * `--tadpole-coeff [tadpole]`: self-explanatory
-* `--test 3`: This specifies that you want to deflate the even-even Schur operator (`4 m^2 - D_eo D_oe`). For completeness, `--test 4` is the odd-odd operator. `--test 0` is the full operator (in which case some other options need to be tweaked, but deflating the full operator is generally not relevant). There is no test 1 or 2; the numbering convention here is just for consistency with other tests.
 * Deflation and non-relativistic quarks generally don't intersect, but for completeness one can specify the `epsilon` correction to the Naik term via `--epsilon-naik [value]`.
 
 Third line:
@@ -189,10 +189,11 @@ Fourth line (the meat and potatoes of deflation, more details above):
 * `--eig-n-kr 32`: details of the Lanczos process, this is the total size of the Krylov space generated before a restart. Empirically we’ve found making this 1.5x to 2x the desired number of eigenvalues works well.
 * `--eig-tol 1e-4`: The desired tolerance for the final eigenvectors
 * `--eig-use-normop false`: _This one’s important for deflating the staggered Schur operator in particular_: the default is true, which makes sense for any operator besides the staggered Schur preconditioned operator, but here we want to set it to false.
+* `--eig-use-pc true`: This one is used to specify using the even-even Schur op
 `--eig-use-poly-acc true`: Take advantage of polynomial acceleration
 `--eig-poly-deg 100`: Degree of polynomial to use, higher order = fewer Lanczos restarts but more operator applications, so there’s a time to solution trade-off. That said, regardless this needs to be high enough to “pull” the low eigenvalues “far enough apart”, otherwise some intermediate eigenvalues might be missed by the Lanczos process. A baseline diagnostic of this is to monitor the number of converged eigenvalues per restart, which can be seen by setting the verbosity to `--verbosity verbose`: if the number of converged eigenvalues doesn’t monotonically increase, you need a higher order polynomial. This scales with volume more than condition number, which follows from a density of states-style argument. All that said, empirically we’ve found 100 is more than sufficient for ~32^4, and 300 is well more than sufficient for ~48^. These haven't been tuned aggressively.
 * `--eig-amin 1e-2`: the lower end of the suppression window for polynomial acceleration: any eigenvalue smaller than this will be enhanced, as is desired. For any problem worth deflating found 1e-2 is “good enough”---in my experiments for HISQ MG, this is true for volumes ranging from 48^3x96 to 144^3x288, to give you an idea of the robustness of this empirical observation. You want there to be at least `--eig-n-conv` eigenvalues below `--eig-amin`. If you’re just playing around with the eigensolver on small volumes, you may need to increase this to 1e-1 just to capture enough eigenvalues.
-* `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can modify these flags to exactly compute the largest eigenvalue as a first step.
+* `--eig-amax 24`: the upper end of the suppression window. Unlike with `-eig-amin`, you want this to be _greater_ than the largest eigenvalue of the Schur operator, otherwise the Lanczos process will stall. You can make some free field spectrum arguments that 24 is an overly conservative value, but may as well err somewhat on the side of caution. You can remove this flag to exactly compute the largest eigenvalue as a first step.
 
 ## Block Thick Restarted Eigensolver ##
 
