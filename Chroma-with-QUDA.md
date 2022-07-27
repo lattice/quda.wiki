@@ -170,7 +170,7 @@ cmake --build ${BUILDDIR}/build_chroma ${CMAKE_MAKE_OPTS}
 cmake --install ${BUILDDIR}/build_chroma
 ```
 
-As this will build all libraries as shared libraries be sure to add `${INSTALLDIR}/lib` and `${INSTALLDIR}/lib64` to your `LD_LIBRARY_PATH`. Chroma unfortunately does -- as of writing 
+As this will build all libraries as shared libraries be sure to add `${INSTALLDIR}/lib` and `${INSTALLDIR}/lib64` to your `LD_LIBRARY_PATH`. Chroma unfortunately does -- as of writing this -- not use cmake's rpath functionality.
 
 ***
 OLD stuff
