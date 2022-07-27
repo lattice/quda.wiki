@@ -7,68 +7,175 @@ Chroma can use GPUs with QUDA in two different flavors.
 
 Which version is optimal depends on the workload. For HMC workloads the QDPJIT version is usually preferable as otherwise the parts remaining on the CPU cause a significant slowdown.
 
-
-# Building Chroma with QUDA
-
 Both version have a few dependencies required for building in common and differ in other parts. In any case we assume that you have
 
 * MPI
 * CMake (You can get a recent version from https://cmake.org/download/. The _.tar.gz_ binary distribution unpacks in your home on linux and does not require you to build anything)
 * CUDA
-* autotools
+* (optional) Ninja build tool, you can get it from https://ninja-build.org
 
 available on your system.
 
-In addition to above packages you will need
+# Building Chroma with QUDA and QDP++
 
-* Chroma https://github.com/JeffersonLab/chroma
-* QUDA https://github.com/lattice/quda/
-* QMP https://github.com/usqcd-software/qmp
-* libxml2 https://github.com/GNOME/libxml2 
+_(WIP)_
 
-Note that not all versions are compatible, so please check the versions specified later.
+## Building Chroma with QUDA and QDPJIT 
 
-## Manual build
+As by now all dependencies can be build using cmake the process has become a lot simpler. 
+We assume that you use a clean source directory and refer to it as `${SRCDIR}`
 
-For the **QDP++ version** you will also need 
+```bash
+#####
+# SET UP ENVIRONMENT
 
-* QDP++ https://github.com/usqcd-software/qdpxx
+# use Ninja to build, if Ninja is not available comment out the below line and
+export CMAKE_GENERATOR=Ninja
+# if not using Ninja please uncomment below line for a parallel build
+#export CMAKE_MAKE_OPTS="-- -j$(nproc)"
 
-and for the **QDPJIT version** you will need
-* LLVM https://llvm.org and https://github.com/llvm/llvm-project/ **(You need to compile this yourself, a pre-built binary is not sufficient)** 
-* QDPJIT https://github.com/JeffersonLab/qdp-jit
+export SM=sm_70 # Volta, use sm_80 for A100
+# if you want to use use NVSHMEM
+export QUDA_NVSHMEM=OFF # or ON
+export QDPJIT_HOST_ARCH="X86;NVPTX"
 
-You can get the dependencies (using shallow git clones to save bandwidth) like:
+### COMPILER FLAGS, modify to your need and don't use native if the build machine has a different CPU than the compute nodes
+export ARCHFLAGS="-march=native"
+export DEBUGFLAGS=" "
 
-```sh
-# common
-git clone --branch devel https://github.com/JeffersonLab/chroma.git
-git clone --branch develop https://github.com/lattice/quda.git
-git clone --branch qmp2-5-2  https://github.com/usqcd-software/qmp.git
-git clone --depth 1 --branch master https://github.com/GNOME/libxml2.git
+# define and create some directories, adapt as needed
+export BASEDIR=$(pwd)
+export SRCDIR=${BASEDIR}/src
+export BUILDDIR=${BASEDIR}/build
+export INSTALLDIR=${BASEDIR}/install
 
-# for QDP++ version
-git clone --branch qdp1-46-0 https://github.com/usqcd-software/qdpxx.git
-https://github.com/JeffersonLab/chroma.git
-
-# for QDPJIT version
-git clone --depth 1 --branch llvmorg-11.0.0 https://github.com/llvm/llvm-project.git
-git clone --branch devel https://github.com/JeffersonLab/qdp-jit.git
-
+mkdir -p ${SRCDIR}
+mkdir -p ${BUILDDIR}
 ```
 
-Note that for QUDA, Chroma and QDPJIT this will check out the latest develop branch. This might occasionally not be a stable combination. The following git commits have provided a working build with the tags already given above for the other packages:
-```
-Chroma:   b65cb0ee475eb93b918b6c1f797bc819e6b4ebf2
-QUDA:     aa7cad2101efd66c7506faf7d26fe8ae080eccac
-QDPJIT:   52960068547f88cc9aaad99a5a19262f9e7d2cc4
+To get the required sources runs 
+```bash
+cd ${SRCDIR}
+git clone --depth=1 --branch  llvmorg-14.0.6 https://github.com/llvm/llvm-project.git
+git clone --branch v2.9.14 https://github.com/GNOME/libxml2.git
+git clone --branch qmp2-5-4 https://github.com/usqcd-software/qmp.git
+git clone --recursive --branch devel https://github.com/JeffersonLab/qdp-jit.git # 88d2777
+git clone --branch develop https://github.com/lattice/quda.git # c04150e
+git clone --branch devel --recursive https://github.com/JeffersonLab/chroma.git # 52ee19f
+cd ${BASEDIR}
 ```
 
-You can check these out by using (in the corresponding src directory)
-```
-git checkout <commit-id>
+The git tags (where applicable) have been tested in July 2022 and for Chroma and QDP-JIT we used the git sha's specified in the comment at the end of the line, as we used the current `devel` branch of these packages and that is not always stable.
+
+### LLVM
+
+```bash
+cmake -S ${SRCDIR}/llvm-project/llvm -B ${BUILDDIR}/build_llvm \
+  -DLLVM_ENABLE_TERMINFO="OFF" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR} \
+  -DLLVM_TARGETS_TO_BUILD="${QDPJIT_HOST_ARCH}" \
+  -DLLVM_ENABLE_ZLIB="OFF" \
+  -DBUILD_SHARED_LIBS="OFF" \
+  -DLLVM_ENABLE_RTTI="ON" \
+
+cmake --build ${BUILDDIR}/build_llvm ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_llvm  
 ```
 
+###  QMP
+
+```bash
+cmake -S ${SRCDIR}/qmp -B ${BUILDDIR}/build_qmp \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR} \
+  -DQMP_MPI=ON \
+  -DBUILD_SHARED_LIBS=ON \
+  -DQMP_TESTING=OFF
+
+cmake --build ${BUILDDIR}/build_qmp ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_qmp
+```
+
+### LIBXML2
+
+```bash
+cmake -S ${SRCDIR}/libxml2 -B ${BUILDDIR}/build_libxml2 \
+  -DCMAKE_BUILD_TYPE=RELEASE \
+  -DLIBXML2_WITH_PYTHON=OFF \
+  -DLIBXML2_WITH_LZMA=OFF \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR}
+
+cmake --build ${BUILDDIR}/build_libxml2 ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_libxml2
+```
+
+### QDP-JIT
+```bash
+cmake -S ${SRCDIR}/qdp-jit -B ${BUILDDIR}/build_qdp-jit \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR} \
+  -DCMAKE_PREFIX_PATH=${INSTALLDIR} \
+  -DBUILD_SHARED_LIBS=ON \
+  -DQDP_ENABLE_BACKEND=CUDA \
+  -DQDP_ENABLE_COMM_SPLIT_DEVICEINIT=ON \
+  -DQDP_ENABLE_LLVM14=ON \
+  -DQDP_PROP_OPT=OFF \
+  -DCMAKE_CXX_FLAGS=${ARCHFLAGS}
+
+cmake --build ${BUILDDIR}/build_qdp-jit ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_qdp-jit
+```
+
+### QUDA
+```
+cmake -S ${SRCDIR}/quda -B ${BUILDDIR}/build_quda \
+  -DCMAKE_BUILD_TYPE=RELEASE \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR} \
+  -DCMAKE_PREFIX_PATH=${INSTALLDIR} \
+  -DQUDA_GPU_ARCH=${SM} \
+  -DQUDA_NVSHMEM=${QUDA_NVSHMEM} \
+  -DQUDA_DIRAC_DEFAULT_OFF=ON \
+  -DQUDA_DIRAC_CLOVER=ON \
+  -DQUDA_DIRAC_WILSON=ON \
+  -DQUDA_INTERFACE_QDPJIT=ON \
+  -DQUDA_QDPJIT=ON \
+  -DQUDA_INTERFACE_MILC=OFF \
+  -DQUDA_INTERFACE_CPS=OFF \
+  -DQUDA_INTERFACE_QDP=ON \
+  -DQUDA_INTERFACE_TIFR=OFF \
+  -DQUDA_QMP=ON \
+  -DQUDA_QIO=OFF \
+  -DQUDA_MULTIGRID=ON \
+  -DQUDA_MAX_MULTI_BLAS_N=9 \
+  -DQUDA_BUILD_SHAREDLIB=ON \
+  -DQUDA_BUILD_ALL_TESTS=OFF \
+  -DCMAKE_CXX_FLAGS=${ARCHFLAGS}
+
+cmake --build ${BUILDDIR}/build_quda ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_quda
+```
+
+### CHROMA
+```bash
+cmake -S ${SRCDIR}/chroma -B ${BUILDDIR}/build_chroma \
+  -DCMAKE_BUILD_TYPE=RELEASE \
+  -DCMAKE_INSTALL_PREFIX=${INSTALLDIR}/ \
+  -DCMAKE_PREFIX_PATH=${INSTALLDIR}/ \
+  -DBUILD_SHARED_LIBS=ON \
+  -DChroma_ENABLE_JIT_CLOVER=ON \
+  -DChroma_ENABLE_QUDA=ON \
+  -DChroma_ENABLE_OPENMP=ON \
+  -DCMAKE_CXX_FLAGS=${ARCHFLAGS}
+
+cmake --build ${BUILDDIR}/build_chroma ${CMAKE_MAKE_OPTS}
+cmake --install ${BUILDDIR}/build_chroma
+```
+
+As this will build all libraries as shared libraries be sure to add `${INSTALLDIR}/lib` and `${INSTALLDIR}/lib64` to your `LD_LIBRARY_PATH`. Chroma unfortunately does -- as of writing 
+
+***
+OLD stuff
+***
+**No longer maintained or needed but left here for reference**
 ## Experimental automated build with cmake
 
 To simplify the build process there is an _experimental_ CMake script that automates getting the source and building Chroma for the QDPJIT as well as the QDPXX version.
@@ -117,9 +224,6 @@ Installing the binaries in a different location is currently not supported and r
 
 
 
-***
-OLD stuff
-***
 
 TODO Include details of setting 
 * `<FermAct>` from `CLOVER/SEOPREC_CLOVER`
