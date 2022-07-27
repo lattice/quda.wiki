@@ -16,7 +16,7 @@ Both version have a few dependencies required for building in common and differ 
 
 available on your system.
 
-# Building Chroma with QUDA and QDP++
+## Building Chroma with QUDA and QDP++
 
 _(WIP)_
 
@@ -172,10 +172,28 @@ cmake --install ${BUILDDIR}/build_chroma
 
 As this will build all libraries as shared libraries be sure to add `${INSTALLDIR}/lib` and `${INSTALLDIR}/lib64` to your `LD_LIBRARY_PATH`. Chroma unfortunately does -- as of writing this -- not use cmake's rpath functionality.
 
+
+## Running Chroma with QUDA / QDPJIT
+
+_WIP_
+
+### Using QMP 
+
+With [QMP-2.5.1](https://github.com/usqcd-software/qmp) and above, users can control the logical topology, helping improve inter/intra node layout.  In addition to the regular QMP args (-geom x y z t), one can now also pass two new args, for example:
+
+```bash
+chroma -geom/qmp-geom x y z t -qmp-logic-map 3 2 1 0 -qmp-alloc-map 3 2 1 0
+```
+
+Where the above invocation would result in the time dimension running fastest with the x dimension running slowest.
+
+
 ***
 OLD stuff
 ***
+
 **No longer maintained or needed but left here for reference**
+
 ## Experimental automated build with cmake
 
 To simplify the build process there is an _experimental_ CMake script that automates getting the source and building Chroma for the QDPJIT as well as the QDPXX version.
@@ -221,10 +239,6 @@ Installing the binaries in a different location is currently not supported and r
 
 **NOTE** You can build both, the QDPJIT and QDPXX versions, in the same directory. After completing the first build just run `cmake` again selecting the other option or toggle `CHROMABUILD_QDPJIT` using ccmake and build again.
 
-
-
-
-
 TODO Include details of setting 
 * `<FermAct>` from `CLOVER/SEOPREC_CLOVER`
 * `<AsymmetricLinop>` `true/false`
@@ -232,12 +246,3 @@ TODO Include details of setting
 as needed for whether we are doing asymmetric or symmetric preconditioning.
 
 
-### Using QMP 
-
-With [QMP-2.5.1](https://github.com/usqcd-software/qmp) and above, users can control the logical topology, helping improve inter/intra node layout.  In addition to the regular QMP args (-geom x y z t), one can now also pass two new args, for example:
-
-```bash
-chroma -geom/qmp-geom x y z t -qmp-logic-map 3 2 1 0 -qmp-alloc-map 3 2 1 0
-```
-
-Where the above invocation would result in the time dimension running fastest with the x dimension running slowest.
