@@ -24,6 +24,7 @@ Above, we implicitly assume that the CUDA and MPI compilers are present in the `
 * `sm_60` for Pascal (Tesla P100, Quadro GP100)
 * `sm_70` for Volta (Tesla V100, Quadro V100)
 * `sm_80` for Ampere (NVIDIA A100)
+* `sm_90` for Hopper (NVIDIA H100)
 
 Here we are disabling unnecessary parts of QUDA when used with MILC, in order to reduce compilation time.  The final three arguments concern the installation of the USQCD companion libraries QMP and QIO.  QUDA can automate their download and installation, and that is what we have enabled here. You can optionally specify an install directory with `-DCMAKE_INSTALL_PREFIX=[path]`, though for MILC bindings it's sufficient to just work from the build directory.
 
