@@ -20,14 +20,14 @@ The Chroma ECP HMC benchmark concerns running a 2+1 flavor Stout-improved clover
 | --------|-----------|-------------------|------|----------|
 | Titan   | baseline  |	NVIDIA Tesla K20X | 1024 |     4006 |
 | Titan   | MG + FG   | NVIDIA Tesla K20X | 512  |      974 |
-| Summit  | baseline  | NVIDIA Tesla V100 | 128	 |     2878 |
+| Summit  | baseline  | NVIDIA Tesla V100 | 128	 |     1878 |
 | Summit  | MG + FG   | NVIDIA Tesla V100 | 128	 |      329 |
 | Juelich booster | MG + FG | NVIDIA A100 SXM  | 64   |	285 |
 | Juelich booster | MG + FG | NVIDIA A100 SXM  | 128  |	166 |
 | Selene  | MG + FG   | NVIDIA A100 SXM	  | 64   |      241 |
 | Selene  | MG + FG   | NVIDIA A100 SXM	  | 128  |      150 |
-| Spock   | MG + FG   | AMD MI100	  | 64   |     640  |
-| Spock   | MG + FG   | AMD MI100	  | 128  |     485  |
+| Spock   | MG + FG   | AMD MI100	  | 64   |     973  |
+| Spock   | MG + FG   | AMD MI100	  | 128  |     640  |
 | Borg    | MG + FG   | AMD MI250	  | 64 (128x GCD) | 386 |
 
 ![](https://github.com/lattice/lattice.github.com/blob/master/results/chroma_ecp.png)
