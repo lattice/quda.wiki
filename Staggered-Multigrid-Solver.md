@@ -4,15 +4,14 @@ The content on this page generally assumes you've read the page on Wilson-type m
 
 # Compiling
 
-This compile command assumes a machine with Ampere GPUs. If you're running with Volta or older, modify the `-DQUDA_GPU_ARCH` flag appropriately. It also assumes you want to take advantage of the automated USQCD software download and compile.
+This compile command assumes a machine with and NVIDIA Ampere GPUs. If you're running with a different architecture, modify the `-DQUDA_GPU_ARCH` and other flags appropriately. This command also assumes you want to take advantage of the automated USQCD software download and compile.
 
 This command assumes the source directory lives in the environment variable `${QUDA_SRC_DIRECTORY}`. 
 
 ```
 cmake -DCMAKE_BUILD_TYPE=RELEASE -DQUDA_DIRAC_DEFAULT_OFF=ON -DQUDA_DIRAC_STAGGERED=ON \
-  -DQUDA_GPU_ARCH=sm_80 -DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON \
-  -DQUDA_DOWNLOAD_USQCD=ON -DQUDA_QIO=ON -DQUDA_QMP=ON \
-  -DQUDA_MULTIGRID=ON -DQUDA_BUILD_SHAREDLIB=ON ${QUDA_SRC_DIRECTORY}
+  -DQUDA_GPU_ARCH=sm_80 -DQUDA_DOWNLOAD_USQCD=ON -DQUDA_QIO=ON -DQUDA_QMP=ON \
+  -DQUDA_MULTIGRID=ON -DQUDA_MULTIGRID_NVEC_LIST="24,64,96" ${QUDA_SRC_DIRECTORY}
 make -j
 make install
 ```
@@ -37,12 +36,12 @@ In practice, there are plenty of values that are best kept fixed. Values that ne
   --mg-smoother-solve-type 0 ${OUTER_OPERATOR} --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
   --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 5e-2 \
   --mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
-  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-6 \
   --mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
   --mg-smoother-solve-type 1 direct --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
   --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
   --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
-  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-6 \
   --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
   --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
   --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
@@ -60,9 +59,9 @@ At this time, each aggregation length for the optimized Kahler-Dirac operator (b
 By default, the Kahler-Dirac preconditioned operator corresponding to the asqtad operator will contain both the fat links and the long links; likewise, both types of links will be aggregated when coarsening the HISQ Kahler-Dirac operator. You can opt into using the Kahler-Dirac preconditioned _naive staggered_ (i.e., one-hop only) instead by using the flag `--mg-staggered-coarsen-type kd-optimized-drop-long`.
 ### `--mg-staggered-allow-drop-long true`
 
-When an aggregation dimension is smaller than 3, the long links can not be safely aggregated because they would generate a two-hop term on the coarse operator, which breaks the Schur decomposition. This results in a runtime error. You can opt into dropping the long links during the aggregation with the explicit flag `--mg-staggered-allow-drop-long true`.
+When an aggregation dimension is smaller than 3, the long links cannot be safely aggregated because they would generate a two-hop term on the coarse operator, which breaks the Schur decomposition. This results in a runtime error. You can opt into dropping the long links during the aggregation with the explicit flag `--mg-staggered-allow-drop-long true`.
 
-As a worked example: the flags `--mg-block-size 1 4 4 4 4 2 --mg-staggered-allow-drop-long true` correspond to aggregating both the one-hop links and long links in the `x`, `y`, and `z` dimensions, then only aggregating the one-hop term in the `t` direction. Without the `--mg-staggered-allow-drop-long true` flag, this will lead to a runtime error.
+As a worked example: the flags `--mg-block-size 1 4 4 4 2 --mg-staggered-allow-drop-long true` correspond to aggregating both the one-hop links and long links in the `x`, `y`, and `z` dimensions, then only aggregating the one-hop term in the `t` direction. Without the `--mg-staggered-allow-drop-long true` flag, this will lead to a runtime error.
 
 Note that `--mg-staggered-coarsen-type kd-optimized-drop-long` implies long links are dropped -> `--mg-staggered-allow-drop-long true`.
 
@@ -191,12 +190,12 @@ A reference command is given by:
   --mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 8 --mg-smoother-tol 0 1e-10  \
   --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 5e-2 \
   --mg-coarse-solver-maxiter 1 16 --mg-coarse-solver 1 gcr \
-  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-6 \
   --mg-block-size 1 ${FIRST_AGGREGATE} --mg-nvec 1 64 --mg-n-block-ortho 1 2 \
   --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
   --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 \
   --mg-coarse-solver-maxiter 2 16   --mg-coarse-solver 2 gcr \
-  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-5 \
+  --mg-setup-inv 2 cgnr --mg-setup-maxiter 2 1000 --mg-setup-tol 2 1e-6 \
   --mg-block-size 2 ${SECOND_AGGREGATE} --mg-nvec 2 96 --mg-n-block-ortho 2 2 \
   --mg-smoother-solve-type 2 direct-pc --mg-smoother 2 ca-gcr --mg-nu-pre 2 0 --mg-nu-post 2 2 --mg-smoother-tol 2 1e-10 \
   --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 2e-2 \
@@ -241,12 +240,12 @@ An example command:
   --prec double --prec-sloppy single --prec-precondition half --prec-null half \
   --recon 13 --recon-sloppy 13 --recon-precondition 9 \
   --mg-levels 3 --mg-staggered-coarsen-type aggregate \
-  --mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-5 \
+  --mg-setup-inv 0 cgnr --mg-setup-maxiter 0 1000 --mg-setup-tol 0 1e-6 \
   --mg-block-size 0 ${FIRST_AGGREGATE} --mg-nvec 0 64 --mg-n-block-ortho 0 2 \
   --mg-smoother-solve-type 0 direct --mg-smoother 0 ca-gcr --mg-nu-pre 0 0 --mg-nu-post 0 2 --mg-smoother-tol 0 1e-10 \
   --mg-coarse-solve-type 1 direct-pc --mg-coarse-solver-tol 1 0.25 \
   --mg-coarse-solver-maxiter 1 16   --mg-coarse-solver 1 gcr \
-  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-5 \
+  --mg-setup-inv 1 cgnr --mg-setup-maxiter 1 1000 --mg-setup-tol 1 1e-6 \
   --mg-block-size 1 ${SECOND_AGGREGATE} --mg-nvec 1 96 --mg-n-block-ortho 1 2 \
   --mg-smoother-solve-type 1 direct-pc --mg-smoother 1 ca-gcr --mg-nu-pre 1 0 --mg-nu-post 1 2 --mg-smoother-tol 1 1e-10 \
   --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 2e-2 \
