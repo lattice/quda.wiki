@@ -171,10 +171,10 @@ A reference SLURM script, along with the binding script, for a 2 node, 4xGPU per
 **Note:** this script has not been fully pipe cleaned; bindings and environment variables may not be ideal yet.
 
 With the scripts, the following bindings are performed:
-- CPU NUMA node 0, NIC 0, GPU node 3
-- CPU NUMA node 1, NIC 1, GPU node 2
-- CPU NUMA node 2, NIC 2, GPU node 1
-- CPU NUMA node 3, NIC 3, GPU node 0
+- CPU NUMA node 0, NIC 0, GPU 3
+- CPU NUMA node 1, NIC 1, GPU 2
+- CPU NUMA node 2, NIC 2, GPU 1
+- CPU NUMA node 3, NIC 3, GPU 0
 
 ```
 #SBATCH -A m[####]_g      # Update for your account
