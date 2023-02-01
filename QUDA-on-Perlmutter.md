@@ -219,7 +219,7 @@ APP="$EXE $ARGS"
 srun -n $ranks ./bind.sh ${APP}
 ```
 
-A sample binding script:
+The corresponding binding script:
 ```
 #!/bin/bash
 LOCAL_RANK=${SLURM_LOCALID}
