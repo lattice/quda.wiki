@@ -166,10 +166,15 @@ srun -n 4 ./staggered_invert_test --gridsize 1 1 2 2
 
 ## Submitting a SLURM script
 
-A reference SLURM script for a 2 node, 4xGPU per node run is as follows. This script assumes the environment noted at the top of the page has been properly set.
+A reference SLURM script, along with the binding script, for a 2 node, 4xGPU per node run is as follows. This script assumes the environment noted at the top of the page has been properly set.
 
 **Note:** this script has not been fully pipe cleaned; bindings and environment variables may not be ideal yet.
 
+With the scripts, the following bindings are performed:
+- CPU NUMA node 0, NIC 0, GPU node 3
+- CPU NUMA node 1, NIC 1, GPU node 2
+- CPU NUMA node 2, NIC 2, GPU node 1
+- CPU NUMA node 3, NIC 3, GPU node 0
 
 ```
 #SBATCH -A m[####]_g      # Update for your account
@@ -199,9 +204,38 @@ export QUDA_RESOURCE_PATH=`pwd`/tunecache # location of QUDA autotune cache file
 mkdir -p $QUDA_RESOURCE_PATH
 export QUDA_ENABLE_GDR=1
 
+export MPICH_VERSION_DISPLAY=1
+export MPICH_OFI_NIC_VERBOSE=2
+
+export MPICH_OFI_NIC_POLICY="USER"
+export MPICH_OFI_NIC_MAPPING="0:3;1:2;2:1;3:0"
+echo "MPICH_OFI_NIC_POLICY=${MPICH_OFI_NIC_POLICY}"
+echo "MPICH_OFI_NIC_MAPPING=${MPICH_OFI_NIC_MAPPING}"
+
 EXE="./staggered_invert_test"
 ARGS="--dim 32 32 32 32 --gridsize 1 1 2 4"
 
 APP="$EXE $ARGS"
-srun -n $ranks ${APP}
+srun -n $ranks ./bind.sh ${APP}
+```
+
+A sample binding script:
+```
+#!/bin/bash
+LOCAL_RANK=${SLURM_LOCALID}
+
+export CUDA_VISIBLE_DEVCIES=0,1,2,3
+
+echo "CMD=$@"
+
+if [ $LOCAL_RANK -eq 0 ]; then
+  nvidia-smi topo -m
+fi
+
+CPU_AFFINITY_MAP=(3 2 1 0)
+CPU=${CPU_AFFINITY_MAP[$LOCAL_RANK]}
+
+echo "LOCAL_RANK=${LOCAL_RANK}, RANK=${SLURM_PROCID}, CPU=${CPU}"
+
+numactl --cpunodebind ${CPU} "$@"
 ```
