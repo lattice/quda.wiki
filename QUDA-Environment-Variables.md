@@ -23,6 +23,7 @@ Below is a list of QUDA specific environment variables. We also include a list o
 | `QUDA_DEVICE_RESET` | Call `cudaDeviceReset` in `endQuda` - this legacy behavior can be useful for profiling, but destroys the CUDA context of other CUDA libraries outside of QUDA (e.g., GPU-aware MPI).  Default is disabled, enable with `QUDA_DEVICE_RESET=1`
 | `QUDA_DETERMINISTIC_REDUCE` | Perform all MPI reductions deterministically: setting this flag means that post-tuning or no tuning, QUDA will run completely deterministically regardless of the rank order.  Default is disabled, enable with `QUDA_DETERMINISTIC_REDUCE=1`
 | `QUDA_TUNE_VERSION_CHECK` | Set `QUDA_TUNE_VERSION_CHECK=0` to disable the check that prevents using a tunecache.tsv file from a different QUDA version (feature/blocksolver)
+| `QUDA_ENABLE_TUNING_SHARED` | Disable shared memory autotuning.  Useful for checking the effect of this. 
 
 CUDA environment variables
 | Variable name | Function |
