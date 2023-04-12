@@ -25,6 +25,7 @@ Below is a list of QUDA specific environment variables. We also include a list o
 | `QUDA_TUNE_VERSION_CHECK` | Set `QUDA_TUNE_VERSION_CHECK=0` to disable the check that prevents using a tunecache.tsv file from a different QUDA version
 | `QUDA_ENABLE_TUNING_SHARED` | Disable shared memory autotuning.  Useful for checking the effect of this. 
 | `QUDA_TUNING_RANK` | Set the global default rank for doing kernel autotuning (default is rank 0)
+
 CUDA environment variables
 | Variable name | Function |
 | ----------- | -------- |
