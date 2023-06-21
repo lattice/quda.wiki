@@ -1,10 +1,10 @@
-# cuda-memcheck
+# compute-sanitizer
 
-The CUDA toolkit include a valgrind-like tool `cuda-memcheck` which can be used to isolate memory errors.  However, due to QUDA's large number of kernels, the default patching behavior of the tool can result in the host system running out of CPU memory, resulting in virtual memory swapping causing a huge slowdown.  To rectify this issue, set the environment variable `CUDA_MEMCHECK_PATCH_MODULE=1`.  Note this setting requires an NVIDIA driver 418 or greater. 
+The CUDA toolkit include a valgrind-like tool `compute-sanitizer` which can be used to isolate memory errors.  However, due to QUDA's large number of kernels, the default patching behavior of the tool can result in the host system running out of CPU memory, resulting in virtual memory swapping causing a huge slowdown.  To rectify this issue, set the environment variable `CUDA_MEMCHECK_PATCH_MODULE=1`.  Note this setting requires an NVIDIA driver 418 or greater. 
 
 # Sanitizers
 
-QUDA supports address and undefined sanitizers to aid in finding subtle, difficult to find memory bugs.  To enable the use of sanitizers, ensure that you build with g++ or clang++, and set `-DCMAKE_BUILD_TYPE=SANITIZE`.  This will build QUDA with both the address and undefined sanitizers enabled (`-fsanitize=address,undefined`).
+QUDA supports address and undefined sanitizers (running on the host) to aid in finding subtle, difficult to find memory bugs.  To enable the use of sanitizers, ensure that you build with g++ or clang++, and set `-DCMAKE_BUILD_TYPE=SANITIZE`.  This will build QUDA with both the address and undefined sanitizers enabled (`-fsanitize=address,undefined`).
 
 Due to conflicts with running the CUDA driver with address sanitizer, it is necessary to set the run-time environment variable `ASAN_OPTIONS="protect_shadow_gap=0"` when running.  Note that this environment variable is not needed if using the internal QUDA test programs, which automatically set this.  Memory leak checking can be disable if desired with `detect_leaks=0` (default is enabled).
 
@@ -39,3 +39,7 @@ One can configure cmake to use `clang-tidy` which will run on the non-CUDA files
 cmake "-DCMAKE_CXX_CLANG_TIDY=/usr/bin/clang-tidy-8;-checks=*" $PATH_TO_QUDA
 ```
 When building, you be greeted with a slew of warnings, that may or may not be important.  At present this will do nothing for CUDA source code files (*.cu) though we may find a solution to this in the future.
+
+# Backwards
+
+QUDA supports use of the stack trace tool [Backward](https://github.com/bombela/backward-cpp), which will print to screen a backtrace whenever an error is found in QUDA.  This can aid debugging faults.  To enable this feature set `QUDA_BACKWARDS=ON`.
