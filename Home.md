@@ -163,6 +163,8 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 
 * [The-Exact-One-Flavor-Algorithm (EOFA)](https://github.com/lattice/quda/wiki/The-Exact-One-Flavor-Algorithm-(EOFA))
 
+* [Multi-Splitting Preconditioned CG](https://github.com/lattice/quda/wiki/The-Multi-Splitting-Preconditioned-Conjugate-Gradient-(MSPCG),-an-application-of-the-additive-Schwarz-Method) A proper additive Schwarz preconditioner for Mobius fermions.
+
 ### [[Benchmarks]]
 
 ### Miscellaneous features
