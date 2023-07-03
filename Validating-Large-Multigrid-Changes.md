@@ -2,13 +2,22 @@
 
 This page is meant to document sequences of tests that should be used to validate _large_ changes to multigrid routines. These are arguably overkill for smaller changes.
 
+# Generating a 16^4, beta = 7.0 configuration
+
+We recommend using a relatively physical lattice to test multigrid. These can be generated using the built-in `heatbath_test` executable. A representative command to generate the above-described configuration is:
+
+```
+mpirun -np 1 ./heatbath_test --dim 16 16 16 16 --save-gauge l16t16b7p0 \
+  --heatbath-beta 7.0 --heatbath-coldstart true --heatbath-num-steps 10 --heatbath-warmup-steps 1000
+```
+
 # Testing Wilson-type modifications
 
 * Build with `-DQUDA_PRECISION=14` or `15` (quarter isn't fully functional for now)
 * This requires two separate builds: `-DQUDA_FLOAT8=ON` and `OFF`. For `ON` you only need to test `half` for the MG build/solve.
 * This test requires compiling with Wilson, clover, twisted mass, and twisted clover.
 * This test requires building with MPI or QMP to test `--partition 15`. 
-* This test uses a reference 16^4, beta = 7.0, quenched configuration. Reach out to Evan (@weinbe2) for a copy.
+* This test uses a reference 16^4, beta = 7.0, quenched configuration, generated as described above
 * This test only greps the iteration counts on a solve as a proxy for stability; if a line doesn't give any output that means there was an error.
 
 The biggest bash for loop ever:
