@@ -18,6 +18,32 @@ make install
 
 Please note that `make install` does _not_ attempt to install to `/usr/local` or someplace of the sort; it will install it to the build directory.
 
+# Quick, context-free example solve command
+
+For copy+paste convenience; a further description of the command is given below.
+
+```
+mpirun -np 1 ./staggered_invert_test \
+  --prec double --prec-sloppy single --prec-null half --prec-precondition half \
+  --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
+  --dim 16 16 16 16 --gridsize 1 1 1 1 --load-gauge l16t16b7p0 \
+  --dslash-type asqtad --compute-fat-long true --tadpole-coeff 0.905160183 --tol 1e-10 \
+  --verbosity verbose --solve-type direct --solution-type mat --inv-type gcr \
+  --inv-multigrid true --mg-levels 4 --mg-coarse-solve-type 0 direct --mg-staggered-coarsen-type kd-optimized \
+  --mg-block-size 0 1 1 1 1 --mg-nvec 0 3 \
+  --mg-block-size 1 4 4 4 4 --mg-nvec 1 64 \
+  --mg-block-size 2 2 2 2 2 --mg-nvec 2 96 \
+  --mg-setup-tol 1 1e-5 --mg-setup-tol 2 1e-5 --mg-setup-inv 1 cgnr --mg-setup-inv 2 cgnr \
+  --nsrc 1 --niter 25 \
+  --mg-setup-use-mma 0 true --mg-setup-use-mma 1 true --mg-setup-use-mma 2 true --mg-setup-use-mma 3 true \
+  --mg-smoother 0 ca-gcr --mg-smoother-solve-type 0 direct  --mg-nu-pre 0 0 --mg-nu-post 0 4 \
+  --mg-smoother 1 ca-gcr --mg-smoother-solve-type 1 direct --mg-nu-pre 1 0 --mg-nu-post 1 4 \
+  --mg-smoother 2 ca-gcr --mg-smoother-solve-type 2 direct-pc  --mg-nu-pre 2 0 --mg-nu-post 2 4 \
+  --mg-coarse-solver 1 gcr --mg-coarse-solve-type 1 direct --mg-coarse-solver-tol 1 0.25 --mg-coarse-solver-maxiter 1 16 \
+  --mg-coarse-solver 2 gcr --mg-coarse-solve-type 2 direct-pc --mg-coarse-solver-tol 2 0.25 --mg-coarse-solver-maxiter 2 16 \
+  --mg-coarse-solver 3 ca-gcr --mg-coarse-solve-type 3 direct-pc --mg-coarse-solver-tol 3 0.25 --mg-coarse-solver-maxiter 3 16 \
+  --mg-verbosity 0 verbose --mg-verbosity 1 verbose --mg-verbosity 2 verbose --mg-verbosity 3 verbose
+```
 # Optimized Kahler-Dirac Operator
 
 The default option for staggered aggregation is the optimized Kahler-Dirac preconditioned operator, which is implemented by applying the staggered/asqtad fine stencil, then applying the Kahler-Dirac inverse to the output spinor. This can be verbosely set via the flag `--mg-staggered-coarsen-type kd-optimized`. It requires solving the level 1 operator (the Kahler-Dirac preconditioned operator) with `--mg-coarse-solve-type 1 direct`, as the operator has a "direct" implementation, that is, it is applied to full spinors (as opposed to single parity).
