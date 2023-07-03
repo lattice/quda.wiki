@@ -20,9 +20,12 @@ Please note that `make install` does _not_ attempt to install to `/usr/local` or
 
 # Quick, context-free example solve command
 
-For copy+paste convenience; a further description of the command is given below.
+For copy+paste convenience of generating a configuration and running staggered MG; a further description of the command is given below.
 
 ```
+mpirun -np 1 ./heatbath_test --dim 16 16 16 16 --save-gauge l16t16b7p0 \
+  --heatbath-beta 7.0 --heatbath-coldstart true --heatbath-num-steps 10 --heatbath-warmup-steps 1000
+
 mpirun -np 1 ./staggered_invert_test \
   --prec double --prec-sloppy single --prec-null half --prec-precondition half \
   --mass 0.01 --recon 13 --recon-sloppy 9 --recon-precondition 9 \
