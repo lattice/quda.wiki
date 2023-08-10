@@ -163,7 +163,7 @@ A representative command for calculating the low eigenvalues of the Schur-precon
 --dslash-type asqtad --mass [mass] --compute-fat-long true --tadpole-coeff [tadpole] \
 --prec double --recon 18 \
 --eig-n-conv 16 --eig-n-ev 18 --eig-n-kr 32 --eig-tol 1e-4 --eig-spectrum SR \
---eig-use-pc true --eig-use-normop false ---eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2
+--eig-use-pc true --eig-use-normop false --eig-use-poly-acc true --eig-poly-deg 100 --eig-amin 1e-2
 ```
 
 Breaking down the command further:
