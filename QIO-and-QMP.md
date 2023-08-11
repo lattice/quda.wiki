@@ -14,13 +14,11 @@ Alternatively, QUDA can be pointed to a pre-existing `cmake` build of QMP and QI
 cmake [...] -DQUDA_QMP=ON -DQMP_DIR=/usr/local/qmp/lib/cmake/QMP -DQUDA_QIO=ON -DQIO_DIR=/usr/local/qio/lib/cmake/QIO [...]`
 ```
 
-# Loading and Saving Files
-
-## Gauge fields
+## Loading and Saving Gauge fields
 
 Gauge fields can be loaded and saved from the test executables via the flags `--load-gauge [filename]` and `--save-gauge [filename]`, where the files can either be relative or absolute paths. At this time the files must be in the SCIDAC format, but there are plans for at least loading MILC and NERSC archive formatted files in the future. The code relevant for loading and saving gauge fields is in `qio_field.cpp`.
 
-## Vector fields
+## Loading and Saving Vector fields
 
 `ColorSpinorField`s can be loaded and saved in the context of eigenvalue/eigenvector deflation, as well as near-null vector generation when MG is being used. Vector saving can also take advantage of QIO's support for `PARTFILE` formats as an optimization for filesystem performance. Note that QIO will automatically look for both single file and partfile formats while trying to load files, which is why there is no need to have a partfile flag for loading.
 
