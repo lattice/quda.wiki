@@ -1,4 +1,4 @@
-QUDA currently offers two types of eigensolver: A Thick Restarted Lanczos Method (TRLM) for hermitian operators, and an Implicitly Restarted Arnoldi (IRAM) for non-hermitian ones. We make good use of the TRLM throughout the library for solvers that require deflation. Eigen decomposition of normal operators (M^{dag}M of MM^{dag}) can be used in CG type solvers, and we take advantage of the fact that an eigenvector of M^{dag}M(MM^{dag}) is a right(left) singular vector of M when we need to deflate a GCR type solve.
+QUDA currently offers two types of eigensolver: A Thick Restarted Lanczos Method (TRLM) for hermitian operators, and an Implicitly Restarted Arnoldi (IRAM) for non-hermitian ones. We make good use of the TRLM throughout the library for solvers that require deflation. Eigen decomposition of normal operators (M^{dag}M of MM^{dag}) can be used in CG type solvers, and we take advantage of the fact that an eigenvector of M^{dag}M(MM^{dag}) is a right(left) singular vector of M when we need to deflate a GCR type solve. Computed eigenvectors and singular vectors can be saved using QIO with flags described below; more details are available on [[QIO and QMP]].
 
 # Thick Restarted Lanczos Eigensolver #
 
@@ -26,6 +26,8 @@ QUDA's Lanczos implementation is located in `lib/eig_trlm.cpp` and an example of
                                 If true, the solver will error out if convergence is not attained. If false, a warning will be given (default true)
     --eig-save-vec TEXT         Save eigenvectors to <file> (requires QIO)
     --eig-load-vec TEXT:FILE    Load eigenvectors to <file> (requires QIO)
+    --eig-save-partfile BOOL
+                                If saving eigenvectors, save in partfile format instead of singlefile (default false)
     --eig-save-prec ENUM:value in {double,single,half,quarter}
                                 If saving eigenvectors, use this precision to save. No-op if eig-save-prec is greater than or equal to precision of eigensolver (default = double)
     --eig-io-parity-inflate BOOL
