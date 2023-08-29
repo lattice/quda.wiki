@@ -16,10 +16,6 @@ Both version have a few dependencies required for building in common and differ 
 
 available on your system.
 
-## Building Chroma with QUDA and QDP++
-
-_(WIP)_
-
 NOTE: if you build your own QMP, rather than have QUDA build it, 
 1. You must use CMAKE to build QMP
 2. In your QUDA build script, you must specify this path for QMP:
@@ -31,6 +27,11 @@ cmake -DCUDA_TOOLKIT_ROOT_DIR=${CUDA_HOME} \
     -DCMAKE_INSTALL_PREFIX=${INSTALLDIR}/$install_name \
     ${SRCDIR}/quda
 ```
+
+
+## Building Chroma with QUDA and QDP++
+
+_(WIP)_
 
 ## Building Chroma with QUDA and QDPJIT 
 
