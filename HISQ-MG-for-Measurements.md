@@ -243,6 +243,7 @@ setup_tol 1 1e-5 # empirical
 setup_maxiter 1 500 # empirical
 mg_vec_infile 1 l16_vectors # change as appropriate
 # mg_vec_outfile 1 l16_vectors # only specify one of the two
+# mg_vec_partfile 1 false # specify whether or not to do partfile saving
 # ^Specify neither mg_vec_infile nor mg_vec_outfile to avoid saving/loading files
 
 # build level 3 from level 2
@@ -254,6 +255,7 @@ setup_tol 2 1e-5
 setup_maxiter 2 500
 mg_vec_infile 2 l16_vectors
 # mg_vec_outfile 2 l16_vectors
+# mg_vec_partfile 2 false
 
 # solvers
 
@@ -290,6 +292,7 @@ coarse_solver_maxiter 3 16 # empirical, not worth changing; uses an optimal code
 nvec 3 0 # 32 # if set to zero, do not deflate
 mg_vec_infile 3 l16_vectors
 # mg_vec_outfile 3 l16_vectors
+# deflate_vec_partfile false # whether or not to save partfile
 deflate_n_ev 34 # generally nvec+2
 deflate_n_kr 64 # 2*nvec for smaller nvec, 1.5*nvec otherwise
 deflate_max_restarts 50 # generally overkill
