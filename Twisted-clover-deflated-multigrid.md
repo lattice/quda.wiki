@@ -134,7 +134,7 @@ command="jsrun -n16 -r1 -g4 -a4 -c4 -l gpu-gpu ./multigrid_invert_test --recon 1
        --prec double --nsrc 16 --dslash-type twisted-clover --compute-clover true --niter 30000 --verify true \
        --dim 64 32 16 16 --gridsize 1 2 4 8 --load-gauge /ccs/proj/lgt104/howarth/configs/conf_latest.0500 \
        --kappa 0.1394265 --mu 0.00072 --clover-coeff 0.235630785 --rank-order row --verbosity verbose --tol 1e-9 \
-       --prec-sloppy single --prec-precondition half --prec-null half --recon-precondition 12 \
+       --prec-sloppy single --prec-precondition half --prec-null half --prec-eigensolver single --recon-precondition 12 \
        --pipeline 16 --reliable-delta 1e-5 --ngcrkrylov 30 \
        --mg-levels 3 --mg-block-size 0 4 4 4 4 --mg-block-size 1 2 2 2 2 \
        --mg-setup-tol 0 5e-7 --mg-setup-tol 1 5e-7 --mg-setup-inv 0 cg \
