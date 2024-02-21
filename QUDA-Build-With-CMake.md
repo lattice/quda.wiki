@@ -32,7 +32,12 @@ There are two methods one can use to build. The first is to use `ccmake`:
 ```
 ccmake ../quda
 ```
-This will bring up a text based GUI for all the QUDA CMake options. If you take this route, please take note that pressing the `t` key in the GIU will bring up extra CMAKE options. This, at first, can seem a little daunting, but the majority of the options you see here are automatically populated. Options are grouped into two main parts: CMAKE options (revealed by hitting `t`) and QUDA options, each prepended accordingly. CMAKE options are more to do with *HOW* to build QUDA, and `QUDA` options are more to do with *WHAT* parts to build.
+NOTE, for this to work, you may first need to run
+```
+cmake [-DQUDA_TARGET_TYPE=<TARET>] ../quda
+```
+and then, launch with `ccmake`.
+This will bring up a text based GUI for all the QUDA CMake options. If you take this route, please take note that pressing the `t` key in the GUI will bring up extra CMAKE options. This, at first, can seem a little daunting, but the majority of the options you see here are automatically populated. Options are grouped into two main parts: CMAKE options (revealed by hitting `t`) and QUDA options, each prepended accordingly. CMAKE options are more to do with *HOW* to build QUDA, and `QUDA` options are more to do with *WHAT* parts to build.
 
 The CMAKE options `CMAKE_CUDA_HOST_COMPILER`, `CMAKE_CXX_COMPILER` and `CMAKE_C_COMPILER` dictate which host `C++` and `C` and compiler to use. If you want to use a specific compiler, you must set these manually.
 
