@@ -133,6 +133,7 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 
 ### Resources
 * [[QUDA Development model]] Some Rules and Best Practices for writing code and use of git
+* [[Continuous Integration]]
 * [[QUDA Release Procedure]]
 * [[QUDA Release Testing]]
 * [[QUDA Debugging]]
