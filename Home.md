@@ -43,6 +43,7 @@ These pages give information on how to build QUDA using MPI, including some mach
    3. [Notes on `PARTFILE`](https://github.com/lattice/quda/wiki/QIO-and-QMP#notes-on-partfile)
    4. [Notes on MG](https://github.com/lattice/quda/wiki/QIO-and-QMP#notes-on-mg)
 * [[QUDA on Perlmutter]]
+* [[ QUDA on Summit]]
 * [QUDA and NVSHMEM](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM)
     1. [NVSHMEM on Summit](https://github.com/lattice/quda/wiki/Multi-GPU-with-NVSHMEM#nvshmem-on-summit)
 
