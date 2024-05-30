@@ -16,7 +16,7 @@ Below is a list of QUDA specific environment variables. We also include a list o
 | `QUDA_MILC_HISQ_RECONSTRUCT` | Set the reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
 | `QUDA_MILC_HISQ_RECONSTRUCT_SLOPPY` | Set the sloppy reconstruct type in the MILC interface used for the long links in the HISQ solver.  Allowed values are 9/13/18 with 18 the default
 | `QUDA_ENABLE_GDR` | Enable GPU-Direct RDMA.  Default is disabled, enabled with `QUDA_ENABLE_GDR=1`
-| `QUDA_ENABLE_ZERO_COPY` | Enable zero-copy policies (can be beneficial on systems without performant GDR).  Default is disabled, enabled with `QUDA_ZERO_COPY=1`
+| `QUDA_ENABLE_ZERO_COPY` | Enable zero-copy policies (can be beneficial on systems without performant GDR).  Default is disabled, enabled with `QUDA_ENABLE_ZERO_COPY=1`
 | `QUDA_ENABLE_NVSHMEM` | Enable NVSHMEM communication policies if QUDA is build with NVSHMEM support. Default is enabled, set to `0` to disable.
 | `QUDA_TEST_GRID_SIZE` | Set the process geometry for the unit tests.  Overrides the `--gridsize` parameter if set.
 | `QUDA_TEST_GRID_PARTITION` | Set the process grid partition geometry for the unit tests (for split grid).  Overrides the `--grid-partition` parameter if set.
@@ -26,6 +26,7 @@ Below is a list of QUDA specific environment variables. We also include a list o
 | `QUDA_TUNE_VERSION_CHECK` | Set `QUDA_TUNE_VERSION_CHECK=0` to disable the check that prevents using a tunecache.tsv file from a different QUDA version
 | `QUDA_ENABLE_TUNING_SHARED` | Disable shared memory autotuning.  Useful for checking the effect of this. 
 | `QUDA_TUNING_RANK` | Set the global default rank for doing kernel autotuning (default is rank 0)
+| `QUDA_MAX_MULTI_RHS` | Set the maximum number of RHS per kernel.  Default is 64 with large kernel arguments, and 16 otherwise.
 
 CUDA environment variables
 | Variable name | Function |
