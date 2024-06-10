@@ -88,7 +88,7 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 --prec-eigensolver # precision of the eigensolver and subsequent deflation"
 --inv-deflate       # enable initial eigen-solver and deflation
 --eig-poly-deg      # use polynomial acceleration of degree n
---eig-amax          # sets the upper bound for the polynomial acceleration
+--eig-amax          # sets the upper bound for the polynomial acceleration (optional)
 --eig-amin          # set the lower bound of the polynomial acceleration
 --eig-n-ev           # number of eigenvectors to find
 --eig-n-conv         # number of converged eigenvectors required
