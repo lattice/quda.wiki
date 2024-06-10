@@ -85,7 +85,7 @@ We now consider adding deflation to accelerate the solver with the goal of remov
 
 Before we consider the full mass sweep we initially focus on getting the eigenvectors for the light quark mass only.  To enable deflation in QUDA's solver we use the following options
 ```bash
---prec-precondition # precision of the eigensolver and subsequent deflation"
+--prec-eigensolver # precision of the eigensolver and subsequent deflation"
 --inv-deflate       # enable initial eigen-solver and deflation
 --eig-poly-deg      # use polynomial acceleration of degree n
 --eig-amax          # sets the upper bound for the polynomial acceleration
@@ -101,25 +101,7 @@ Before we consider the full mass sweep we initially focus on getting the eigenve
 
 Tuning an eigen-solver can require per-problem tuning, or at least per-fermion-action and per-physics-parameter tuning.  While we cover the basics of the tuning here, for more through details we refer the reader [here](https://github.com/lattice/quda/wiki/Thick-Restarted-eigensolver#polynomial-acceleration).
 
-Needing to start somewhere, we pick a Chebyshev polynomial of degree 50.  Next we need to set the part of the spectrum we desire to be excluded in order to accelerate the eigensolver for the low mode.  The `--eig-amax` parameter should correspond to a value greater than the largest eigenvalue of the operator.  We can quickly get this value using a Raleigh quotient.  This in turn can be quickly obtained if we run the CA-CG solver in the Chebyshev basis - if the user has not specified the bounds of the operator the solver will first approximate the largest eigenvalue bound using a Raleigh quotient:
-```bash
-SOLVER="--inv-type ca-cg --ca-basis-type chebyshev..."
-```
-We then obtain
-```
-Current Rayleigh Quotient step 1 is 1.338594e+01
-Current Rayleigh Quotient step 11 is 1.933278e+01
-Current Rayleigh Quotient step 21 is 2.009618e+01
-Current Rayleigh Quotient step 31 is 2.037128e+01
-Current Rayleigh Quotient step 41 is 2.050621e+01
-Current Rayleigh Quotient step 51 is 2.058508e+01
-Current Rayleigh Quotient step 61 is 2.063649e+01
-Current Rayleigh Quotient step 71 is 2.067257e+01
-Current Rayleigh Quotient step 81 is 2.069923e+01
-Current Rayleigh Quotient step 91 is 2.071974e+01
-CA-CG Approximate lambda max = 1.1 x 2.073598e+01
-```
-Hence we can safely use `--eig-amax 22`.  The lower bound requires a bit more tuning, which we do iteratively starting from a larger than optimal value and decrease until we find fast convergence, being careful not to decrease too far.  In the TRLM solver output, the metric of interest is the line
+Needing to start somewhere, we pick a Chebyshev polynomial of degree 50.  Next we need to set the part of the spectrum we desire to be excluded in order to accelerate the eigensolver for the low mode.  The `--eig-amax` parameter should correspond to a value greater than the largest eigenvalue of the operator.  We can quickly get this value using a Raleigh quotient: if the user does not specify the upper bound of the operator the eigensolver will first approximate the largest eigenvalue bound using a Raleigh quotient.  The lower bound requires a bit more tuning, which we do iteratively starting from a larger than optimal value and decrease until we find fast convergence, being careful not to decrease too far.  In the TRLM solver output, the metric of interest is the line
 ```
 TRLM computed the requested 16 vectors in 63 restart steps and 949 OP*x operations.
 ```
