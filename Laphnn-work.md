@@ -7,6 +7,7 @@
 * kappa normalization for 3-d Laplace is borked
 * routine should return a bool to indicate if converged or not??
 * eigenvalues returned in `eigensolveQuda` are not correct for trlm3d: only nev values, not one for each time:  in EigenSolver::cleanUpEigensolver, there is a line    evals.resize(n_conv);
+* eigenvalues are not in ascending order on each time (I think time slices that converged earlier are ordered, but the last several that converged last are not)
 * get tuning working for time slices split across ranks
 * a little clean up of parameter checking (checks fail for fields not needed, like inv_type)
 * will need an applyLaphPhaseConvention() to the Laph eigenvectors   
