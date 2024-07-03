@@ -1,6 +1,6 @@
 ## QUDA To do
 
-* add support for passing gauge field without anti periodic factors included and add them in QUDA
+* add support for passing gauge field without anti periodic factors included and add them in QUDA (optional?)
 * quibble:  in  performGaugeSmearQuda, if you don't ask for topo charge to be computing, it still outputs it, but output is nonsense
 * `eigensolveQuda` on smeared config
 * `plaqQuda` on smeared config
@@ -13,6 +13,8 @@
 * will need an applyLaphPhaseConvention() to the Laph eigenvectors   
          -- the 0th color element for site (0,0,0) on each time slice is rephased to
               be real and positive  (rephasing each ev is tantamount to changing the noise)
+         -- this is already written for the CPU so this is low priority
+* the number of restarts with the quda version is significantly higher than the current chroma_laph version: try to understand why
 * timing goal:  E250 96^3 x 192 lattice,  768 eigvec:   
       -- summit CPU solves: MPI ranks = 1536  Total wall time  7781 secs
       -- time on summit just to READ the evs from file is 320 seconds for MPI ranks = 384.
