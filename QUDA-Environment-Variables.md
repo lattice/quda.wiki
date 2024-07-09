@@ -27,6 +27,8 @@ Below is a list of QUDA specific environment variables. We also include a list o
 | `QUDA_ENABLE_TUNING_SHARED` | Disable shared memory autotuning.  Useful for checking the effect of this. 
 | `QUDA_TUNING_RANK` | Set the global default rank for doing kernel autotuning (default is rank 0)
 | `QUDA_MAX_MULTI_RHS` | Set the maximum number of RHS per kernel.  Default is 64 with large kernel arguments, and 16 otherwise.
+| `QUDA_ENABLE_MONITOR` | Set `QUDA_ENABLE_MONITOR=1` to enable device monitoring during execution.  Monitor log dumped to the `QUDA_RESOURCE_PATH` upon `endQuda` being called.
+| `QUDA_ENABLE_MONITOR_PERIOD` | Set the monitor period in microseconds (default is 1000 microseconds = 1 millisecond)
 
 CUDA environment variables
 | Variable name | Function |
