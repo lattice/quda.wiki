@@ -10,6 +10,8 @@ module load PrgEnv-gnu
 module load cmake
 module load cudatoolkit
 module load craype-accel-nvidia80
+module load craype-x86-milan
+module load cray-fftw
 export MPICH_GPU_SUPPORT_ENABLED=1
 export CRAY_CPU_TARGET=x86-64
 
