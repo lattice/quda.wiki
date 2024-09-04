@@ -37,7 +37,6 @@ Modify `$QUDA_SRC` and `$QUDA_BUILD` as appropriate, as well as `sm_70` dependin
 
 * `-DQUDA_MULTIGRID=ON` is what triggers building MG support. This increases the compile time.
 * This build assumes you do _not_ have a local build of QMP and QIO. If you do have an existing compile, modify `$USQCD_FLAGS` to `-DQUDA_QIOHOME=$PATH_TO_QIO_INSTALL -DQUDA_LIMEHOME=$PATH_TO_QIO_INSTALL -DQUDA_QMPHOME=$PATH_TO_QMP_INSTALL`, where `$PATH_TO_QIO_INSTALL` and `$PATH_TO_QMP_INSTALL` are set appropriately.
-* To build a version of QUDA that can be used for both MG measurements and RHMC, add the flags `-DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON`.
 
 **Note:** previous to June 2, 2022, the flags `-DQUDA_GAUGE_ALG=ON -DQUDA_GAUGE_TOOLS=ON` were recommended for building QUDA for MILC HISQ MG support. The flags `-DQUDA_FORCE_HISQ=ON -DQUDA_FORCE_GAUGE=ON` were also necessary for building QUDA with support for RHMC as well. This changed as of [commit 1285](https://github.com/lattice/quda/pull/1285).
 
