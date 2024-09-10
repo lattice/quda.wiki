@@ -6,6 +6,7 @@
    * expose boolean to eig pram struct whether to use smeared or not
    * then in set Dirac param can set if needed to use smeared or not
 * `plaqQuda` on smeared config
+* need to set `block_size = 1` to download the first evector
 * kappa normalization for 3-d Laplace is borked
 * routine should return a bool to indicate if converged or not??
 * eigenvalues returned in `eigensolveQuda` are not correct for trlm3d: only nev values, not one for each time:  in EigenSolver::cleanUpEigensolver, there is a line    evals.resize(n_conv);
