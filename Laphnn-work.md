@@ -11,6 +11,7 @@
 * eigenvalues returned in `eigensolveQuda` are not correct for trlm3d: only nev values, not one for each time:  in EigenSolver::cleanUpEigensolver, there is a line    evals.resize(n_conv);
 * eigenvalues are not in ascending order on each time (I think time slices that converged earlier are ordered, but the last several that converged last are not)
 * get tuning working for time slices split across ranks
+  * in the short term switch off autotuning at the point of divergence and reenable when converged
 * a little clean up of parameter checking (checks fail for fields not needed, like inv_type)
 * will need an applyLaphPhaseConvention() to the Laph eigenvectors   
          -- the 0th color element for site (0,0,0) on each time slice is rephased to
