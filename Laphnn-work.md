@@ -3,6 +3,8 @@
 * add support for passing gauge field without anti periodic factors included and add them in QUDA (optional?)
 * quibble:  in  performGaugeSmearQuda, if you don't ask for topo charge to be computing, it still outputs it, but output is nonsense
 * `eigensolveQuda` on smeared config
+   * expose boolean to eig pram struct whether to use smeared or not
+   * then in set Dirac param can set if needed to use smeared or not
 * `plaqQuda` on smeared config
 * kappa normalization for 3-d Laplace is borked
 * routine should return a bool to indicate if converged or not??
