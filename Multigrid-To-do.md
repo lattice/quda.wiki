@@ -1,0 +1,1 @@
+Check that null space mass evolution is working fine if the null space is computed at the physical point.  Does it still work for the strange quark?
