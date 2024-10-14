@@ -5,3 +5,5 @@ Enforce spin space to be tensored with color space on coarse grid
 Laplace eigenspace investigation
 
 Does full field MG with deflation work?  Simone thinks coarse grid e-solver might be borked
+
+Thread block cluster for controlling occupancy?
