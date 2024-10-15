@@ -7,3 +7,5 @@ Laplace eigenspace investigation
 Does full field MG with deflation work?  Simone thinks coarse grid e-solver might be borked
 
 Thread block cluster for controlling occupancy?
+
+Andre says 24^4 can't be coarsened by 3^4 aggregate.
