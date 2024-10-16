@@ -1,4 +1,4 @@
-**Instructions last verified on June 7, 2022. Since Perlmutter is still a preproduction series these instructions may need to change at any time. Please contact us on the QUDA slack if they do not work**
+**Instructions last verified on July 17, 2024. Please contact us on the QUDA slack if they do not work.**
 
 # Environment
 
