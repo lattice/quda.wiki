@@ -11,3 +11,7 @@ Thread block cluster for controlling occupancy?
 Andre says 24^4 can't be coarsened by 3^4 aggregate.
 
 Add option to switch off coarse grid deflation on an already set up solver
+
+Atomic header update
+
+Nan / inf compiler flag (nvc++ and maybe clang)
