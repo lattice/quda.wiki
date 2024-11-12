@@ -15,13 +15,17 @@
 
 ## Compiling for Multi-GPU
 
-To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=ON` to enable either the MPI or QMP communications back end.  [QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP.  `cmake` should detect the MPI compiler and libraries by default, but can be set manually if needed (use ccmake to configure then switch to advanced options using 't' to set all the paths by hand). If you are using OpenMPI, we recommend using version 4.0.x.
+To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=ON` to enable either the MPI or QMP communications back end.
+
+[QMP](http://usqcd-software.github.io/qmp/) is the USQCD QCD communications layer, that provides compatibility with other USQCD software packages.  To enable QUDA to use [QIO](http://usqcd-software.github.io/qio/) directly, you need to enable QMP. QUDA supports automatically downloading and compiling verified versions of QMP and QIO via the `cmake` flag `QUDA_DOWNLOAD_USQCD=ON`.
+
+In the case of MPI, `cmake` should detect the MPI compiler and libraries by default. If need be, the paths to an MPI installation (root directory, libraries, includes, and binaries) can be set manually. This can most easily be done by visual `ccmake` configuration. MPI flags are under advanced options, accessed by using `t`. If you are using OpenMPI, we recommend using version 4.0.x.
 
 #### Compiling QMP and QIO
 
 We recommend using QUDA's automated download and compile feature, documented [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp).
 
-If a custom compilation is needed/desired (possibly with Cray `CC`), you can compile QMP and QIO + c-lime manually. We advise using the `2-5-3` tag of QMP and the `extended` branch of QIO.
+If a custom compilation is needed/desired (possibly with Cray `CC`), you can compile QMP and QIO + c-lime manually. We advise using commit `3010fef` of QMP and the `qio3-0-0` of QIO.
 
 * QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp). 
 * QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency. This is most easily obtained using recursive cloning `git clone --recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, including the `--with-qmp=[...]` flag to specify a QMP install directory, then `make` and finally `make install`.
