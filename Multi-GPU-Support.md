@@ -79,9 +79,13 @@ Instructions for running the current GDR-enabled MVAPICH2 can be found [here](ht
 
 To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions are [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#mvapich2-1).
 
-### Cray MPI (legacy, will be updated for Perlmutter)
+### Cray MPI
 
-To GPU-awareness on Cray's MPI you need to set the environment variable `MPICH_RDMA_ENABLED_CUDA=1`.  At present Cray's implementation provides no user control over which messages will be exchanged using RDMA versus using host staging.  This means that MPI exchange can go through the CPU memory with no means to force enable RDMA.  The end result is that only very small volumes will utilize RDMA on Cray's XC platform, which most likely means only coarse grids with multigrid.
+The exact details of configuring QUDA for Cray MPI can vary from machine to machine. Instructions for Perlmutter are available [here](https://github.com/lattice/quda/wiki/QUDA-on-Perlmutter).
+
+More legacy instructions that have not been tested recently are as follows:
+
+To enable GPU-awareness on Cray's MPI you need to set the environment variable `MPICH_RDMA_ENABLED_CUDA=1`.  At present Cray's implementation provides no user control over which messages will be exchanged using RDMA versus using host staging.  This means that MPI exchange can go through the CPU memory with no means to force enable RDMA.  The end result is that only very small volumes will utilize RDMA on Cray's XC platform, which most likely means only coarse grids with multigrid.
 
 We note that performance on Cray systems may be improved by enabling  `MPICH_NEMESIS_ASYNC_PROGRESS=1`, which enables results in the MPI library spawning threads to ensure the forward progress of asynchronous MPI calls (which QUDA utilizes).
 
@@ -121,8 +125,6 @@ We see that there are eight GPUs and four NICs as expected.  The critical point 
 ### Open MPI <= 3 (without UCX)
 
 Moved to the legacy section [here](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#open-mpi--3-without-ucx-1). Best practices is to use the most up-to-date version of OpenMPI with UCX.
-
-
 
 ### OpenMPI 4 with UCX
 
