@@ -1,4 +1,4 @@
-## Contents
+# Contents
 
 * [Compiling for Multi-GPU](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#compiling-for-multi-gpu)
 * [Running](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#running)
@@ -6,14 +6,17 @@
 * [Multi-GPU Emulation](https://github.com/lattice/quda/wiki/Multi-GPU-Support#multi-gpu-emulation)
 * [Peer-to-peer Communication](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#peer-to-peer-communication)
 * [GPU Direct RDMA and CUDA-aware MPI](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#gpu-direct-rdma-and-cuda-aware-mpi)
-* [Maximizing GDR Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance)
+* [Maximizing Communications Performance](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#maximizing-communications-performance)
+  * [General Example](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#general-example)
+  * [1x NVIDIA GH200 Superchip Node](https://github.com/lattice/quda/wiki/Multi-GPU-Support/gh200-superchip-1x-superchip-per-node)
+  * [4x NVIDIA GH200 Superchip Node](https://github.com/lattice/quda/wiki/Multi-GPU-Support/4xgh200-superchip-node)
 * [Dependence on CUDA_DEVICE_MAX_CONNECTIONS](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dependence-on-cuda_device_max_connections)
 * [Low-level Details](https://github.com/lattice/quda/wiki/Multi-GPU-Support/low-level-details)
 * [Dslash Policy Tuning](https://github.com/lattice/quda/wiki/Multi-GPU-Support#dslash-policy-tuning)
 * [Dslash Component Benchmarking](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#dslash-component-benchmarking)
 * [Legacy Information](https://github.com/lattice/quda/wiki/Multi-GPU-Support/#legacy-information)
 
-## Compiling for Multi-GPU
+# Compiling for Multi-GPU
 
 To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=ON` to enable either the MPI or QMP communications back end.
 
@@ -21,7 +24,7 @@ To enable multi-GPU support, you need to set either `QUDA_MPI=ON` or `QUDA_QMP=O
 
 In the case of MPI, `cmake` should detect the MPI compiler and libraries by default. If need be, the paths to an MPI installation (root directory, libraries, includes, and binaries) can be set manually. This can most easily be done by visual `ccmake` configuration. MPI flags are under advanced options, accessed by using `t`. If you are using OpenMPI, we recommend using version 4.0.x.
 
-#### Compiling QMP and QIO
+## Compiling QMP and QIO
 
 We recommend using QUDA's automated download and compile feature, documented [here](https://github.com/lattice/quda/wiki/QUDA-%28Optional%29-Dependencies#qio-and-qmp).
 
@@ -30,13 +33,13 @@ If a custom compilation is needed/desired (possibly with Cray `CC`), you can com
 * QMP compilation instructions can be found [here](https://github.com/usqcd-software/qmp). 
 * QIO compilation requires [c-lime](https://github.com/usqcd-software/c-lime) as a dependency. This is most easily obtained using recursive cloning `git clone --recursive git@github.com:usqcd-software/qio.git`.  Navigate to `qio/` and execute the command `autoreconf -f -i`. You can now run configure for your preferences, including the `--with-qmp=[...]` flag to specify a QMP install directory, then `make` and finally `make install`.
 
-## Running
+# Running
 
 Running on multiple GPUs is similar to running any other MPI application.  In general, one process will be assigned to each GPU. Make sure that all of QUDA's environmental variables are propagated to all processes since these control some of QUDA's internal control flow. The run/bind scripts given [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#maximizing-gdr-performance) handle this automatically. Alternatively, one can set the broadcast of environment variables using the job launcher, e.g., with OpenMPI's mpirun using `-x QUDA_RESOURCE_PATH=/path/to/somewhere`.
 
 Of note, if strictly necessary QUDA can be run under MPS (enabling GPU oversubscription with minimal overheads). This can be done via the `QUDA_ENABLE_MPS` environment variable. This is only for reference; in general you never need to do this.
 
-## Running QUDA's tests
+# Running QUDA's tests
 
 When running QUDA through a host application, typically the host application is responsible for setting the process topology and local problem size.  For QUDA's internal tests, these parameters are set using the following command-line parameters
 ```
@@ -44,7 +47,7 @@ When running QUDA through a host application, typically the host application is 
 --gridsize X Y Z T      # X Y Z T is the process topology
 ```
 
-##  Multi-GPU emulation
+#  Multi-GPU emulation
 
 To aid performance modelling and debugging, it is possible to switch on "emulated" communication in a given dimension (using rank-local pack/unpack kernels), even if in actuality that dimension is local to a given GPU.  The command line flag `--partition N` facilitates this feature, where N is a 4-bit number, with bits 0,1,2,3 used to switch on/off communication in dimensions x,y,z,t (respectively).  For example:
 ```
@@ -53,11 +56,11 @@ dslash_test --partition 6     ## enable y and z dimension communication
 dslash_test --partition 15    ## enable full communication
 ```
 
-## Peer-to-peer communication
+# Peer-to-peer communication
 
 QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.
 
-## GPU Direct RDMA and CUDA-aware MPI
+# GPU Direct RDMA and CUDA-aware MPI
 
 QUDA can be optionally support GPU-aware MPI and GPU Direct RDMA (GDR), i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  By default this option is disabled since passing a GPU pointer to an MPI library that is unaware of GPUs will lead to undefined behaviour (most likely a segmentation fault).  This can be enabled by setting the environment variable `QUDA_ENABLE_GDR=1`.
 
@@ -67,19 +70,19 @@ On systems that do not support GDR, but are running a CUDA-aware MPI library, e.
 
 It should be noted that enabling GDR will never make the performance worse, since the dslash policy autotuner will automatically test all enabled policies, e.g., basic, GDR-enabled, etc., and pick the best one for each given precision, volume, etc.  Details on the dslash policy tuning are given below.
 
-### OpenMPI
+## OpenMPI
 
 We recommend taking advantage of OpenMPI provided by your system administrator and working with them if you see sub-par performance. Below we give an example run script of how to use OpenMPI with GDR support and instructions for optimal process placement.
 
 For reference, for ex. for local workstation experiments, instructions for building CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=buildcuda) and instructions for running CUDA-aware OpenMPI can be found [here](https://www.open-mpi.org/faq/?category=runcuda).
 
-### MVAPICH2
+## MVAPICH2
 
 Instructions for running the current GDR-enabled MVAPICH2 can be found [here](http://mvapich.cse.ohio-state.edu/userguide/gdr/).  MVAPICH2-GDR is only available as a binary, but the source code for the regular CUDA-aware MVAPICH2 (with host message staging) is available.
 
 To enable CUDA-awareness in MVAPICH2, if building from source you must set `--enable-cuda` when running configure.  When running, you must set the environment variable `MV2_USE_CUDA=1`.  Specific GDR-related instructions are [below](https://github.com/lattice/quda/wiki/Multi-GPU-Support#mvapich2-1).
 
-### Cray MPI
+## Cray MPI
 
 The exact details of configuring QUDA for Cray MPI can vary from machine to machine. Instructions for Perlmutter are available [here](https://github.com/lattice/quda/wiki/QUDA-on-Perlmutter).
 
@@ -89,9 +92,11 @@ To enable GPU-awareness on Cray's MPI you need to set the environment variable `
 
 We note that performance on Cray systems may be improved by enabling  `MPICH_NEMESIS_ASYNC_PROGRESS=1`, which enables results in the MPI library spawning threads to ensure the forward progress of asynchronous MPI calls (which QUDA utilizes).
 
-## Maximizing GDR performance
+# Maximizing Communications Performance
 
 On systems with multiple GPUs and multiple NIC, to ensure maximum GPU-NIC throughput, care must be taken to ensure that GPUs communicate with the closest NIC.  This can be done by querying the topology of the machine you are running on, and then instrumenting your MPI and / or run script to ensure correct placement.
+
+## General Example
 
 For example, when running on DGX-1, which is a system with 4x EDR NICs and 8x P100 GPUs.  Each pair of GPUs shares a NIC, so we need to ensure that the local NIC to each pair is used for all non-peer-to-peer communication.
 
@@ -371,9 +376,146 @@ case ${lrank} in
 esac
 ```
 
+## GH200 Superchip: 1x Superchip per node
+
+In the case of a node with a single superchip and one NIC, `nvidia-smi topo -m` may return something along the lines of:
+
+```bash
+$ nvidia-smi topo -m
+        GPU0    NIC0 CPU Affinity    NUMA Affinity   GPU NUMA ID
+GPU0     X      PIX  0-71    0               1
+NIC0    PIX      X
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+```
+
+This is representative and may not be exact. For this setup, an appropriate binding script is:
+
+```bash
+#!/bin/bash
+
+# QUDA specific-environment variables
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+export QUDA_ENABLE_TUNING=1
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export UCX_NET_DEVICES=mlx5_0:1
+
+numactl --cpunodebind=0 --membind=0 $APP
+
+```
+
+Memory binding is critically important on 1xGH200 superchip nodes
+
+## 4xGH200 Superchip Node
+
+A representative output of `nvidia-smi topo -m` may look like:
+
+```bash
+$ nvidia-smi topo -m
+        GPU0    GPU1    GPU2    GPU3    NIC0    NIC1    NIC2    NIC3    NIC4    NIC5    CPU Affinity    NUMA Affinity   GPU NUMA ID
+GPU0     X      NV6     NV6     NV6     SYS     SYS     SYS     SYS     SYS     SYS     0-71    0               4
+GPU1    NV6      X      NV6     NV6     SYS     SYS     SYS     SYS     SYS     SYS     72-143  1               12
+GPU2    NV6     NV6      X      NV6     SYS     SYS     SYS     SYS     SYS     SYS     144-215 2               20
+GPU3    NV6     NV6     NV6      X      SYS     SYS     SYS     SYS     SYS     SYS     216-287 3               28
+NIC0    SYS     SYS     SYS     SYS      X      SYS     SYS     SYS     SYS     SYS
+NIC1    SYS     SYS     SYS     SYS     SYS      X      PIX     SYS     SYS     SYS
+NIC2    SYS     SYS     SYS     SYS     SYS     PIX      X      SYS     SYS     SYS
+NIC3    SYS     SYS     SYS     SYS     SYS     SYS     SYS      X      SYS     SYS
+NIC4    SYS     SYS     SYS     SYS     SYS     SYS     SYS     SYS      X      SYS
+NIC5    SYS     SYS     SYS     SYS     SYS     SYS     SYS     SYS     SYS      X
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+  NIC1: mlx5_1
+  NIC2: mlx5_2
+  NIC3: mlx5_3
+  NIC4: mlx5_4
+  NIC5: mlx5_5
+```
+
+In this case, a representative binding script would be:
+
+```bash
+#!/bin/bash
+
+# QUDA specific-environment variables
+
+# set the QUDA tunecache path
+export QUDA_RESOURCE_PATH=.
+export QUDA_ENABLE_TUNING=1
+# enable GDR support
+export QUDA_ENABLE_GDR=1
+export CUDA_DEVICE_MAX_CONNECTIONS=1
+# this is the list of GPUs we have
+GPUS=(0 1 2 3)
+
+# This is the list of NICs we should use for each GPU
+# e.g., associate GPU0 with MLX0, GPU1 with MLX1, GPU2 with MLX2 and GPU3 with MLX3
+# The other NICs are included for completeness but are ignored
+NICS=(mlx5_0:1 mlx5_1:1 mlx5_2:1 mlx5_3:1 mlx5_4:1 mlx5_5:1)
+
+# This is the list of NUMA regions we should use for each MPI rank <-> GPU
+# e.g., 4x72 core Grace CPUs
+CPUS=(0 1 2 3)
+
+# The number of threads to use for the calling app; may vary based on the CPU app.
+# Grace has 72 physical cores.
+export OMP_NUM_THREADS=16
+
+# this is the order we want the GPUs to be assigned in (e.g. for NVLink connectivity)
+REORDER=(0 1 2 3)
+
+# now given the REORDER array, we set CUDA_VISIBLE_DEVICES, NIC_REORDER and CPU_REORDER to for this mapping
+export CUDA_VISIBLE_DEVICES="${GPUS[${REORDER[0]}]},${GPUS[${REORDER[1]}]},${GPUS[${REORDER[2]}]},${GPUS[${REORDER[3]}]}"
+NIC_REORDER=(${NICS[${REORDER[0]}]} ${NICS[${REORDER[1]}]} ${NICS[${REORDER[2]}]} ${NICS[${REORDER[3]}]})
+CPU_REORDER=(${CPUS[${REORDER[0]}]} ${CPUS[${REORDER[1]}]} ${CPUS[${REORDER[2]}]} ${CPUS[${REORDER[3]}]})
+
+APP="$EXE $ARGS"
+
+lrank=$OMPI_COMM_WORLD_LOCAL_RANK
+
+export UCX_NET_DEVICES=${NIC_REORDER[lrank]}
+
+numactl --cpunodebind=${CPU_REORDER[$lrank]} --membind=${CPU_REORDER[$lrank]} $APP
+```
+
+Memory binding is critically important on 4xGH200 superchip nodes.
+
 ## Dependence on CUDA_DEVICE_MAX_CONNECTIONS
 
-There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  However, since it has the lowest latency, QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will optimal scaling.
+There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this controls how many hardware channels the GPU should use, e.g., how much work can be launched independently from different streams without any false dependencies.  However, since it has the lowest latency, QUDA gets optimum performance at CUDA_DEVICE_MAX_CONNECTIONS=1 since this gives the lower latency and you still get overlap between kernel launches and memory copies in general due to the order in which these are issued.  So in general, the advice is to set this parameter equal to 1 and this will provide optimal scaling.
 
 # Low-level Details
 
