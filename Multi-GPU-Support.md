@@ -429,7 +429,9 @@ Memory binding is critically important on 1xGH200 superchip nodes
 
 ## 4xGH200 Superchip Node
 
-A representative output of `nvidia-smi topo -m` may look like:
+### OpenMPI/UCX (Jupiter)
+
+This set of instructions is relevant for FZJ/Jupiter, though the details of the NIC output below may not be exact. The output of `nvidia-smi topo -m` may look like:
 
 ```bash
 $ nvidia-smi topo -m
