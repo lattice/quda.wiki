@@ -108,6 +108,8 @@ The values one should use for Chebyshev polynomial acceleration are dependent on
 
 The value of `--eig-amin` is slightly trickier. It needs to be small enough to suppress the part of the eigenspecturm you don't want (which is most of it) but not so small that it suppresses any part you wish to find. The author has seen from experience that it pays to be very loose with this value and not attempt to make it too small too soon. You should set `--eig-amin` to be around 1e0, perform a compuation, and lower `--eig-amin` as you see fit. Keep lowering `--eig-amin` and you will find that it converges faster and faster. Eventually, you will see that the eigensolver fails to converge at all, which means you have lowered `--eig-amin` too far. Again, from experience, the author has seen that when the largest eigenvalue in the Krylov space is say ~1e-5, a value of `--eig-amin 1e-4` (one order of magnitude larger) typically solves the problem the fastest.
 
+We note that the `--eig-spectrum` flag should specify which portion of the spectrum of the _original_ operator should be computed. In other news, there's no need to "overthink" setting that flag when polynomial acceleration is enabled or disabled. As an example: when you request the smallest part of the portion (`--eig-spectrum SR`) but also enable polynomial acceleration, "under the hood" it'll use LR for the polynomial operator.
+
 We give here a procedure with a worked example to illustrate the above in a more algorithmic fashion.
 
 ### Chebyshev acceleration: a worked example ###
