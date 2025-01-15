@@ -195,4 +195,4 @@ Here we show a simple, yet powerful trick to minimise the amount of device memor
 
 * [Algorithm Ideas](https://github.com/lattice/quda/wiki/Algorithm-Ideas)
 * [[Tensor Cores]]
-* [KernelOps](https://github.com/lattice/quda/wiki/KernelOps-usage)
+* [[KernelOps usage]]
