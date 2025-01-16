@@ -42,6 +42,7 @@ Here's an example from https://github.com/lattice/quda/blob/develop/include/kern
       using Ops = KernelOps<ThreadLocalCache<Link>>;
     };
 
+    using typename AllThreeAllLepageLinkOps<Param>::Ops::KernelOpsT;
     template <typename Param> struct AllThreeAllLepageLink : AllThreeAllLepageLinkOps<Param>::Ops {
       ...
       __device__ __host__ void operator()(int x_cb, int parity)
@@ -53,7 +54,17 @@ For convenience, a helper struct `AllThreeAllLepageLinkOps` is created to define
 Again the instantiation of `ThreadLocalCache<Link>` must pass in the `KernelOps` struct that is contained in the functor `*this`.
 In this case `ThreadLocalCache<Link>` has storage for a single `Link` variable per thread.
 
-... dependent type
+Note that here the `KernelOpsT` must be explicitly declared
+```C++
+    using typename AllThreeAllLepageLinkOps<Param>::Ops::KernelOpsT;
+```
+whereas in the previous example, it wasn't necessary.
+This is because the `KernelOps` being inherited from
+```C++
+AllThreeAllLepageLinkOps<Param>::Ops
+```
+depends on the parameter `Param` and is thus a dependent type.  In this case the `KernelOpsT` member is not automatically
+exposed to the child type (struct `AllThreeAllLepageLink`) and must be explicitly requested.
 
 Another usage in this file is https://github.com/lattice/quda/blob/develop/include/kernels/hisq_paths_force.cuh#L680
 ```C++
@@ -77,7 +88,8 @@ Note that `ThreadLocalCache<Link>` acts like a single `Link` object, while `Thre
 is semantically different (the array needs to be indexed to get the `Link` object).
 As a special case `ThreadLocalCache<Link, 0>` acts as a single `Link` object, exactly like `ThreadLocalCache<Link>`
 as if the 0 weren't there.
-This is useful when specifying an offset (the optional third parameter, see 
+This is useful when specifying an offset (the optional third parameter,
+see https://github.com/lattice/quda/wiki/KernelOps-usage#multiple-kernelops-types for more details).
 
 ### SharedMemoryCache examples
 
@@ -176,4 +188,7 @@ This is handled by offsetting the staple cache by the `computeStapleRectangleOps
 by offsetting the rectangle cache by the staple cache type `StapCacheT`.  Note that `StapCacheT` includes the offset for the `thread_array`
 so that `RectCacheT` will automatically be offset by both `thread_array<int,4>` and the `ThreadLocalCache<Link>` for the staple.
 
-The offset type is always the last template parameter to the operation.  Since `ThreadLocalCache` takes an optional second argument, the 
+The offset type is always the last template parameter to the operation.  Since `ThreadLocalCache` takes an optional second argument,
+an array length, we must specify it too.
+In this case an array length of 0 is a special case that makes `ThreadLocalCache` act like a single `Link` object, instead of an array
+of objects.
