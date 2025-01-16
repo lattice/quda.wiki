@@ -20,7 +20,8 @@ template <typename Arg> struct GaugeForce : KernelOps<thread_array<int, 4>> {
     }
 ```
 `GaugeForce` uses `thread_array<int,4>`.  Also note that the constructor now allows an additional optional argument `const OpsArgs &...ops`
-which gets passed into the `KernelOpsT` constructor (which is an internal field of `KernelOps` https://github.com/lattice/quda/blob/develop/include/targets/generic/kernel_ops.h#L98)
+which gets passed into the `KernelOpsT` constructor (which is an internal field of `KernelOps` https://github.com/lattice/quda/blob/develop/include/targets/generic/kernel_ops.h#L98).
+
 Instantiating the `thread_array` object now requires passing in the `KernelOps` structure, which is a parent of the `GaugeForce` functor, so
 passing in `*this` from inside the `operator()` routine suffices
 ```C++
@@ -34,4 +35,4 @@ passing in `*this` from inside the `operator()` routine suffices
 
 ### SharedMemoryCache example
 
-### Combining KernelOps structs
+### Multiple KernelOps types
