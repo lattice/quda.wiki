@@ -71,7 +71,7 @@ Another usage in this file is https://github.com/lattice/quda/blob/develop/inclu
 ```
 This is similar to above, except that `ThreadLocalCache<Link, cache_len>` contains an array of either 3 or 2 `Link` elements per thread.
 
-### SharedMemoryCache example
+### SharedMemoryCache examples
 
 A simple example is from https://github.com/lattice/quda/blob/develop/include/kernels/dslash_clover_helper.cuh#L198
 ```C++
@@ -90,7 +90,7 @@ A simple example is from https://github.com/lattice/quda/blob/develop/include/ke
 ```
 This creates a `SharedMemoryCache` with one `half_fermion` per thread (that can be accessed by other threads in the same block).
 
-`SharedMemoryCache` also allows one to specify a cache geometry that is different than the block geometry.
+`SharedMemoryCache` also allows one to specify cache dimensions that are different than the block dimensions.
 An example is in https://github.com/lattice/quda/blob/develop/include/kernels/block_transpose.cuh#L45
 ```C++
   template <typename Arg> struct BlockTransposeKernelOps {
@@ -114,10 +114,33 @@ An example is in https://github.com/lattice/quda/blob/develop/include/kernels/bl
       ...
       typename BlockTransposeKernelOps<Arg>::CacheT cache {*this};
 ```
+The dimensions of the cache are obtained from the return value of the `CacheDims::dims` member function, which gets the current block size as an argument.
 
+### NoKernelOps
+
+The `NoKernelOps` struct can be inherited from for kernels that don't have any of the tracked kernel operations.
+This generally isn't necessary, but it is useful in situations where the kernel conditionally uses an operation
+https://github.com/lattice/quda/blob/develop/include/kernels/dslash_domain_wall_m5.cuh#L212
+```C++
+  template <typename Arg, bool shared = false> struct d5Params {
+    using Vec = ColorSpinor<typename Arg::real, Arg::nColor, mobius_m5::use_half_vector() ? 4 / 2 : 4>;
+    using Cache = SharedMemoryCache<Vec>;
+    using Ops = std::conditional_t<shared, KernelOps<Cache>, NoKernelOps>;
+  };
+```
 
 ### Multiple KernelOps types
 
+Multiple kernel operations can be included as template parameters to `KernelOps`.
+For example
+```C++
+KernelOps<thread_array<int,4>, SharedMemoryCache<Link>>
+```
+would be for a kernel that used both a `thread_array<int,4>` and `SharedMemoryCache<Link>>`.
+Note that these objects would overlap in shared memory, so can only be safely used one at a time.
+
+For concurrent use of multiple operations, an offset must be given to one of the operations, so that it occupies
+a separate region of shared memory.  One example comes from `ThreadLocalCache` use in
 https://github.com/lattice/quda/blob/develop/include/kernels/gauge_stout.cuh#L118
 ```C++
 template <typename Arg> struct OvrImpSTOUTOps {
