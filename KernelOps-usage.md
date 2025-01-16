@@ -42,8 +42,13 @@ Here's an example from https://github.com/lattice/quda/blob/develop/include/kern
       using Ops = KernelOps<ThreadLocalCache<Link>>;
     };
 
-    using typename AllThreeAllLepageLinkOps<Param>::Ops::KernelOpsT;
     template <typename Param> struct AllThreeAllLepageLink : AllThreeAllLepageLinkOps<Param>::Ops {
+      ...
+      using typename AllThreeAllLepageLinkOps<Param>::Ops::KernelOpsT;
+      template <typename... OpsArgs>
+      constexpr AllThreeAllLepageLink(const Param &param, const OpsArgs &...ops) : KernelOpsT(ops...), arg(param.arg)
+      {
+      }
       ...
       __device__ __host__ void operator()(int x_cb, int parity)
       {
