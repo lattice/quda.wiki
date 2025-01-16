@@ -53,6 +53,8 @@ For convenience, a helper struct `AllThreeAllLepageLinkOps` is created to define
 Again the instantiation of `ThreadLocalCache<Link>` must pass in the `KernelOps` struct that is contained in the functor `*this`.
 In this case `ThreadLocalCache<Link>` has storage for a single `Link` variable per thread.
 
+... dependent type
+
 Another usage in this file is https://github.com/lattice/quda/blob/develop/include/kernels/hisq_paths_force.cuh#L680
 ```C++
     template <typename Param> struct AllFiveAllSevenLinkOps {
@@ -70,6 +72,12 @@ Another usage in this file is https://github.com/lattice/quda/blob/develop/inclu
         ThreadLocalCache<Link, cache_len> Matrix_cache {*this};
 ```
 This is similar to above, except that `ThreadLocalCache<Link, cache_len>` contains an array of either 3 or 2 `Link` elements per thread.
+
+Note that `ThreadLocalCache<Link>` acts like a single `Link` object, while `ThreadLocalCache<Link, 1>` is like an array of 1 `Link`, so
+is semantically different (the array needs to be indexed to get the `Link` object).
+As a special case `ThreadLocalCache<Link, 0>` acts as a single `Link` object, exactly like `ThreadLocalCache<Link>`
+as if the 0 weren't there.
+This is useful when specifying an offset (the optional third parameter, see 
 
 ### SharedMemoryCache examples
 
@@ -143,7 +151,7 @@ For concurrent use of multiple operations, an offset must be given to one of the
 a separate region of shared memory.  One example comes from `ThreadLocalCache` use in
 https://github.com/lattice/quda/blob/develop/include/kernels/gauge_stout.cuh#L118
 ```C++
-template <typename Arg> struct OvrImpSTOUTOps {
+  template <typename Arg> struct OvrImpSTOUTOps {
     using real = typename Arg::Float;
     using Complex = complex<real>;
     using Link = Matrix<complex<real>, Arg::nColor>;
@@ -159,3 +167,13 @@ template <typename Arg> struct OvrImpSTOUTOps {
       typename OvrImpSTOUTOps<Arg>::StapCacheT Stap {*this};
       typename OvrImpSTOUTOps<Arg>::RectCacheT Rect {*this};
 ```
+`OvrImpSTOUT` calls `computeStapleRectangle` which has its own operation requirements
+```C++
+  using computeStapleRectangleOps = KernelOps<thread_array<int, 4>>;
+```
+which needs to be used concurrently with the `ThreadLocalCache`'s being used to store the staple and rectangle.
+This is handled by offsetting the staple cache by the `computeStapleRectangleOps` (which is `KernelOps<thread_array<int, 4>>`), then
+by offsetting the rectangle cache by the staple cache type `StapCacheT`.  Note that `StapCacheT` includes the offset for the `thread_array`
+so that `RectCacheT` will automatically be offset by both `thread_array<int,4>` and the `ThreadLocalCache<Link>` for the staple.
+
+The offset type is always the last template parameter to the operation.  Since `ThreadLocalCache` takes an optional second argument, the 
