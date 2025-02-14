@@ -18,7 +18,7 @@ make install
 
 For architectures that support MMA coarse operators, we recommend adding the flag `-DQUDA_MULTIGRID_MRHS_LIST="8,16,32"` to cover useful values for near-null vector generation and multi-rhs solves.
 
-Please note that `make install` does _not_ attempt to install to `/usr/local` or someplace of the sort; it will install it to the build directory.
+Please note that, by default, `make install` does _not_ attempt to install to `/usr/local` or someplace of the sort; it will install it to the build directory. You can override the install directory via the `cmake` flag `-DCMAKE_INSTALL_PREFIX=[path]`.
 
 # Quick, context-free example solve command
 
