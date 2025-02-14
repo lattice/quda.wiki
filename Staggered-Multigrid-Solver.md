@@ -16,6 +16,8 @@ make -j
 make install
 ```
 
+For architectures that support MMA coarse operators, we recommend adding the flag `-DQUDA_MULTIGRID_MRHS_LIST="8,16,32"` to cover useful values for near-null vector generation and multi-rhs solves.
+
 Please note that `make install` does _not_ attempt to install to `/usr/local` or someplace of the sort; it will install it to the build directory.
 
 # Quick, context-free example solve command
