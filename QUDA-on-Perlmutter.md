@@ -226,7 +226,7 @@ The corresponding binding script:
 #!/bin/bash
 LOCAL_RANK=${SLURM_LOCALID}
 
-export CUDA_VISIBLE_DEVCIES=0,1,2,3
+export CUDA_VISIBLE_DEVICES=0,1,2,3
 
 echo "CMD=$@"
 
