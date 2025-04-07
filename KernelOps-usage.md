@@ -12,7 +12,7 @@ The QUDA operations that are tracked by `KernelOps` are
 
 Kernels using these operations need to inherit from the corresponding `KernelOps` type.
 For example
-(from https://github.com/lattice/quda/blob/develop/include/kernels/gauge_force.cuh#L47)
+(from https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/gauge_force.cuh#L47)
 ```C++
 template <typename Arg> struct GaugeForce : KernelOps<thread_array<int, 4>> {
     const Arg &arg;
