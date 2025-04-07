@@ -12,7 +12,7 @@ The QUDA operations that are tracked by `KernelOps` are
 
 Kernels using these operations need to inherit from the corresponding `KernelOps` type.
 For example
-(from https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/gauge_force.cuh#L47)
+(from [include/kernels/gauge_force.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/gauge_force.cuh#L47))
 ```C++
 template <typename Arg> struct GaugeForce : KernelOps<thread_array<int, 4>> {
     const Arg &arg;
@@ -22,7 +22,7 @@ template <typename Arg> struct GaugeForce : KernelOps<thread_array<int, 4>> {
     }
 ```
 `GaugeForce` uses `thread_array<int,4>`.  Also note that the constructor now allows an additional optional argument `const OpsArgs &...ops`
-which gets passed into the `KernelOpsT` constructor (which is a member of `KernelOps` https://github.com/lattice/quda/blob/develop/include/targets/generic/kernel_ops.h#L98).
+which gets passed into the `KernelOpsT` constructor (which is a member of `KernelOps` [include/targets/generic/kernel_ops.h](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/targets/generic/kernel_ops.h#L99).
 
 Instantiating the `thread_array` object now requires passing in the `KernelOps` structure, which is a parent of the `GaugeForce` functor, so
 passing in `*this` from inside the `operator()` routine suffices
@@ -35,7 +35,7 @@ passing in `*this` from inside the `operator()` routine suffices
 
 ### ThreadLocalCache examples
 
-Here's an example from https://github.com/lattice/quda/blob/develop/include/kernels/hisq_paths_force.cuh#L308
+Here's an example from [include/kernels/hisq_paths_force.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/hisq_paths_force.cuh#L308)
 ```C++
     template <typename Param> struct AllThreeAllLepageLinkOps {
       using Link = Matrix<complex<typename Param::Arg::real>, Param::Arg::nColor>;
@@ -71,7 +71,7 @@ AllThreeAllLepageLinkOps<Param>::Ops
 depends on the parameter `Param` and is thus a dependent type.  In this case the `KernelOpsT` member is not automatically
 exposed to the child type (struct `AllThreeAllLepageLink`) and must be explicitly requested.
 
-Another usage in this file is https://github.com/lattice/quda/blob/develop/include/kernels/hisq_paths_force.cuh#L680
+Another usage in this file is [include/kernels/hisq_paths_force.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/hisq_paths_force.cuh#L680)
 ```C++
     template <typename Param> struct AllFiveAllSevenLinkOps {
       static constexpr int cache_len = Param::sig_positive ? 3 : 2;
@@ -98,7 +98,7 @@ see https://github.com/lattice/quda/wiki/KernelOps-usage#multiple-kernelops-type
 
 ### SharedMemoryCache examples
 
-A simple example is from https://github.com/lattice/quda/blob/develop/include/kernels/dslash_clover_helper.cuh#L198
+A simple example is from [include/kernels/dslash_clover_helper.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/dslash_clover_helper.cuh#L185)
 ```C++
   template <typename Arg>
   using NdegTwistCloverApplyOps
@@ -116,7 +116,7 @@ A simple example is from https://github.com/lattice/quda/blob/develop/include/ke
 This creates a `SharedMemoryCache` with one `half_fermion` per thread (that can be accessed by other threads in the same block).
 
 `SharedMemoryCache` also allows one to specify cache dimensions that are different than the block dimensions.
-An example is in https://github.com/lattice/quda/blob/develop/include/kernels/block_transpose.cuh#L45
+An example is in [include/kernels/block_transpose.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/block_transpose.cuh#L47)
 ```C++
   template <typename Arg> struct BlockTransposeKernelOps {
     struct CacheDims {
@@ -145,7 +145,7 @@ The dimensions of the cache are obtained from the return value of the `CacheDims
 
 The `NoKernelOps` struct can be inherited from for kernels that don't have any of the tracked kernel operations.
 This generally isn't necessary, but it is useful in situations where the kernel conditionally uses an operation
-https://github.com/lattice/quda/blob/develop/include/kernels/dslash_domain_wall_m5.cuh#L212
+[include/kernels/dslash_domain_wall_m5.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/dslash_domain_wall_m5.cuh#L212)
 ```C++
   template <typename Arg, bool shared = false> struct d5Params {
     using Vec = ColorSpinor<typename Arg::real, Arg::nColor, mobius_m5::use_half_vector() ? 4 / 2 : 4>;
@@ -166,7 +166,7 @@ Note that these objects would overlap in shared memory, so can only be safely us
 
 For concurrent use of multiple operations, an offset must be given to one of the operations, so that it occupies
 a separate region of shared memory.  One example comes from `ThreadLocalCache` use in
-https://github.com/lattice/quda/blob/develop/include/kernels/gauge_stout.cuh#L118
+[include/kernels/gauge_stout.cuh](https://github.com/lattice/quda/blob/e23cd7e4f19a371b90bacb743f87148043b662c9/include/kernels/gauge_stout.cuh#L118)
 ```C++
   template <typename Arg> struct OvrImpSTOUTOps {
     using real = typename Arg::Float;
