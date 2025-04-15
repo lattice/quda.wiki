@@ -8,6 +8,12 @@ The QUDA operations that are tracked by `KernelOps` are
 * `SharedMemoryCache`
 * `BlockReduce` (currently only in SYCL branch)
 
+## Contents
+* [Introduction and `thread_array` example](https://github.com/lattice/quda/wiki/KernelOps-usage#introduction-and-thread_array-example)
+* [`ThreadLocalCache` examples](https://github.com/lattice/quda/wiki/KernelOps-usage#threadlocalcache-examples)
+* [`SharedMemoryCache` examples](https://github.com/lattice/quda/wiki/KernelOps-usage#sharedmemorycache-examples)
+* [`NoKernelOps` example](https://github.com/lattice/quda/wiki/KernelOps-usage#nokernelops)
+* [Multiple `KernelOps` types](https://github.com/lattice/quda/wiki/KernelOps-usage#multiple-kernelops-types)
 ### Introduction and thread_array example
 
 Kernels using these operations need to inherit from the corresponding `KernelOps` type.
