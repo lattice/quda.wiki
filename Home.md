@@ -91,9 +91,11 @@ QUDA also offers the option to use mixed precision in its solvers
 QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are needed for LQCD studies.
 
 * [[Gauge Measurements]]
-    1. [Wilson (Plaquette) Action](https://github.com/lattice/quda/wiki/Gauge-Measurements#wilson-plaquette-action)
-    2. [Clover Action](https://github.com/lattice/quda/wiki/Gauge-Measurements#clover-action)
+    1. [Plaquette and Rectangle](https://github.com/lattice/quda/wiki/Gauge-Measurements#plaquette-and-rectangle)
+    2. [Clover Energy](https://github.com/lattice/quda/wiki/Gauge-Measurements#clover-energy)
     3. [Topological Charge and Density](https://github.com/lattice/quda/wiki/Gauge-Measurements#topological-charge-and-density)
+    4. [Polyakov Loop](https://github.com/lattice/quda/wiki/Gauge-Measurements#polyakov-loop)
+    5. [Custom Gauge Loop Traces](https://github.com/lattice/quda/wiki/Gauge-Measurements#custom-gauge-loop-traces)
 * [[Gauge Smearing]]
     1. [APE smearing](https://github.com/lattice/quda/wiki/Gauge-Smearing#APE-smearing)
     2. [Stout and Over-Improved Stout smearing](https://github.com/lattice/quda/wiki/Gauge-Smearing#stout-gauge-smearing)
