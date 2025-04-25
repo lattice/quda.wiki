@@ -77,7 +77,7 @@ QUDA has several features one can take advantage of to accelerate operator inver
         + [Computing the Gamma5 Hermitian Spectrum](https://github.com/lattice/quda/wiki/QUDA%27s-eigensolvers#computing-the-gamma5-hermitian-spectrum)
         + [Memory Saving Ritz Rotations](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#memory-saving-ritz-rotations)
         + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
-    4. [3-d Laplace Thick Restarted Lanczos Eigensolver] (https://github.com/lattice/quda/wiki/TRLM-3d)
+    4. [3-d Laplace Thick Restarted Lanczos Eigensolver](https://github.com/lattice/quda/wiki/TRLM-3d)
 
 * [Preconditioning](https://github.com/lattice/quda/wiki/Preconditioning)
 
