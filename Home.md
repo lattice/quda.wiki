@@ -107,7 +107,7 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
 
 ## Fermionic Algorithms and Utilities
 
-* [[Fermion Flow]]
+* [[Fermionic Flow]]
 
 ## QUDA Interfaces to cuBLAS
 * [Batched GEMMs](https://github.com/lattice/quda/wiki/QUDA's-cuBLAS-interface#blasluinvquda)
