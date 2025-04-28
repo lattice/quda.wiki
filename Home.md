@@ -105,6 +105,10 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
     2. Steepest Descent FFT
 * [[Heatbath]]
 
+## Fermionic Algorithms and Utilities
+
+* [[Fermion Flow]]
+
 ## QUDA Interfaces to cuBLAS
 * [Batched GEMMs](https://github.com/lattice/quda/wiki/QUDA's-cuBLAS-interface#blasluinvquda)
 * [Batched LU solver](https://github.com/lattice/quda/wiki/QUDA's-cuBLAS-interface#blasgemmquda)
