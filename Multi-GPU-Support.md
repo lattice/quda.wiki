@@ -544,9 +544,9 @@ Since the optimum Dslash overlapping computation and communication strategy vari
 * `QUDA_SHMEM_PACKINTRA_DSLASH=16`: NVSHMEM policy with intra-node packing and interior fused into a single kernel, separate inter-node packing and exterior kernels
 * `QUDA_SHMEM_PACKFULL_DSLASH=17`: NVSHMEM policy with packing and interior fused into a single kernel, separate exterior kernel
 
-Note the GDR policies are only enabled if `QUDA_ENABLE_GDR` is set.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
+To facilitate faster auto tuning, by default, only policies 0 and 1 are enabled.  To enable the zero copy policies (6, 7, 10, 11, 12, 13) use `QUDA_ENABLE_ZERO_COPY=1` and for the GDR policies (1, 2, 8, 9) set `QUDA_ENABLE_GDR=1`.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
 
-By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.  Finally we note that if between a tuned run and a subsequent run, either the `QUDA_ENABLE_P2P` or `QUDA_ENABLE_GDR` environment variables change, then the autotuner will exit, forcing a retune.
+By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.
 
 ## Dslash Component Benchmarking
 
