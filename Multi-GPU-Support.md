@@ -523,7 +523,7 @@ There is an environment variable called `CUDA_DEVICE_MAX_CONNECTIONS`, this cont
 
 ## Dslash Policy Tuning
 
-Since the optimum Dslash overlapping computation and communication strategy varies depending the machine you running on, the size of the problem you running, the precision, etc., QUDA implements multiple dslash execution policies and utilizes the autotuner to identify the optimal strategy for a given parameter set and use that policy for all subsequent invocations ([dslash_policy.cuh](lib/dslash_policy.cuh)).  At present the following policies are enabled in QUDA:
+Since the optimum Dslash overlapping computation and communication strategy varies depending the machine you running on, the size of the problem you running, the precision, etc., QUDA implements multiple dslash execution policies and utilizes the autotuner to identify the optimal strategy for a given parameter set and use that policy for all subsequent invocations ([dslash_policy.hpp](lib/dslash_policy.hpp)).  At present the following policies are enabled in QUDA:
 
 * `QUDA_DSLASH=0`: bandwidth optimized - aim for maximum compute and comms overlap (one halo kernel per dimension)
 * `QUDA_FUSED_DSLASH=1`: kernel latency optimized - use a single halo update kernel for all dimensions
