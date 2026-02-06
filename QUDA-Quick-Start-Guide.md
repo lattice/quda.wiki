@@ -1,6 +1,6 @@
 ## Installation
 
-As of QUDA 0.8 the preferred build is using [CMake](https://cmake.org), and it is a requirement for builds of version 0.9 and later. QUDA 1.0 requires C++11 support, and recent versions of `develop` boost this requirement to C++14, which implies a requirement of gcc >= 5.
+As of QUDA 0.8 the preferred build is using [CMake](https://cmake.org), and it is a requirement for builds of version 0.9 and later. QUDA 1.0 requires C++11 support, and recent versions of `develop` boost this requirement to C++17. We recommend using a `gcc` version of 11 or newer with QUDA.
 
 Note that QUDA requires a recent enough version of cmake. If your system does not have a recent enough version installed or available as module you can download precompiled binaries or sources from the [CMake Download page](https://cmake.org/download/) and install them in your home directory.
 
@@ -12,7 +12,16 @@ Here we just describe a quick start, assuming you clone the latest development v
 4. Select options `ccmake .` This will show all options and you can modify them. A short description of the options is included as well.
 5. Run make using a parallel build `make -j 16`. In general the number of processes to use in parallel for building should match or slightly exceed the number of cores on your system,
 
-Make sure you used the correct architecture for your GPUs in step 3. Default architecture is `sm_70` but you may want to specify different architectures such as `-DQUDA_GPU_ARCH=sm_60` for a Pascal GPU or `-DQUDA_GPU_ARCH=sm_80` for A100. More details can be found at [[QUDA-Build-With-CMake]].
+Make sure you used the correct architecture for your GPUs in step 3. For NVIDIA GPUs, the architecture mappings are as follows:
+ * V100: `-DQUDA_GPU_ARCH=sm_70` (support removed in CUDA 13.x)
+ * Turing: `-DQUDA_GPU_ARCH=sm_75`
+ * A100, A30: `-DQUDA_GPU_ARCH=sm_80`
+ * A10, A40: `-DQUDA_GPU_ARCH=sm_86`
+ * L10, L40: `-DQUDA_GPU_ARCH=sm_89`
+ * H100, Grace-Hopper: `-DQUDA_GPU_ARCH=sm_90`
+ * B200, GB200: `-DQUDA_GPU_ARCH=sm_100`
+ * B300, GB300: `-DQUDA_GPU_ARCH=sm_103`
+ * NVIDIA RTX Pro 6000 Blackwell: `-DQUDA_GPU_ARCH=sm_120`
 
 ## Internal Tests
 
