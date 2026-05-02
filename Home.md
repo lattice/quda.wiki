@@ -79,6 +79,14 @@ QUDA has several features one can take advantage of to accelerate operator inver
         + [ARPACK Interface](https://github.com/lattice/quda/wiki/QUDA's-eigensolvers#arpack-interafce)
     4. [3-d Laplace Thick Restarted Lanczos Eigensolver](https://github.com/lattice/quda/wiki/3d-Laplace-TRLM-Eigensolver)
 
+* [[Eigenspace Tracking]]
+    1. [When to use it](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#when-to-use-it)
+    2. [How it works](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#how-it-works)
+    3. [CLI parameters](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#cli-parameters)
+    4. [Example invocation](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#example-invocation)
+    5. [Results: 24x48 Wilson HMC at light mass](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#results-24x48-wilson-hmc-at-light-mass)
+    6. [Limitations and when it does not help](https://github.com/lattice/quda/wiki/Eigenspace-Tracking#limitations-and-when-it-does-not-help)
+
 * [Preconditioning](https://github.com/lattice/quda/wiki/Preconditioning)
 
 * [Split Grid](https://github.com/lattice/quda/wiki/Split-Grid)
@@ -104,6 +112,13 @@ QUDA offers a variety of pure SU(3) gauge algorithms and utilities that are need
     1. Over-Improved
     2. Steepest Descent FFT
 * [[Heatbath]]
+* [[HMC Utilities]] *(development tool — Wilson only, not production-ready; see page for scope)*
+    1. [What is provided](https://github.com/lattice/quda/wiki/HMC-Utilities#what-is-provided)
+    2. [Test-suite coverage](https://github.com/lattice/quda/wiki/HMC-Utilities#test-suite-coverage)
+    3. [CLI parameters](https://github.com/lattice/quda/wiki/HMC-Utilities#cli-parameters)
+    4. [Example invocations](https://github.com/lattice/quda/wiki/HMC-Utilities#example-invocations)
+    5. [Saved gauges and checkpoints](https://github.com/lattice/quda/wiki/HMC-Utilities#saved-gauges-and-checkpoints)
+    6. [What this is *not*](https://github.com/lattice/quda/wiki/HMC-Utilities#what-this-is-not)
 
 ## Fermionic Algorithms and Utilities
 
