@@ -97,7 +97,7 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Deterministic hot-start study.** Single trajectory per point from an identical hot start (fixed momentum seed, no thermalisation), four geometric step sizes, least-squares fit of `log|dH|` vs `log dt`:
 
-| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI (p≈2⁺) |
+| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI† |
 |---|---|---|---|---|
 | Wilson         | 1.998 | 1.999 | 4.006 | 2.420 |
 | clover         | 1.998 | 1.999 | 4.005 | 2.011 |
@@ -106,21 +106,37 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Equilibrated study.** Per point: load a 100-sweep β = 6 quenched heatbath lattice, run 5 forced-accept trajectories (dynamical-fermion thermalisation), 5 with Metropolis on (equilibration, discarded), then 5 measured; `⟨|dH|⟩` of the measured five enters the fit. This removes hot-start bias and exercises accept/reject:
 
-| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI |
+| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI† |
 |---|---|---|---|---|
 | Wilson         | 2.189 | 2.000 | 4.040 | 2.051 |
 | clover         | 2.094 | 1.999 | 4.054 | 2.011 |
 | twisted-mass   | 2.184 | 2.000 | 4.040 | 2.047 |
 | twisted-clover | 2.334 | 1.999 | 4.055 | 2.010 |
 
+† The nested-FGI columns in both tables were measured **before** the nested force-gradient state-refresh fix and are superseded — see the next section. Their apparent p ≈ 2 was a bug wearing the naive theoretical expectation as camouflage.
+
 Notes:
 
 * FGI holds clean 4th order for the clover-type actions only if the force-gradient gauge excursion recomputes the clover at the displaced gauge — without it the correction silently degenerates to 2nd order.
-* Nested-FGI sits between the fixed-count inner-leapfrog bound (2) and the outer FGI order (4), as expected for the two-timescale split.
 * The equilibrated protocol is more than a formality: its Metropolis phase exposed a state-restore bug in the reject path (missing ghost-pad refresh → every post-rejection trajectory ran on a broken operator with a systematic O(500) dH offset) that no fixed-acceptance test had ever exercised. Coarse-step points reject, fine-step points don't — the contaminated points faked a `dt⁹` leapfrog fit until the restore was routed through the standard refresh discipline.
 * Mixed precision (double outer, single MG) reproduces double-quality conservation for clover-type nested-FGI once the sloppy-clover family is refreshed in place each step; pure single precision floors at `|dH| ≈ 26` on 8⁴ and is not recommended for clover-type energy bookkeeping.
 
-The harnesses (`run_dh_scaling.sh`, `run_dh_scaling_thermalized.sh`) drive `HMC.Production` and live alongside the build; the in-tree `HMC.dHScaling` gtest pins the Wilson leapfrog case as a fast regression.
+### Nested-FGI integrator order: (h, m) theory verification
+
+The nested-FGI scheme is structurally the *adapted nested force-gradient* integrator of [Shcherbakov, Ehrhardt, Finkenrath, Günther, Knechtli & Peardon (arXiv:1512.03812)](https://arxiv.org/abs/1512.03812), Eq. (2.11): a 5-stage force-gradient outer scheme (λ = 1/6, middle weight 2/3, ξ = 1/72) whose drift is replaced by `m` fixed leapfrog substeps of the cheap (low-mode) action. The theory prediction is a two-term error surface
+
+    dH(h, m) = a·(h/m)² + b·h⁴ + higher order
+
+— the outer h² term is cancelled by the force-gradient correction, the inner leapfrog leaves an h² term suppressed by 1/m², and the b·h⁴ term is the surviving outer remainder. Asymptotically (h → 0 at fixed m) the scheme is therefore order 2, but with the inner coefficient suppressed it exhibits an *effective order 4* over the practical step-size window.
+
+This was verified directly with a 30-point (h, m) grid — `n_outer ∈ {6…40}` × `m ∈ {1, 2, 3, 6, 12}`, Wilson 8⁴, one deterministic trajectory per point from an identical thermalized start (fixed seed, `tol = 1e-10`), signed dH fitted against the model (`run_nested_fgi_theory.sh` / `fit_nested_theory.py`):
+
+* **Round 1 falsified the surface and found a bug.** dH was *m-independent* (h² coefficient a ≈ 3.85 at every m, p_eff = 2.01 for all m), which the theory forbids: the inner term must scale as 1/m². The culprit was the nested `forceGradientStep`, whose displacement/restore legs predated the state-refresh unification and skipped the ghost exchange (a violation of the state-refresh discipline above) — the central kick's solves read pre-displacement pads and the force-gradient cancellation left an m-independent O(h²) residue.
+* **Round 2 (post-fix) matches the theory quantitatively.** Global two-parameter fit: a = −0.68, b = +32.7 with 2.7 % median relative residual over all 30 signed dH values spanning four orders of magnitude. Coefficients fitted on the m ≤ 3 half of the grid blindly predict the m ∈ {6, 12} rows (median error 10 %), *including the dH sign changes* at the predicted crossover h\*(m) = √|a/b|/m. The fixed-h slope in m walks from 0 (b·h⁴ plateau) to −2 (inner term) exactly as the model dictates, and the fixed-m effective exponents — which range from 0.9 to 5.7 through the interference region — are all reproduced by the same two numbers.
+
+Practical corollaries: `n_inner` is a genuine conservation knob (doubling it cuts the inner error term ×4); and near the crossover a single-exponent `dt^p` fit is ill-posed — apparent p anywhere between 2 and 6 is consistent with correct behaviour, so scaling checks of the nested integrator should either fit the two-term model or sit clearly on one side of h\*.
+
+The harnesses (`run_dh_scaling.sh`, `run_dh_scaling_thermalized.sh`, `run_nested_fgi_theory.sh`) drive `HMC.Production` and live alongside the build; the in-tree `HMC.dHScaling` gtest pins the Wilson leapfrog case as a fast regression.
 
 ## CLI parameters
 
