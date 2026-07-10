@@ -97,12 +97,12 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Deterministic hot-start study.** Single trajectory per point from an identical hot start (fixed momentum seed, no thermalisation), four geometric step sizes, least-squares fit of `log|dH|` vs `log dt`:
 
-| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI† |
+| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI (post-fix)† |
 |---|---|---|---|---|
-| Wilson         | 1.998 | 1.999 | 4.006 | 2.420 |
-| clover         | 1.998 | 1.999 | 4.005 | 2.011 |
-| twisted-mass   | 1.998 | 1.999 | 4.006 | 2.421 |
-| twisted-clover | 1.998 | 1.999 | 4.005 | 2.010 |
+| Wilson         | 1.998 | 1.999 | 4.006 | 4.012 |
+| clover         | 1.998 | 1.999 | 4.005 | 3.900 |
+| twisted-mass   | 1.998 | 1.999 | 4.006 | 4.012 |
+| twisted-clover | 1.998 | 1.999 | 4.005 | 3.901 |
 
 **Equilibrated study.** Per point: load a 100-sweep β = 6 quenched heatbath lattice, run 5 forced-accept trajectories (dynamical-fermion thermalisation), 5 with Metropolis on (equilibration, discarded), then 5 measured; `⟨|dH|⟩` of the measured five enters the fit. This removes hot-start bias and exercises accept/reject:
 
@@ -113,9 +113,7 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 | twisted-mass   | 2.184 | 2.000 | 4.040 | 4.076 |
 | twisted-clover | 2.334 | 1.999 | 4.055 | 4.036 |
 
-† The hot-start nested-FGI column was measured **before** the nested force-gradient state-refresh fix and is superseded — see the next section. Its apparent p ≈ 2 was a bug wearing the naive theoretical expectation as camouflage.
-
-‡ Nested-FGI re-measured post-fix on the coarser FGI step grid (n_outer ∈ {4, 6, 9, 14}, i.e. the h⁴-dominated side of the two-term crossover; `n_inner = 3`, all 5/5 accepted at every point): clean effective 4th order for all four actions.
+† ‡ Both nested-FGI columns are post-fix measurements on the coarser FGI step grid (n_outer ∈ {4, 6, 9, 14}, i.e. the h⁴-dominated side of the two-term crossover; `n_inner = 3`; d/s/s mixed precision for all four actions; every equilibrated point accepted 5/5): clean effective 4th order across the board. The pre-fix columns read p ≈ 2.0–2.4 — a state-refresh bug masquerading as the naive fixed-inner-leapfrog expectation; see the next section.
 
 Notes:
 
