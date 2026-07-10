@@ -1,18 +1,21 @@
-QUDA includes an internal Hybrid Monte Carlo (HMC) layer that exercises the GPU-resident gauge / fermion / momentum infrastructure end-to-end. It is intended as a **development and validation tool** — for stress-testing solver acceleration features (notably MG with [Eigenspace Tracking](https://github.com/lattice/quda/wiki/Eigenspace-Tracking)), for regression-testing integrator and force kernels, and for generating reproducible test gauges. **It is not a production HMC implementation.** Production HMC runs should continue to use Chroma, tmLQCD, MILC, or another mature lattice code that drives QUDA via its inverter / force C-API.
+QUDA includes an internal Hybrid Monte Carlo (HMC) layer that exercises the GPU-resident gauge / fermion / momentum infrastructure end-to-end. It began life as a development and validation harness for solver-acceleration work (notably MG with [Eigenspace Tracking](https://github.com/lattice/quda/wiki/Eigenspace-Tracking)) and has since grown into a functioning HMC in its own right: two-flavour pseudofermion forces for **Wilson, Wilson-clover, twisted-mass (degenerate singlet), and twisted-clover (degenerate singlet)**, four symplectic integrators, MG-preconditioned solves with automatic re-setup, and Metropolis accept/reject — all validated statically (per-link and directional force oracles at the 1e-7 level, exact heatbath identities) and dynamically (dH ∝ dt^p at the theoretical integrator order for every action × integrator combination; see [Validation](https://github.com/lattice/quda/wiki/HMC-Utilities#validation-dh-scaling-studies)).
 
-> ### ⚠ Status: development tool only
+> ### Status: working, under review
 >
-> The HMC layer ships with verified force kernels for **Wilson fermions only** (the Wilson EO fermion force in `lib/hmc.cpp::computeEOFermionForce`). Production HMC requires substantially more action support and machinery than is in this PR. In particular, the following are **not available** in QUDA's internal HMC at present:
+> The HMC layer works well within its supported scope and is validated to the level documented on this page. It should nevertheless be regarded as **work in progress**: it is new code awaiting deep scrutiny from the QUDA review team, and interfaces and conventions may still move in response. For production ensemble generation the mature path remains driving QUDA from an established lattice code (Chroma, tmLQCD, MILC, ...) via the inverter / force C-API.
 >
-> * **Clover-Wilson HMC.** Clover sigma-force kernels were developed but did not pass the per-link numerical-derivative test; they have been quarantined to a separate directory pending repair. The clover *operator* still works in the inverter (you can run inversions and Dirac applications with `--dslash-type clover` everywhere), but the HMC force is not trustworthy and HMC runs with clover are not supported.
-> * **Twisted-mass and twisted-clover HMC.**
+> Supported now:
+>
+> * **Wilson, Wilson-clover, twisted-mass and twisted-clover (degenerate singlet) two-flavour HMC** — complete forces (hopping + clover-sigma + per-action TrLog determinant terms), heatbath, action, all four integrators, MG integration.
+>
+> Not yet available (out of scope for the current contribution):
+>
+> * **Non-degenerate twisted doublets** (ε ≠ 0) — the underlying kernels exist; the force/heatbath layer is singlet-only.
 > * **Staggered, HISQ, asqtad HMC.**
 > * **Domain-wall and Möbius HMC.**
-> * **Multi-flavour / RHMC / rational forces** (`n_f ≠ 2`).
-> * **Mass preconditioning, multiple pseudofermions per flavour.**
-> * **Stout / HEX / link smearing inside the action**.
->
-> These are out of scope for the current contribution. Do not use this layer to generate physics-quality ensembles. Its purpose is to provide a self-contained, reproducible HMC harness against which solver-acceleration changes can be measured (and against which the solver-side C-API can be validated, e.g., that MG re-setup correctly handles operator updates between trajectories).
+> * **Multi-flavour / RHMC / rational forces** (n_f ≠ 2).
+> * **Hasenbusch mass preconditioning, multiple pseudofermions per flavour** (planned next).
+> * **Stout / HEX / link smearing inside the action.**
 
 ## Contents
 1. [What is provided](https://github.com/lattice/quda/wiki/HMC-Utilities#what-is-provided)
@@ -224,11 +227,11 @@ LIME-format I/O is supported via the existing QUDA helpers. Gauge files written 
 
 ## What this is *not*
 
-To restate the upfront warning, this section is for users surveying QUDA's gauge utilities and wondering whether to use this for production HMC:
+For users surveying QUDA's gauge utilities and deciding whether to use this layer for production running:
 
-* **Not a Wilson-clover HMC** — clover force kernels are quarantined pending repair. Production clover HMC: use Chroma + QUDA-MG.
+* **Not yet review-hardened** — the layer is validated as documented above but is new code under active review; treat conventions and interfaces as subject to change until it has been through the QUDA review process.
 * **Not a staggered / HISQ / domain-wall HMC** — no force kernels for these actions are wired into this layer. Production: use MILC + QUDA, CPS + QUDA.
-* **Not a multi-flavour HMC** — single-pseudofermion `n_f = 2` Wilson only. No rational approximation, no mass preconditioning, no multi-time-scale separation beyond the nested-FGI inner / outer split.
+* **Not a multi-flavour or mass-preconditioned HMC** — single-pseudofermion n_f = 2 only, degenerate-singlet twists only. No rational approximation; no Hasenbusch splitting yet (planned); no multi-time-scale separation beyond the nested-FGI inner / outer split.
 * **Not a HMC with smeared links in the action** — pure-gauge force is Wilson plaquette only.
 
-If you need any of the above, drive QUDA from a production HMC code (Chroma, tmLQCD, MILC, ...) via the standard inverter / force C-API; that is the supported path. The HMC utilities documented here are for solver-side development and validation work.
+If you need any of the above today, drive QUDA from a production HMC code (Chroma, tmLQCD, MILC, ...) via the standard inverter / force C-API. For the supported action set, the layer documented here is a complete, validated HMC and a convenient self-contained harness for solver-side development.
