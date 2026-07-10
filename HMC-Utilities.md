@@ -38,7 +38,7 @@ Polymorphic `Integrator` hierarchy (`include/hmc_integrator.h`, `lib/hmc_integra
 | `FGIntegrator` | 4th-order Hessian-free force-gradient (Yin–Mawhinney / Schäfers; PQPQP_FG, `λ=1/6`, `ξ=1/72`). | 4 | `--hmc-integrator 2` |
 | `NestedFGIIntegrator` | 4th-order force-gradient outer + leapfrog/Omelyan inner. Uses a `LowModeForce` inner approximation built from a coarse-grid deflation manager, allowing the inner timescale to skip the expensive fine-grid solve. Required when MG is enabled. | 4 | `--hmc-integrator 3` |
 
-The Hessian-free force-gradient term follows Schäfers et al. (arXiv:2501.17632 Eq. 8) with the appropriate convention mapping for QUDA's force sign convention. The implementation invalidates and rebuilds the extended-gauge halo around the gauge-displacement step inside the FG sub-step (a missing rebuild was a real bug encountered during development).
+The Hessian-free force-gradient term follows Schäfers et al. (arXiv:2501.17632 Eq. 8) with the appropriate convention mapping for QUDA's force sign convention. The FG sub-step performs the full resident-state refresh (ghost exchange, gauge hierarchy, extended-gauge halo, clover recompute) at both the displaced and the restored gauge, so the central kick's force is evaluated on a fully consistent state.
 
 ### Forces and actions
 
@@ -97,7 +97,7 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Deterministic hot-start study.** Single trajectory per point from an identical hot start (fixed momentum seed, no thermalisation), four geometric step sizes, least-squares fit of `log|dH|` vs `log dt`:
 
-| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI (post-fix)† |
+| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI (p≈4)† |
 |---|---|---|---|---|
 | Wilson         | 1.998 | 1.999 | 4.006 | 4.012 |
 | clover         | 1.998 | 1.999 | 4.005 | 3.900 |
@@ -106,20 +106,20 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Equilibrated study.** Per point: load a 100-sweep β = 6 quenched heatbath lattice, run 5 forced-accept trajectories (dynamical-fermion thermalisation), 5 with Metropolis on (equilibration, discarded), then 5 measured; `⟨|dH|⟩` of the measured five enters the fit. This removes hot-start bias and exercises accept/reject:
 
-| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI (post-fix)‡ |
+| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI† |
 |---|---|---|---|---|
 | Wilson         | 2.189 | 2.000 | 4.040 | 4.074 |
 | clover         | 2.094 | 1.999 | 4.054 | 4.071 |
 | twisted-mass   | 2.184 | 2.000 | 4.040 | 4.076 |
 | twisted-clover | 2.334 | 1.999 | 4.055 | 4.036 |
 
-† ‡ Both nested-FGI columns are post-fix measurements on the coarser FGI step grid (n_outer ∈ {4, 6, 9, 14}, i.e. the h⁴-dominated side of the two-term crossover; `n_inner = 3`; d/s/s mixed precision for all four actions; every equilibrated point accepted 5/5): clean effective 4th order across the board. The pre-fix columns read p ≈ 2.0–2.4 — a state-refresh bug masquerading as the naive fixed-inner-leapfrog expectation; see the next section.
+† Nested-FGI is measured on the same step grid as FGI (n_outer ∈ {4, 6, 9, 14}), the h⁴-dominated side of its two-term error crossover (see next section), with `n_inner = 3` and d/s/s mixed precision for all four actions; every equilibrated point accepted 5/5.
 
 Notes:
 
-* FGI holds clean 4th order for the clover-type actions only if the force-gradient gauge excursion recomputes the clover at the displaced gauge — without it the correction silently degenerates to 2nd order.
-* The equilibrated protocol is more than a formality: its Metropolis phase exposed a state-restore bug in the reject path (missing ghost-pad refresh → every post-rejection trajectory ran on a broken operator with a systematic O(500) dH offset) that no fixed-acceptance test had ever exercised. Coarse-step points reject, fine-step points don't — the contaminated points faked a `dt⁹` leapfrog fit until the restore was routed through the standard refresh discipline.
-* Mixed precision (double outer, single MG) reproduces double-quality conservation for clover-type nested-FGI once the sloppy-clover family is refreshed in place each step; pure single precision floors at `|dH| ≈ 26` on 8⁴ and is not recommended for clover-type energy bookkeeping.
+* FGI holds clean 4th order for the clover-type actions because the force-gradient gauge excursion recomputes the clover at the displaced gauge (part of the state-refresh discipline above); the same applies to the nested variant.
+* The equilibrated protocol exercises the full accept/reject machinery, including complete resident-state restoration after a rejection — coarse-step points reject routinely while fine-step points do not, so both paths enter the fit.
+* Mixed precision (double outer, single MG) reproduces double-quality conservation for clover-type nested-FGI via the in-place sloppy-clover family refresh each step; pure single precision floors at `|dH| ≈ 26` on 8⁴ and is not recommended for clover-type energy bookkeeping.
 
 ### Nested-FGI integrator order: (h, m) theory verification
 
@@ -129,10 +129,11 @@ The nested-FGI scheme is structurally the *adapted nested force-gradient* integr
 
 — the outer h² term is cancelled by the force-gradient correction, the inner leapfrog leaves an h² term suppressed by 1/m², and the b·h⁴ term is the surviving outer remainder. Asymptotically (h → 0 at fixed m) the scheme is therefore order 2, but with the inner coefficient suppressed it exhibits an *effective order 4* over the practical step-size window.
 
-This was verified directly with a 30-point (h, m) grid — `n_outer ∈ {6…40}` × `m ∈ {1, 2, 3, 6, 12}`, Wilson 8⁴, one deterministic trajectory per point from an identical thermalized start (fixed seed, `tol = 1e-10`), signed dH fitted against the model (`run_nested_fgi_theory.sh` / `fit_nested_theory.py`):
+This is verified directly with a 30-point (h, m) grid — `n_outer ∈ {6…40}` × `m ∈ {1, 2, 3, 6, 12}`, Wilson 8⁴, one deterministic trajectory per point from an identical thermalized start (fixed seed, `tol = 1e-10`), signed dH fitted against the model (`run_nested_fgi_theory.sh` / `fit_nested_theory.py`):
 
-* **Round 1 falsified the surface and found a bug.** dH was *m-independent* (h² coefficient a ≈ 3.85 at every m, p_eff = 2.01 for all m), which the theory forbids: the inner term must scale as 1/m². The culprit was the nested `forceGradientStep`, whose displacement/restore legs predated the state-refresh unification and skipped the ghost exchange (a violation of the state-refresh discipline above) — the central kick's solves read pre-displacement pads and the force-gradient cancellation left an m-independent O(h²) residue.
-* **Round 2 (post-fix) matches the theory quantitatively.** Global two-parameter fit: a = −0.68, b = +32.7 with 2.7 % median relative residual over all 30 signed dH values spanning four orders of magnitude. Coefficients fitted on the m ≤ 3 half of the grid blindly predict the m ∈ {6, 12} rows (median error 10 %), *including the dH sign changes* at the predicted crossover h\*(m) = √|a/b|/m. The fixed-h slope in m walks from 0 (b·h⁴ plateau) to −2 (inner term) exactly as the model dictates, and the fixed-m effective exponents — which range from 0.9 to 5.7 through the interference region — are all reproduced by the same two numbers.
+* **Global two-parameter fit**: a = −0.68, b = +32.7 with 2.7 % median relative residual over all 30 signed dH values spanning four orders of magnitude.
+* **Blind extrapolation in m**: coefficients fitted on the m ≤ 3 half of the grid predict the unseen m ∈ {6, 12} rows at 10 % median error, *including the dH sign changes* at the predicted crossover h\*(m) = √|a/b|/m.
+* **Slice behaviour**: the fixed-h slope in m walks from 0 (b·h⁴ plateau) to −2 (inner term) exactly as the model dictates, and the fixed-m effective exponents — which range from 0.9 to 5.7 through the interference region — are all reproduced by the same two numbers. Because the inner term scales as 1/m², an m-independent h² component in this scan would signal a defect in the outer force-gradient stage (e.g. incomplete state refresh at the displaced gauge), making the grid a sharp regression test as well as an order verification.
 
 Practical corollaries: `n_inner` is a genuine conservation knob (doubling it cuts the inner error term ×4); and near the crossover a single-exponent `dt^p` fit is ill-posed — apparent p anywhere between 2 and 6 is consistent with correct behaviour, so scaling checks of the nested integrator should either fit the two-term model or sit clearly on one side of h\*.
 
