@@ -37,14 +37,20 @@ Polymorphic `Integrator` hierarchy (`include/hmc_integrator.h`, `lib/hmc_integra
 
 The Hessian-free force-gradient term follows Schäfers et al. (arXiv:2501.17632 Eq. 8) with the appropriate convention mapping for QUDA's force sign convention. The implementation invalidates and rebuilds the extended-gauge halo around the gauge-displacement step inside the FG sub-step (a missing rebuild was a real bug encountered during development).
 
-### Forces and actions (Wilson EO)
+### Forces and actions
+
+Two-flavour even-odd-preconditioned pseudofermion forces are provided for **Wilson, Wilson-clover, twisted-mass (degenerate singlet), and twisted-clover (degenerate singlet)**, all through one action-generic entry point.
 
 | Function | File | Purpose |
 |----------|------|---------|
-| `computeEOFermionForce` | `lib/hmc.cpp` | Wilson even-odd fermion force; `mom += dt × ∂_U log det(D†D)`. The only verified fermion-force kernel in this layer. |
-| `computeFermionAction` | `lib/hmc.cpp` | Pseudofermion action `S_f = φ† (M†M)⁻¹ φ` via the MG γ₅ two-pass trick when MG is enabled, or a direct CG on `M†M` otherwise. |
-| `generateEOPseudofermion` | `lib/hmc.cpp` | Sample `φ = M† η` from Gaussian noise `η`. |
+| `computeEOFermionForce` | `lib/hmc.cpp` | Action-generic EO fermion force: hopping term for all actions, plus the clover-sigma and (twisted) TrLog terms for clover-type actions. Fields are built dagger-explicitly (`Dagger(DAG_YES)` + PC `Dslash` under asymmetric matpc), which handles the twisted μ → −μ flip that a γ₅-sandwich cannot. |
+| `computeFermionAction` / `computeEOFermionAction` | `lib/hmc.cpp` | Pseudofermion action `S_f = φ†(M̂†M̂)⁻¹φ` plus the per-action determinant term (`−2·TrLog[C_oo]` clover, `−TrLog[(C²+μ̃²)_oo]` twisted clover). MG-enabled path uses the γ₅ two-pass with the μ-flip twisted actions require (pass 1 solves `M(−μ)`). |
+| `generateEOPseudofermion` | `lib/hmc.cpp` | Heatbath `φ = M̂†η` from Gaussian `η`, so `S_f = ‖η‖²` exactly (checked per-configuration by `HMC.HeatbathActionIdentity`). |
 | Standard QUDA gauge force | `lib/gauge_force_quda.cu` (existing) | Pure-gauge Wilson plaquette force, called from `Integrator::kick`. |
+
+**Force convention.** With QUDA's momentum machinery (`momAction` `T = ¼Σ_a p_a²` in Gell-Mann components, MD flow `U' = exp(dt·P)U`), conservation of `H = T + S` requires the *stored* force to satisfy `F_a = −2·∂S/∂u_a` — the same convention the production gauge force obeys. All fermion-force coefficients are derived under this convention and pinned by three static oracles (per-link, directional, gauge-consistency) plus the dynamical `dH ∝ dt^p` arbiter (see Validation below).
+
+**State-refresh discipline.** `gaugePrecise` is a ghost-padded field whose pads only `loadGaugeQuda` fills; the Dirac operators read the pads. Every device-side gauge write in the HMC path (drift, nested inner step, force-gradient excursion and restore, Metropolis reject-restore) must be followed by the full refresh — ghost exchange, sloppy-gauge sync, extended-gauge rebuild, in-place clover recompute (computed at double, demoted) and in-place sloppy-clover family refresh. This is centralised in `hmcRefreshResidentGaugeState` (`lib/hmc_integrator.cpp`); skipping any element produces a dt-independent dH plateau that pointwise force tests at the initial gauge cannot see. In-place is mandatory throughout: reallocating any of these fields dangles pointers an MG hierarchy captured at setup.
 
 The C-API is `hmcTrajectoryQuda` (one trajectory) and `hmcRunQuda` (multi-trajectory loop with Metropolis accept/reject, optional thermalisation, optional checkpointing).
 
@@ -76,10 +82,42 @@ See the dedicated [Eigenspace Tracking](https://github.com/lattice/quda/wiki/Eig
 | `HMC.MultiTrajectoryRun` | `hmcRunQuda` with `n_traj > 1` correctly resets per-trajectory state. |
 | `HMC.MGPreconditionedRun` | MG-preconditioned trajectory works end-to-end (single trajectory, smoke-test of all three MG-update modes). |
 | `HMC.GaugeForceActionConsistency` | `S(U + dt·F) - S(U) = dt × dS/dU + O(dt²)`; cross-checks the gauge force against finite-difference of the gauge action. |
-| `HMC.DirectionalForceTest` / `HMC.PerLinkForceTest` | Per-link numerical derivative of the action vs analytical force. The single most important regression test for any new force kernel. |
+| `HMC.DirectionalForceTest` / `HMC.PerLinkForceTest` | Per-link numerical derivative of the action vs analytical force. The single most important regression test for any new force kernel. Registered per action (`hmc_force_oracles_{clover,twisted_mass,twisted_clover}` ctest entries) together with degenerate-limit cross-checks (μ → 0 reproduces Wilson/clover, csw → 0 reproduces twisted mass). |
+| `HMC.HeatbathActionIdentity` | Exact per-configuration identity `S_f = ‖η‖²` for the pseudofermion heatbath (bilinear part). Catches mis-sampled heatbaths (`φ = M̂η` instead of `M̂†η`) that dH and reversibility tests cannot see, and sharply tests the twisted μ-dagger handling. |
 | `HMC.dHStatistics` / `HMC.dHScaling` / `HMC.dHScalingNestedFGI` | Multi-trajectory `<dH>` distributions and `dH ∝ τ·dt^p` scaling for the integrator order `p`. Catches integrator scaling regressions. |
 | `HMC.ReversibilityTest` / `HMC.ReversibilityAllIntegrators` | Bit-for-bit reversibility for each integrator (`U(τ)` then `U(-τ)` returns to the starting gauge). |
 | `HMC.Production` | Long-running production-style trajectory; configurable via CLI for in-context testing on real lattices. The test harness used for the [Eigenspace Tracking](https://github.com/lattice/quda/wiki/Eigenspace-Tracking) results. |
+
+## Validation: dH scaling studies
+
+Two 8⁴ studies validate every action × integrator combination dynamically (the per-link and directional oracles pin the force normalisation *pointwise*; only `dH ∝ dt^p` scaling ties force, action, `momAction` and integrator together).
+
+**Deterministic hot-start study.** Single trajectory per point from an identical hot start (fixed momentum seed, no thermalisation), four geometric step sizes, least-squares fit of `log|dH|` vs `log dt`:
+
+| action \ integrator | leapfrog (p≈2) | Omelyan (p≈2) | FGI (p≈4) | nested-FGI (p≈2⁺) |
+|---|---|---|---|---|
+| Wilson         | 1.998 | 1.999 | 4.006 | 2.420 |
+| clover         | 1.998 | 1.999 | 4.005 | 2.011 |
+| twisted-mass   | 1.998 | 1.999 | 4.006 | 2.421 |
+| twisted-clover | 1.998 | 1.999 | 4.005 | 2.010 |
+
+**Equilibrated study.** Per point: load a 100-sweep β = 6 quenched heatbath lattice, run 5 forced-accept trajectories (dynamical-fermion thermalisation), 5 with Metropolis on (equilibration, discarded), then 5 measured; `⟨|dH|⟩` of the measured five enters the fit. This removes hot-start bias and exercises accept/reject:
+
+| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI |
+|---|---|---|---|---|
+| Wilson         | 2.189 | 2.000 | 4.040 | 2.051 |
+| clover         | 2.094 | 1.999 | 4.054 | 2.011 |
+| twisted-mass   | 2.184 | 2.000 | 4.040 | 2.047 |
+| twisted-clover | 2.334 | 1.999 | 4.055 | 2.010 |
+
+Notes:
+
+* FGI holds clean 4th order for the clover-type actions only if the force-gradient gauge excursion recomputes the clover at the displaced gauge — without it the correction silently degenerates to 2nd order.
+* Nested-FGI sits between the fixed-count inner-leapfrog bound (2) and the outer FGI order (4), as expected for the two-timescale split.
+* The equilibrated protocol is more than a formality: its Metropolis phase exposed a state-restore bug in the reject path (missing ghost-pad refresh → every post-rejection trajectory ran on a broken operator with a systematic O(500) dH offset) that no fixed-acceptance test had ever exercised. Coarse-step points reject, fine-step points don't — the contaminated points faked a `dt⁹` leapfrog fit until the restore was routed through the standard refresh discipline.
+* Mixed precision (double outer, single MG) reproduces double-quality conservation for clover-type nested-FGI once the sloppy-clover family is refreshed in place each step; pure single precision floors at `|dH| ≈ 26` on 8⁴ and is not recommended for clover-type energy bookkeeping.
+
+The harnesses (`run_dh_scaling.sh`, `run_dh_scaling_thermalized.sh`) drive `HMC.Production` and live alongside the build; the in-tree `HMC.dHScaling` gtest pins the Wilson leapfrog case as a fast regression.
 
 ## CLI parameters
 
