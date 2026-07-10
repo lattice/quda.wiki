@@ -106,14 +106,16 @@ Two 8⁴ studies validate every action × integrator combination dynamically (th
 
 **Equilibrated study.** Per point: load a 100-sweep β = 6 quenched heatbath lattice, run 5 forced-accept trajectories (dynamical-fermion thermalisation), 5 with Metropolis on (equilibration, discarded), then 5 measured; `⟨|dH|⟩` of the measured five enters the fit. This removes hot-start bias and exercises accept/reject:
 
-| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI† |
+| action \ integrator | leapfrog | Omelyan | FGI | nested-FGI (post-fix)‡ |
 |---|---|---|---|---|
-| Wilson         | 2.189 | 2.000 | 4.040 | 2.051 |
-| clover         | 2.094 | 1.999 | 4.054 | 2.011 |
-| twisted-mass   | 2.184 | 2.000 | 4.040 | 2.047 |
-| twisted-clover | 2.334 | 1.999 | 4.055 | 2.010 |
+| Wilson         | 2.189 | 2.000 | 4.040 | 4.074 |
+| clover         | 2.094 | 1.999 | 4.054 | 4.071 |
+| twisted-mass   | 2.184 | 2.000 | 4.040 | 4.076 |
+| twisted-clover | 2.334 | 1.999 | 4.055 | 4.036 |
 
-† The nested-FGI columns in both tables were measured **before** the nested force-gradient state-refresh fix and are superseded — see the next section. Their apparent p ≈ 2 was a bug wearing the naive theoretical expectation as camouflage.
+† The hot-start nested-FGI column was measured **before** the nested force-gradient state-refresh fix and is superseded — see the next section. Its apparent p ≈ 2 was a bug wearing the naive theoretical expectation as camouflage.
+
+‡ Nested-FGI re-measured post-fix on the coarser FGI step grid (n_outer ∈ {4, 6, 9, 14}, i.e. the h⁴-dominated side of the two-term crossover; `n_inner = 3`, all 5/5 accepted at every point): clean effective 4th order for all four actions.
 
 Notes:
 
