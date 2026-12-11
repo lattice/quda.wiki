@@ -58,13 +58,37 @@ dslash_test --partition 15    ## enable full communication
 
 # Peer-to-peer communication
 
-QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.
+QUDA will automatically detect multiple GPUs in the same node and use direct peer-to-peer communication where available.  For GPUs to be peer-to-peer capable, they need to be either on the same PCIe root complex (e.g., connected to the same CPU socket or PCIe switch) or be directly connected with an NVLink connection.  While peer-to-peer communication will lead to much improved performance versus leaving MPI to handle the inter-GPU communication, it can useful for benchmarking and/or debugging to disable it.  This can be done by setting the environment variable `QUDA_ENABLE_P2P=0`.  Conversely, setting `QUDA_ENABLE_P2P_FORCE=1` excludes the non-P2P policies from autotuning wherever eligible peer-to-peer links exist.
+
+## Testing with P2P islands
+
+Mixed peer-to-peer / MPI topologies can be emulated on a node where all GPUs can access each other by dividing the ranks into "islands" with the test-only environment variable `QUDA_TEST_P2P_ISLANDS`: a comma-separated list with one island ID per rank of the full communicator, e.g., `QUDA_TEST_P2P_ISLANDS=0,0,1,1` for four ranks.  Ranks in different islands never use peer-to-peer communication with each other and use MPI instead, including within the subgrids of a split grid.  The value must be identical on all ranks, and the islands are part of the tuning cache key so that different topologies do not share tuned policies.  This is intended for testing only.
+
+The test `p2p_islands_test` checks that peer-to-peer is enabled with a neighbor exactly when it is permitted by `QUDA_ENABLE_P2P` and the neighbor is in the same island, for the full communicator and for every valid split of it (or only the split given by `--grid-partition`).  It also checks that the tuning config string is the same on all ranks, and that the halo buffers are realigned and the config restored when switching communicators.  It is skipped if `QUDA_TEST_P2P_ISLANDS` is unset or only one rank is used.  `QUDA_ENABLE_P2P`, `QUDA_ENABLE_P2P_FORCE` and `QUDA_ENABLE_GDR` are taken from the environment, as for all other tests.  For example, on four ranks:
+
+```bash
+export QUDA_ENABLE_MPS=1  # only needed to run more ranks than GPUs, with the MPS daemon running
+QUDA_TEST_P2P_ISLANDS=0,0,1,1 mpirun -np 4 tests/p2p_islands_test --gridsize 1 1 2 2 --rank-order col
+```
+
+In MPI (or QMP) builds `ctest` runs it, when `QUDA_TEST_GRID_SIZE` selects at least two ranks, for the following island layouts (the layout and rank order are fixed at initialization, so each is a separate launch):
+
+| Test | Islands (4 ranks) | Rank order |
+|---|---|---|
+| `p2p_islands_test_size2_col`, `p2p_islands_test_size2_row` | pairs of ranks: `0,0,1,1` | col (T fastest), row (X fastest) |
+| `p2p_islands_test_heterogeneous_col` | the last rank apart from the rest: `0,0,0,1` | col |
+| `p2p_islands_test_isolated_col` | every rank alone: `0,1,2,3` | col |
+| `p2p_islands_test_size4_col`, `_size8_col` | islands of 4 (8) ranks, when there are more ranks than that | col |
+
+Two further tests run the Wilson `dslash_test` against the CPU reference with islands: `dslash_wilson_islands` (`DslashTest.verify` and `DslashTest.communicator_halo_phase_restore`, which checks that the halo buffer phase is restored after switching communicators) and `dslash_wilson_splitgrid_islands` (`DslashTest.split_grid_policy_restore`, with the heterogeneous layout and a split grid).  The same two checks exist for the staggered-type dslashes as `staggered_dslash_islands` and `staggered_dslash_splitgrid_islands` (using `staggered_dslash_test`), so the coverage does not depend on which dslashes are compiled in.  These dslash tests use single precision (double if single is not compiled in) and the first reconstruct type (18, 12, 8) that the build enables.
 
 # GPU Direct RDMA and CUDA-aware MPI
 
 QUDA can be optionally support GPU-aware MPI and GPU Direct RDMA (GDR), i.e., where data is passed directly to MPI without first copying it to the host, or conversely data is received directly into GPU memory.  By default this option is disabled since passing a GPU pointer to an MPI library that is unaware of GPUs will lead to undefined behaviour (most likely a segmentation fault).  This can be enabled by setting the environment variable `QUDA_ENABLE_GDR=1`.
 
 When doing so, you should ensure that the MPI library you are using is also GPU enabled and the network drivers support it.  For Mellanox Infiniband, this means OFED v2.1 or v3.1 and later (which depends on which IB card is in your system). Details for Mellanox can be found [here](http://www.mellanox.com/page/products_dyn?product_family=116). As another note, GDR sometimes does not work if the GPUs are in exclusive mode.
+
+Note that enabling GDR does not by itself exclude the non-P2P policies for intra-node communication.  If a CUDA-aware MPI conflicts with QUDA's use of CUDA IPC memory handles within the node, set `QUDA_ENABLE_P2P_FORCE=1` so that the peer-to-peer policies are used wherever available.
 
 On systems that do not support GDR, but are running a CUDA-aware MPI library, e.g., OpenMPI, MVAPICH2, then the MPI library can automatically stage the MPI buffers in CPU memory if provided with a GPU pointer.  Typically letting the MPI library take care of this staging is slower than having QUDA do it since it introduces unnecessary synchronization.  However, we note that on systems that do not have a NIC available, enabling GDR support and using this in combination with GPU-aware MPI can be beneficial for debugging, if not performance.
 
@@ -203,7 +227,7 @@ mpirun
 
 ### MVAPICH2
 
-For completeness, we give the equivalent scripts from above when using MVAPICH2-GDR with QUDA.  Testing with the latest version of MVAPICH2-GDR (2.3alpha installation instructions are [here](https://github.com/lattice/quda/wiki/Installing-MVAPICH2-GDR)) has shown issues with intra-node communication where either the sender or receiver are GPU pointers, leading to MVAPICH2-GDR seg faulting.  This isn't a performance issue since QUDA's low-level handling of peer-to-peer communication within the node will almost certainly be superior to an MPI's implementation, however, since the Dslash policy tuner by default will test policies that include just handing a GPU pointer to MPI, we need to explicitly disable these policies from being tested.  We can do this by setting the environment variable `QUDA_ENABLE_P2P=7`, which will enable both copy-engine and direct store dslash communication policies but will disable the non-explicit P2P policies.
+For completeness, we give the equivalent scripts from above when using MVAPICH2-GDR with QUDA.  Testing with the latest version of MVAPICH2-GDR (2.3alpha installation instructions are [here](https://github.com/lattice/quda/wiki/Installing-MVAPICH2-GDR)) has shown issues with intra-node communication where either the sender or receiver are GPU pointers, leading to MVAPICH2-GDR seg faulting.  This isn't a performance issue since QUDA's low-level handling of peer-to-peer communication within the node will almost certainly be superior to an MPI's implementation, however, since the Dslash policy tuner by default will test policies that include just handing a GPU pointer to MPI, we need to explicitly disable these policies from being tested.  We can do this by setting the environment variable `QUDA_ENABLE_P2P_FORCE=1` (together with the default `QUDA_ENABLE_P2P=3`), which will keep both the copy-engine and direct store dslash communication policies enabled but will exclude the non-explicit P2P policies.
 
 The equivalent launch and run scripts for DGX-1 are shown below.  The main difference between OpenMPI and MVAPICH being that the latter relies on environment variables for setting MPI parameters.
 
@@ -249,8 +273,9 @@ export QUDA_RESOURCE_PATH=.
 # enable GDR support
 export QUDA_ENABLE_GDR=1
 
-# disable non-P2P communication in the node
-export QUDA_ENABLE_P2P=7
+# disable non-P2P communication in the node (where P2P links are available)
+export QUDA_ENABLE_P2P=3
+export QUDA_ENABLE_P2P_FORCE=1
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 
@@ -546,7 +571,7 @@ Since the optimum Dslash overlapping computation and communication strategy vari
 
 To facilitate faster auto tuning, by default, only policies 0 and 1 are enabled.  To enable the zero copy policies (6, 7, 10, 11, 12, 13) use `QUDA_ENABLE_ZERO_COPY=1` and for the GDR policies (1, 2, 8, 9) set `QUDA_ENABLE_GDR=1`.  In most instances, you will just want to let the autotuner pick the best policy for your parameter set.  However, you can restrict the policy set to tune other by setting the environment argument `QUDA_ENABLE_DSLASH_POLICY`, e.g., setting `QUDA_ENABLE_DSLASH_POLICY=1,3,5` would restrict the policy tuning to a subset of the "fused" variants only.
 
-By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.
+By default all policies will use peer-to-peer communication if available.  To disable peer-to-peer, you set `QUDA_ENABLE_P2P=0`.  To instead exclude the non-P2P policies wherever peer-to-peer is available, set `QUDA_ENABLE_P2P_FORCE=1`.
 
 ## Dslash Component Benchmarking
 

@@ -20,7 +20,7 @@ Options for mpirun
 -x UCX_MEMTYPE_CACHE=n # disable pointer cache
 ```
 
-At present using UCX with QUDA has a conflict since QUDA will open memory handles on the buffers for IPC, which then fails since UCX will try to create its own handles.  The solution for now is to disable CUDA IPC communication for OpenMPI, ~either through UCX by not including the `cuda_ipc` option to `UCX_TLS`~ or through QUDA (e.g., `QUDA_ENABLE_P2P=7`).
+At present using UCX with QUDA has a conflict since QUDA will open memory handles on the buffers for IPC, which then fails since UCX will try to create its own handles.  The solution for now is to disable CUDA IPC communication for OpenMPI, ~either through UCX by not including the `cuda_ipc` option to `UCX_TLS`~ or through QUDA (e.g., `QUDA_ENABLE_P2P_FORCE=1`).
 
 ### Compiling and running QUDA's regression tests to enable UCX testing
 
@@ -63,9 +63,9 @@ cuda_ipc_cache.c:154  UCX Fatal: dest:13105: failed to open ipc mem handle. addr
 
 **Enabling CUDA-aware MPI only for inter-node - mostly works**
 
-We can prevent prevent QUDA from using CUDA-aware MPI for intra-node communication with the env arg `QUDA_ENABLE_P2P=7`.  When used with `QUDA_ENABLE_GDR=1` this would allow the use of RDMA between nodes, but direct CUDA IPC within the node.  This works,
+We can prevent prevent QUDA from using CUDA-aware MPI for intra-node communication with the env arg `QUDA_ENABLE_P2P_FORCE=1`.  When used with `QUDA_ENABLE_GDR=1` this would allow the use of RDMA between nodes, but direct CUDA IPC within the node.  This works,
 ```
-QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P=7 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
+QUDA_ENABLE_GDR=1 QUDA_ENABLE_P2P_FORCE=1 mpirun -np 3 -x UCX_TLS=sm,cuda_ipc,cuda_copy tests/dslash_ctest --gridsize 1 1 1 3 --dim 4 6 8 10
 ```
 But if we don't explicitly specify the `UCX_TLS` parameters then we get an error message in `MPI_Finalize`:
 ```

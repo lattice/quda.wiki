@@ -104,7 +104,7 @@ In the free field, the Kahler-Dirac inverse block `Xinv` is proportional to the 
 
 ### `${LOCAL_DIM}` and `${GRIDSIZE}`
 
-_On a 16 GiB GPU_, with managed memory and prefetching enabled (`export QUDA_ENABLE_MANAGED_MEMORY=1; export QUDA_ENABLED_MANAGED_PREFETCH=1`) a good goal is to target a local volume of O(32x32x32x32), with a rough upper bound of 36^2x32^3. With managed memory support off, a local volume of 24x24x24x24 or 32x32x24x16 is about as large as you can go. With prefetching support there's generally no need to use this small of a volume.
+_On a 16 GiB GPU_, with managed memory and prefetching enabled (`export QUDA_ENABLE_MANAGED_MEMORY=1; export QUDA_ENABLE_MANAGED_PREFETCH=1`) a good goal is to target a local volume of O(32x32x32x32), with a rough upper bound of 36^2x32^3. With managed memory support off, a local volume of 24x24x24x24 or 32x32x24x16 is about as large as you can go. With prefetching support there's generally no need to use this small of a volume.
 
 Due to constraints in implementation and the nature of the staggered MG algorithm, each local dimension must be divisible by 6 for HISQ MG or 4 for naive staggered. In addition, the local dimensions on all coarse levels need to be even.
 
